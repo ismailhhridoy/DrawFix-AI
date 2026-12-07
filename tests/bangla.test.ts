@@ -219,7 +219,7 @@ describe('step 5: printable Bangla report', () => {
   it('renders a Bangla report with the same numbers in Bangla digits', () => {
     const html = render('bn');
     expect(html).toContain(translate('bn', 'print.title'));
-    expect(html).toContain(`${toBnDigits(audit.failCount)}টি ত্রুটি`);
+    expect(html).toContain(`${toBnDigits(audit.failCount)}টি ঠিক করতেই হবে`);
     const v = audit.violations.find((x) => !x.blocked && x.unit === 'm')!;
     expect(html).toContain(`${toBnDigits(v.measuredValue)} m`);
     expect(html).toContain(RULES[v.ruleId].nameBn!);

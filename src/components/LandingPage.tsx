@@ -744,7 +744,7 @@ export function LandingPage({
                 </p>
               ) : (
               <p className="text-base text-[#12111A]/70 leading-relaxed">
-                  Limits tagged <strong className="text-[#12111A]">Verified</strong> are taken verbatim
+                  Limits tagged <strong className="text-[#12111A]">Checked against the law</strong> are taken
                   from the{' '}
                   <a
                     href={BNBC_P3_SOURCE_URL}
@@ -754,8 +754,8 @@ export function LandingPage({
                   >
                     BNBC 2012 Part 3, Chapter 1 source text
                   </a>
-                  . Limits tagged <strong className="text-[#12111A]">Screening</strong> are screening
-                  values not yet checked against the gazette; a licensed reviewer must confirm them.
+                  . Limits tagged <strong className="text-[#12111A]">Estimate</strong> are not yet checked
+                  against the official gazette; a licensed reviewer must confirm them.
                 </p>
               )}
             </div>
