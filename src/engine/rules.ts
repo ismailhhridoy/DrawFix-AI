@@ -95,14 +95,14 @@ export const RULES: Record<string, RuleDef> = {
     nameBn: 'বাসযোগ্য কক্ষে কোনো জানালা পাওয়া যায়নি',
     citation: 'BNBC 2012, Part 3, Ch. 1, Sec 1.17.6 / Table 3.1.12',
     basis: 'verified',
-    note: 'Habitable rooms need openings totalling 15% of net floor area. The geometry parser checks whether any window touches the room, so this is raised as a warning for reviewer verification.',
+    note: 'Habitable rooms need openings totalling 15% of net floor area (limit verified). The engine does not compute that area yet; it only checks whether a window touches the room. Raised as a warning for reviewer verification.',
   },
   'bnbc_4.4.1_highrise': {
     name: 'High-Rise Building (Above 20 m)',
     nameBn: 'বহুতল ভবন (২০ মিটারের বেশি)',
     citation: 'BNBC 2012, Part 3, Ch. 1, Sec 1.2 (definition of high-rise)',
     basis: 'verified',
-    note: 'A building more than 20 m above the adjacent road level is a high-rise, which brings in the additional fire provisions of Part 4. Height here is floors × declared storey height.',
+    note: 'Sec 1.2: occupied floor more than 20 m high, measured from the centre of the adjacent road level or the lowest level of the fire-department access vehicle. The engine uses floors × declared storey height, not a measured height, so confirm the true height.',
   },
   bnbc_p4_exit_unobstructed: {
     name: 'Locked or Obstructed Exit Door',
