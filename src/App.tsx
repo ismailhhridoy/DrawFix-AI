@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
-import { Header, WORKSPACE_STEPS } from './components/Header';
+import { Header, STEP_GROUPS, SubSteps, WORKSPACE_STEPS } from './components/Header';
 import { LangScope, useLang } from './i18n';
 import { LandingPage } from './components/LandingPage';
 import { StepUpload } from './components/StepUpload';
@@ -655,14 +655,14 @@ export default function App() {
 
       {/* Mobile compact step bar (workspace only) */}
       {project && activeStep !== 'landing' && (
-        <div className="md:hidden bg-white border-b border-slate-200 px-4 py-2 flex items-center gap-4 overflow-x-auto text-xs">
-          {[...WORKSPACE_STEPS.map((st, i) => [st.id, `${num(i + 1)} ${t(st.label)}`] as const), ['permits' as AppStep, t('nav.permits')] as const].map(([id, label]) => (
+        <div className="xl:hidden bg-white border-b border-slate-200 px-4 py-2 flex items-center gap-4 overflow-x-auto text-xs">
+          {[...STEP_GROUPS.map((g, i) => [g.steps[0], `${num(i + 1)} ${t(g.label)}`, g.steps] as const), ['permits' as AppStep, t('nav.permits'), ['permits' as AppStep]] as const].map(([id, label, groupSteps]) => (
             <button
               key={id}
               type="button"
               onClick={() => goToStep(id)}
               className={`whitespace-nowrap shrink-0 cursor-pointer ${
-                activeStep === id
+                groupSteps.includes(activeStep)
                   ? 'text-blue-700 font-semibold underline underline-offset-4'
                   : 'text-slate-600'
               }`}
@@ -671,6 +671,10 @@ export default function App() {
             </button>
           ))}
         </div>
+      )}
+
+      {project && activeStep !== 'landing' && (
+        <SubSteps activeStep={activeStep} hasPlan={Boolean(project)} onSelectStep={goToStep} />
       )}
 
       <Suspense

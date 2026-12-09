@@ -23,6 +23,60 @@ export const WORKSPACE_STEPS: { id: AppStep; label: MsgKey; alwaysEnabled?: bool
   { id: 'export', label: 'nav.export' },
 ];
 
+/** The three things a person does. Each groups one or more of the detailed steps. */
+export const STEP_GROUPS: { id: string; label: MsgKey; steps: AppStep[] }[] = [
+  { id: 'open', label: 'nav.g1', steps: ['upload', 'review'] },
+  { id: 'verdict', label: 'nav.g2', steps: ['report'] },
+  { id: 'decide', label: 'nav.g3', steps: ['compare', 'simulate', 'export'] },
+];
+
+/** Second row shown under the header when the current group has more than one page. */
+export function SubSteps({
+  activeStep,
+  hasPlan,
+  onSelectStep,
+}: {
+  activeStep: AppStep;
+  hasPlan: boolean;
+  onSelectStep: (step: AppStep) => void;
+}) {
+  const { t } = useLang();
+  const group = STEP_GROUPS.find((g) => g.steps.includes(activeStep));
+  if (!group || group.steps.length < 2) return null;
+  return (
+    <div className="flex justify-center px-4 sm:px-8 pt-3">
+      <nav
+        aria-label="Pages in this step"
+        className="inline-flex items-center gap-1 p-1 rounded-full bg-white/80 border border-slate-200 text-sm"
+      >
+        {group.steps.map((id) => {
+          const step = WORKSPACE_STEPS.find((s) => s.id === id)!;
+          const disabled = !hasPlan && !step.alwaysEnabled;
+          const active = id === activeStep;
+          return (
+            <button
+              key={id}
+              type="button"
+              disabled={disabled}
+              aria-current={active ? 'page' : undefined}
+              onClick={() => onSelectStep(id)}
+              className={`h-9 px-4 rounded-full whitespace-nowrap cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[#2563EB] ${
+                active
+                  ? 'bg-[#2563EB] text-white font-semibold'
+                  : disabled
+                    ? 'text-slate-300 cursor-not-allowed'
+                    : 'text-[#12111A]/70 hover:bg-slate-100'
+              }`}
+            >
+              {t(step.label)}
+            </button>
+          );
+        })}
+      </nav>
+    </div>
+  );
+}
+
 export function Header({
   activeStep,
   hasPlan,
@@ -42,12 +96,12 @@ export function Header({
   };
 
   return (
-    <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-xl border-b border-[#12111A]/[0.08] px-4 sm:px-8 h-[80px] flex items-center justify-between gap-4 sm:gap-8 overflow-hidden">
+    <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-xl border-b border-[#12111A]/[0.08] px-4 sm:px-6 h-[80px] flex items-center justify-between gap-3 lg:gap-4 overflow-hidden">
       {/* Zone 1: Prominent Animated Brand Mark + Single-Line Wordmark */}
       <button
         type="button"
         onClick={() => onSelectStep('landing')}
-        className="inline-flex items-center gap-3 sm:gap-3.5 font-display text-xl sm:text-[1.65rem] font-extrabold tracking-tight text-[#12111A] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2563EB]"
+        className="inline-flex items-center gap-3 sm:gap-3.5 font-display text-xl xl:text-[1.65rem] font-extrabold tracking-tight text-[#12111A] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2563EB]"
       >
         <DrawFixLogo size={44} />
         <span>DrawFix AI</span>
@@ -110,20 +164,22 @@ export function Header({
       ) : (
         <nav
           aria-label="Workflow steps"
-          className="hidden md:flex items-center gap-1 p-1.5 rounded-full bg-white border border-slate-200 shadow-[0_6px_20px_-12px_rgba(15,23,42,0.3)] text-[15px] font-medium overflow-x-auto"
+          className="hidden xl:flex items-center gap-0.5 p-1 rounded-full bg-white border border-slate-200 shadow-[0_6px_20px_-12px_rgba(15,23,42,0.3)] text-[14px] xl:text-[15px] font-medium shrink-0"
         >
-          {WORKSPACE_STEPS.map((step, index) => {
-            const disabled = !hasPlan && !step.alwaysEnabled;
-            const active = activeStep === step.id;
-            const done = !active && hasPlan && visitedSteps.includes(step.id);
+          {STEP_GROUPS.map((group, index) => {
+            const first = WORKSPACE_STEPS.find((s) => s.id === group.steps[0])!;
+            const disabled = !hasPlan && !first.alwaysEnabled;
+            const active = group.steps.includes(activeStep);
+            const activeIndex = STEP_GROUPS.findIndex((g) => g.steps.includes(activeStep));
+            const done = !active && hasPlan && activeIndex > index;
             return (
               <button
-                key={step.id}
+                key={group.id}
                 type="button"
                 disabled={disabled}
                 aria-current={active ? 'step' : undefined}
-                onClick={() => onSelectStep(step.id)}
-                className={`h-11 px-4 rounded-full inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#2563EB] ${
+                onClick={() => onSelectStep(group.steps[0])}
+                className={`h-10 px-3 xl:px-4 rounded-full inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#2563EB] ${
                   active
                     ? 'bg-[#12111A] text-white font-semibold'
                     : disabled
@@ -134,20 +190,20 @@ export function Header({
                 {done ? (
                   <span
                     aria-label={t('nav.done')}
-                    className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-emerald-600 text-white text-[10px] leading-none"
+                    className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-600 text-white text-[11px] leading-none"
                   >
                     ✓
                   </span>
                 ) : (
                   <span
-                    className={`inline-flex items-center justify-center w-4 h-4 rounded-full text-[10px] leading-none tabular-nums ${
+                    className={`inline-flex items-center justify-center w-5 h-5 rounded-full text-[11px] leading-none tabular-nums ${
                       active ? 'bg-white text-[#12111A]' : 'bg-slate-200 text-slate-500'
                     }`}
                   >
                     {num(index + 1)}
                   </span>
                 )}
-                <span>{t(step.label)}</span>
+                <span>{t(group.label)}</span>
               </button>
             );
           })}
@@ -156,7 +212,7 @@ export function Header({
             type="button"
             aria-current={activeStep === 'permits' ? 'page' : undefined}
             onClick={() => onSelectStep('permits')}
-            className={`h-11 px-4 rounded-full inline-flex items-center transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#2563EB] ${
+            className={`h-10 px-3 xl:px-4 rounded-full inline-flex items-center transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#2563EB] ${
               activeStep === 'permits'
                 ? 'bg-[#12111A] text-white font-semibold'
                 : 'text-[#12111A]/70 hover:text-[#12111A] hover:bg-slate-100'
