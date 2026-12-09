@@ -73,7 +73,7 @@ export default function App() {
   useEffect(() => {
     setVisitedSteps((prev) => (prev.includes(activeStep) ? prev : [...prev, activeStep]));
   }, [activeStep]);
-  const [reviewerRole, setReviewerRole] = useState<ReviewerRole>('architect');
+  const [reviewerRole, setReviewerRole] = useState<ReviewerRole>('government');
   const [project, setProject] = useState<BuildingProject | null>(null);
   const [selectedFloorIndex, setSelectedFloorIndex] = useState<number>(0);
   const [parseError, setParseError] = useState<string | null>(null);

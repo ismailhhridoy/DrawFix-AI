@@ -213,7 +213,7 @@ export function LandingPage({
 
               <h1 className="font-display text-[clamp(2.1rem,8.5vw,4.5rem)] sm:text-[clamp(2.65rem,5vw,4.5rem)] font-bold tracking-[-0.035em] leading-[1.05] text-white text-balance break-words">
                 {t('landing.hero.title1')}{' '}
-                <span className="text-[#60A5FA]">{t('landing.hero.title2')}</span>
+                <span className="block text-[#60A5FA]">{t('landing.hero.title2')}</span>
               </h1>
 
               <p className="max-w-2xl mx-auto text-lg sm:text-xl text-slate-200/90 leading-relaxed">
