@@ -304,15 +304,15 @@ export function StepExport({
             <p className="text-sm text-slate-600 leading-relaxed">
               {t('export.pdf.lead')}
             </p>
-            <div className="pt-2 text-xs font-mono text-slate-700 space-y-1 tabular-nums">
-              <div>
+            <div className="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-slate-800 tabular-nums">
+              <div className="rounded-xl bg-slate-50 border border-slate-200/70 px-3.5 py-2.5">
                 {t('export.floorsAudited', { n: project.floors.length, h: num(totalHeightM) })}
               </div>
-              <div>
+              <div className="rounded-xl bg-slate-50 border border-slate-200/70 px-3.5 py-2.5">
                 {t('export.findings', { f: beforeAudit.failCount, w: beforeAudit.warnCount })}
               </div>
-              <div>{t('export.notChecked', { n: (beforeAudit.notChecked || []).length })}</div>
-              <div>{t('export.withChanges', { f: afterAudit.failCount })}</div>
+              <div className="rounded-xl bg-slate-50 border border-slate-200/70 px-3.5 py-2.5">{t('export.notChecked', { n: (beforeAudit.notChecked || []).length })}</div>
+              <div className="rounded-xl bg-slate-50 border border-slate-200/70 px-3.5 py-2.5">{t('export.withChanges', { f: afterAudit.failCount })}</div>
             </div>
           </div>
 

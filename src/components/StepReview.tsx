@@ -7,6 +7,12 @@ import {
   AlertTriangle,
   ArrowRight,
   Plus,
+  Layers,
+  BrickWall,
+  DoorOpen,
+  LayoutGrid,
+  Footprints,
+  Ruler,
   Trash2,
 } from 'lucide-react';
 import { computeRoomOccupantLoad } from '../engine/ruleEngine';
@@ -166,49 +172,31 @@ export function StepReview({
       </div>
 
       {/* Building-Wide Extracted Geometry Summary Strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 divide-y lg:divide-y-0 sm:divide-x divide-slate-200/90 bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] overflow-hidden">
-        <div className="p-4">
-          <div className="text-xs text-slate-500">{t('review.stat.floors')}</div>
-          <div className="mt-1 font-mono text-lg font-semibold text-slate-900 tabular-nums">
-            {num(project.floors.length)}F · {num(project.floors.length * project.storyHeightM, 1)} m
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 tabular-nums">
+        {[
+          { label: t('review.stat.floors'), value: `${num(project.floors.length)}F · ${num(project.floors.length * project.storyHeightM, 1)} m`, note: '', chip: 'bg-blue-600', Icon: Layers },
+          { label: t('review.stat.walls'), value: num(totalWalls), note: '', chip: 'bg-slate-700', Icon: BrickWall },
+          { label: t('review.stat.doors'), value: num(totalDoors), note: totalLocked > 0 ? t('review.nLocked', { n: totalLocked }) : '', noteClass: 'text-red-700', chip: 'bg-emerald-600', Icon: DoorOpen },
+          { label: t('review.stat.rooms'), value: num(totalRooms), note: '', chip: 'bg-violet-600', Icon: LayoutGrid },
+          { label: t('review.stat.stairs'), value: num(totalStairs), note: '', chip: 'bg-orange-500', Icon: Footprints },
+          { label: t('review.stat.dims'), value: num(totalDims), note: totalStaleDims > 0 ? t('review.nMismatch', { n: totalStaleDims }) : '', noteClass: 'text-amber-700', chip: 'bg-sky-600', Icon: Ruler },
+        ].map(({ label, value, note, noteClass, chip, Icon }) => (
+          <div
+            key={label}
+            className="bg-white border border-slate-200/70 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-4 flex flex-col justify-between gap-4 min-h-[112px]"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <span className="text-xs text-slate-600 leading-snug">{label}</span>
+              <span className={`shrink-0 w-8 h-8 rounded-lg ${chip} text-white flex items-center justify-center`}>
+                <Icon className="w-4 h-4" aria-hidden="true" />
+              </span>
+            </div>
+            <div>
+              <span className="font-display text-xl sm:text-2xl font-extrabold text-slate-900 whitespace-nowrap">{value}</span>
+              {note && <div className={`text-xs font-medium ${noteClass ?? ''}`}>{note}</div>}
+            </div>
           </div>
-        </div>
-        <div className="p-4">
-          <div className="text-xs text-slate-500">{t('review.stat.walls')}</div>
-          <div className="mt-1 font-mono text-lg font-semibold text-slate-900 tabular-nums">
-            {num(totalWalls)}
-          </div>
-        </div>
-        <div className="p-4">
-          <div className="text-xs text-slate-500">{t('review.stat.doors')}</div>
-          <div className="mt-1 font-mono text-lg font-semibold text-slate-900 tabular-nums">
-            {num(totalDoors)}{' '}
-            <span className="text-xs font-normal text-red-700">
-              {totalLocked > 0 ? t('review.nLocked', { n: totalLocked }) : ''}
-            </span>
-          </div>
-        </div>
-        <div className="p-4">
-          <div className="text-xs text-slate-500">{t('review.stat.rooms')}</div>
-          <div className="mt-1 font-mono text-lg font-semibold text-slate-900 tabular-nums">
-            {num(totalRooms)}
-          </div>
-        </div>
-        <div className="p-4">
-          <div className="text-xs text-slate-500">{t('review.stat.stairs')}</div>
-          <div className="mt-1 font-mono text-lg font-semibold text-slate-900 tabular-nums">
-            {num(totalStairs)}
-          </div>
-        </div>
-        <div className="p-4">
-          <div className="text-xs text-slate-500">{t('review.stat.dims')}</div>
-          <div className="mt-1 font-mono text-lg font-semibold text-slate-900 tabular-nums">
-            {num(totalDims)}{' '}
-            <span className="text-xs font-normal text-amber-700">
-              {totalStaleDims > 0 ? t('review.nMismatch', { n: totalStaleDims }) : ''}
-            </span>
-          </div>
-        </div>
+        ))}
       </div>
 
       {/* Floor Selector Tabs + Add Floor DXF Action */}

@@ -1198,7 +1198,7 @@ export function Viewport3D({
       )}
 
       {/* Minimal Top-Left Simulation Readout (solid backing, zero backdrop-blur) */}
-      <div className="absolute top-4 left-4 z-10 bg-white border border-slate-200/90 rounded-xl px-4 py-3.5 space-y-1.5 max-w-sm shadow-sm">
+      <div className="absolute top-4 left-4 z-10 bg-white border border-slate-200/90 rounded-2xl px-4 py-3.5 space-y-1.5 max-w-sm shadow-[0_14px_34px_-18px_rgba(15,23,42,0.4)]">
         <div className="flex items-center justify-between gap-4 text-[11px] font-mono text-slate-500">
           <span>
             {mode === 'before' ? t('v3d.asDrawn') : t('v3d.remediated')}
@@ -1260,7 +1260,7 @@ export function Viewport3D({
       </div>
 
       {/* Top-Right Simulation Illustration Disclaimer */}
-      <div className="hidden md:block absolute top-4 right-4 z-10 bg-white border border-slate-200/90 rounded-lg shadow-xs px-3 py-1.5 text-[11px] font-mono text-slate-600 pointer-events-none">
+      <div className="hidden md:block absolute top-4 right-4 z-10 bg-white border border-slate-200/90 rounded-full shadow-xs px-3 py-1.5 text-[11px] font-mono text-slate-600 pointer-events-none">
         {t('v3d.disclaimer')}
       </div>
 
@@ -1283,7 +1283,7 @@ export function Viewport3D({
         </button>
 
         {dockOpen && (
-          <div className="w-full bg-white border border-slate-200/90 rounded-xl px-4 py-3 shadow-md space-y-2.5">
+          <div className="w-full bg-white border border-slate-200/90 rounded-2xl px-4 py-3 shadow-[0_14px_34px_-18px_rgba(15,23,42,0.4)] space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               {/* Before / After Mode Segmented Switch */}
               <div className="flex items-center rounded-lg bg-slate-100 border border-slate-200 p-0.5 text-xs">
