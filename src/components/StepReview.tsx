@@ -166,7 +166,7 @@ export function StepReview({
       </div>
 
       {/* Building-Wide Extracted Geometry Summary Strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 divide-y lg:divide-y-0 sm:divide-x divide-slate-200/90 bg-white border border-slate-200/90 rounded-xl shadow-xs overflow-hidden">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 divide-y lg:divide-y-0 sm:divide-x divide-slate-200/90 bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] overflow-hidden">
         <div className="p-4">
           <div className="text-xs text-slate-500">{t('review.stat.floors')}</div>
           <div className="mt-1 font-mono text-lg font-semibold text-slate-900 tabular-nums">
@@ -212,7 +212,7 @@ export function StepReview({
       </div>
 
       {/* Floor Selector Tabs + Add Floor DXF Action */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-slate-200/90 rounded-xl shadow-xs px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] px-4 py-3">
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-xs font-semibold text-slate-500 mr-1.5">{t('review.floorLevel')}</span>
           {project.floors.map((fl, idx) => {
@@ -302,7 +302,7 @@ export function StepReview({
         </div>
 
       {/* Room Label Reconciliation Table for Selected Floor */}
-      <div className="xl:col-span-7 bg-white border border-slate-200/90 rounded-xl shadow-xs overflow-hidden">
+      <div className="xl:col-span-7 bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] overflow-hidden">
         <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
           <div className="text-sm font-semibold text-slate-900">
             [{activeFloor.floorLabel || 'GF'}] {t('review.roomsTitle')}
@@ -391,7 +391,7 @@ export function StepReview({
       </div>
 
       {/* Doors and exits: the reviewer confirms which doors lead out */}
-      <div className="bg-white border border-slate-200/90 rounded-xl shadow-xs overflow-hidden">
+      <div className="bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] overflow-hidden">
         <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
           <div className="text-sm font-semibold text-slate-900">
             [{activeFloor.floorLabel || 'GF'}] {t('review.exitsTitle')}
@@ -479,7 +479,7 @@ export function StepReview({
       </div>
 
       {/* Plot data: not in a floor plan, so the reviewer supplies it */}
-      <div className="bg-white border border-slate-200/90 rounded-xl shadow-xs p-5 space-y-4">
+      <div className="bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="text-sm font-semibold text-slate-900">
@@ -538,7 +538,7 @@ export function StepReview({
 
       {/* Layers & Parse Audit Notes */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 [&>*]:min-w-0">
-        <div className="bg-white border border-slate-200/90 rounded-xl shadow-xs p-5 space-y-2.5">
+        <div className="bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-5 space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <div className="text-xs font-semibold text-slate-900">
               {t('review.layers', { n: activeFloor.layersFound.length })}{' '}
@@ -564,7 +564,7 @@ export function StepReview({
           )}
         </div>
 
-        <div className="bg-white border border-slate-200/90 rounded-xl shadow-xs p-5 space-y-2.5">
+        <div className="bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-5 space-y-2.5">
           <div className="text-xs font-semibold text-slate-900">
             {t('review.howRead', { f: activeFloor.floorLabel || 'GF' })}
           </div>

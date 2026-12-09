@@ -110,7 +110,7 @@ export function Header({
       ) : (
         <nav
           aria-label="Workflow steps"
-          className="hidden md:flex items-center gap-5 text-[15px] font-medium overflow-x-auto"
+          className="hidden md:flex items-center gap-1 p-1.5 rounded-full bg-white border border-slate-200 shadow-[0_6px_20px_-12px_rgba(15,23,42,0.3)] text-[15px] font-medium overflow-x-auto"
         >
           {WORKSPACE_STEPS.map((step, index) => {
             const disabled = !hasPlan && !step.alwaysEnabled;
@@ -123,12 +123,12 @@ export function Header({
                 disabled={disabled}
                 aria-current={active ? 'step' : undefined}
                 onClick={() => onSelectStep(step.id)}
-                className={`h-[80px] inline-flex items-center gap-1.5 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#2563EB] ${
+                className={`h-11 px-4 rounded-full inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#2563EB] ${
                   active
-                    ? 'border-[#2563EB] text-[#12111A] font-semibold'
+                    ? 'bg-[#12111A] text-white font-semibold'
                     : disabled
-                      ? 'border-transparent text-slate-300 cursor-not-allowed'
-                      : 'border-transparent text-[#12111A]/60 hover:text-[#12111A] hover:border-slate-300'
+                      ? 'text-slate-300 cursor-not-allowed'
+                      : 'text-[#12111A]/70 hover:text-[#12111A] hover:bg-slate-100'
                 }`}
               >
                 {done ? (
@@ -141,7 +141,7 @@ export function Header({
                 ) : (
                   <span
                     className={`inline-flex items-center justify-center w-4 h-4 rounded-full text-[10px] leading-none tabular-nums ${
-                      active ? 'bg-[#12111A] text-white' : 'bg-slate-200 text-slate-500'
+                      active ? 'bg-white text-[#12111A]' : 'bg-slate-200 text-slate-500'
                     }`}
                   >
                     {num(index + 1)}
@@ -156,10 +156,10 @@ export function Header({
             type="button"
             aria-current={activeStep === 'permits' ? 'page' : undefined}
             onClick={() => onSelectStep('permits')}
-            className={`h-[80px] inline-flex items-center border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#2563EB] ${
+            className={`h-11 px-4 rounded-full inline-flex items-center transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#2563EB] ${
               activeStep === 'permits'
-                ? 'border-[#2563EB] text-[#12111A] font-semibold'
-                : 'border-transparent text-[#12111A]/60 hover:text-[#12111A] hover:border-slate-300'
+                ? 'bg-[#12111A] text-white font-semibold'
+                : 'text-[#12111A]/70 hover:text-[#12111A] hover:bg-slate-100'
             }`}
           >
             {t('nav.permits')}

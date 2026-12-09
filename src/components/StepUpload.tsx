@@ -169,7 +169,7 @@ export function StepUpload({
       {/* Main Action Grid: Multi-Floor Upload Dropzone + Sample Buildings */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
         {/* Upload Dropzone */}
-        <div className="lg:col-span-5 min-w-0 flex flex-col justify-between bg-white border border-slate-200/90 rounded-xl shadow-xs p-4 sm:p-6 space-y-5">
+        <div className="lg:col-span-5 min-w-0 flex flex-col justify-between bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-4 sm:p-6 space-y-5">
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
               <h2 className="font-display text-lg font-semibold text-slate-900">
@@ -374,7 +374,7 @@ export function StepUpload({
         </div>
 
         {/* Standard CAD Templates */}
-        <div className="lg:col-span-7 min-w-0 flex flex-col justify-between bg-white border border-slate-200/90 rounded-xl shadow-xs p-4 sm:p-6 space-y-5">
+        <div className="lg:col-span-7 min-w-0 flex flex-col justify-between bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-4 sm:p-6 space-y-5">
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
               <h2 className="font-display text-lg font-semibold text-slate-900">

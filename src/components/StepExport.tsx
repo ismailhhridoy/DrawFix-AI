@@ -296,7 +296,7 @@ export function StepExport({
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* PDF Export Card */}
-        <div className="bg-white border border-slate-200/90 rounded-xl shadow-xs p-6 flex flex-col justify-between space-y-6">
+        <div className="bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-6 flex flex-col justify-between space-y-6">
           <div className="space-y-3">
             <h2 className="font-display text-lg font-semibold text-slate-900">
               {t('export.pdf.title')}
@@ -374,7 +374,7 @@ export function StepExport({
         </div>
 
         {/* Shareable 3D Simulation URL */}
-        <div className="bg-white border border-slate-200/90 rounded-xl shadow-xs p-6 flex flex-col justify-between space-y-6">
+        <div className="bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-6 flex flex-col justify-between space-y-6">
           <div className="space-y-3">
             <h2 className="font-display text-lg font-semibold text-slate-900">
               {t('export.link.title')}
@@ -414,7 +414,7 @@ export function StepExport({
       </div>
 
       {/* One-Click RAJUK / FSCD Scrutiny Deficiency Memo */}
-      <div className="bg-white border border-slate-200/90 rounded-xl shadow-xs p-6 space-y-4">
+      <div className="bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">

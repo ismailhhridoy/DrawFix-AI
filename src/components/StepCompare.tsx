@@ -9,6 +9,9 @@ import type {
 } from '../types/plan';
 import { Blueprint2D } from './Blueprint2D';
 
+const KPI_TILE =
+  'bg-white border border-slate-200/70 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-5 flex flex-col justify-between gap-4 min-h-[112px]';
+
 interface StepCompareProps {
   originalProject: BuildingProject;
   originalAudit: ComplianceAudit;
@@ -93,34 +96,34 @@ export function StepCompare({
       </p>
 
       {/* Building-Wide Before / After KPI Comparison Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-slate-200/90 bg-white border border-slate-200/90 rounded-xl shadow-xs overflow-hidden">
-        <div className="p-4">
-          <div className="text-xs text-slate-500">{t('compare.failed')}</div>
-          <div className="mt-1 font-mono text-lg font-semibold tabular-nums">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className={KPI_TILE}>
+          <div className="text-sm text-slate-600">{t('compare.failed')}</div>
+          <div className="font-display text-2xl font-extrabold tabular-nums">
             <span className="text-red-700">{t('report.nFail', { n: originalAudit.failCount })}</span>{' '}
             <span className="text-slate-400">→</span>{' '}
             <span className="text-emerald-700">{t('report.nFail', { n: fixedAudit.failCount })}</span>
           </div>
         </div>
-        <div className="p-4">
-          <div className="text-xs text-slate-500">{t('compare.slowest')}</div>
-          <div className="mt-1 font-mono text-lg font-semibold tabular-nums">
+        <div className={KPI_TILE}>
+          <div className="text-sm text-slate-600">{t('compare.slowest')}</div>
+          <div className="font-display text-2xl font-extrabold tabular-nums">
             <span className="text-red-700">{beforeWorst}</span>{' '}
             <span className="text-slate-400">→</span>{' '}
             <span className="text-emerald-700">{afterWorst}</span>
           </div>
         </div>
-        <div className="p-4">
-          <div className="text-xs text-slate-500">{t('compare.noRoute')}</div>
-          <div className="mt-1 font-mono text-lg font-semibold tabular-nums">
+        <div className={KPI_TILE}>
+          <div className="text-sm text-slate-600">{t('compare.noRoute')}</div>
+          <div className="font-display text-2xl font-extrabold tabular-nums">
             <span className="text-red-700">{num(originalAudit.trappedRoomCount)}</span>{' '}
             <span className="text-slate-400">→</span>{' '}
             <span className="text-emerald-700">{num(fixedAudit.trappedRoomCount)}</span>
           </div>
         </div>
-        <div className="p-4">
-          <div className="text-xs text-slate-500">{t('compare.changes')}</div>
-          <div className="mt-1 font-mono text-lg font-semibold text-slate-900 tabular-nums">
+        <div className={KPI_TILE}>
+          <div className="text-sm text-slate-600">{t('compare.changes')}</div>
+          <div className="font-display text-2xl font-extrabold text-slate-900 tabular-nums">
             {num(deltas.length)}
           </div>
         </div>
@@ -128,7 +131,7 @@ export function StepCompare({
 
       {/* AI Fix Narration + Deterministic Change Ledger */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-6 bg-white border border-slate-200/90 rounded-xl shadow-xs p-5 space-y-3">
+        <div className="lg:col-span-6 bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-5 space-y-3">
           <div className="flex items-center justify-between border-b border-slate-200 pb-2.5">
             <div className="inline-flex items-center gap-2 text-xs font-semibold text-slate-900">
               <FileText className="w-3.5 h-3.5 text-blue-700" />
@@ -152,7 +155,7 @@ export function StepCompare({
           />
         </div>
 
-        <div className="lg:col-span-6 bg-white border border-slate-200/90 rounded-xl shadow-xs p-5 space-y-3">
+        <div className="lg:col-span-6 bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-5 space-y-3">
           <div className="text-xs font-semibold text-slate-900 border-b border-slate-200 pb-2.5">
             {t('compare.copyTitle')}
           </div>
@@ -181,7 +184,7 @@ export function StepCompare({
 
       {/* Floor Switcher for Multi-Floor Side-by-Side Comparison */}
       {isMultiFloor && (
-        <div className="flex flex-wrap items-center justify-between gap-2 bg-white border border-slate-200/90 rounded-xl shadow-xs px-4 py-3 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] px-4 py-3 text-xs">
           <span className="font-mono text-slate-700">
             {t('compare.floor')} <strong>[{activeLbl}] {origFloor.floorName}</strong>
           </span>

@@ -129,7 +129,7 @@ export function AiFixAgentPanel({ project, baseAudit, approved, onApprove, onCle
   const hasActivity = running || steps.length > 0 || staged.length > 0;
 
   return (
-    <section className="bg-white border border-slate-200/90 rounded-xl shadow-xs overflow-hidden">
+    <section className="bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] overflow-hidden">
       <div className="px-5 py-4 border-b border-slate-200 bg-slate-50 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">

@@ -14,6 +14,7 @@ import {
   RefreshCw,
   Send,
   ShieldAlert,
+  Timer,
 } from 'lucide-react';
 import { requestRagQuery } from '../engine/aiFallback';
 import {
@@ -219,52 +220,63 @@ export function StepReport({
       </div>
 
       {/* Plain answer first: what failed, what to look at, what to do next */}
-      <div className="bg-white border border-slate-200/90 rounded-xl shadow-xs p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="space-y-3">
-          <div className="flex flex-wrap items-baseline gap-x-8 gap-y-2 tabular-nums">
-            <div>
-              <span className="font-display text-3xl font-bold text-red-700">{num(audit.failCount)}</span>{' '}
-              <span className="text-sm text-slate-700">{t('report.sum.fail')}</span>
-            </div>
-            <div>
-              <span className="font-display text-3xl font-bold text-amber-700">{num(audit.warnCount)}</span>{' '}
-              <span className="text-sm text-slate-700">{t('report.sum.warn')}</span>
-            </div>
-            <div>
-              <span className="font-display text-3xl font-bold text-emerald-700">{num(audit.passedCount)}</span>{' '}
-              <span className="text-sm text-slate-700">{t('report.sum.pass')}</span>
-            </div>
-            <div>
-              <span className="font-display text-3xl font-bold text-slate-900">
-                {audit.worstEscapeSec > 0 ? t('common.seconds', { n: num(audit.worstEscapeSec, 1) }) : '—'}
-              </span>{' '}
-              <span className="text-sm text-slate-700">{t('report.sum.escape')}</span>
-              {audit.trappedRoomCount > 0 && (
-                <span className="ml-2 text-sm font-semibold text-red-700">
-                  {t('report.trapped', { n: audit.trappedRoomCount })}
+      <div className="space-y-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 tabular-nums">
+          {[
+            { value: num(audit.failCount), label: t('report.sum.fail'), chip: 'bg-red-600', Icon: AlertOctagon, text: 'text-red-700' },
+            { value: num(audit.warnCount), label: t('report.sum.warn'), chip: 'bg-amber-500', Icon: AlertTriangle, text: 'text-amber-700' },
+            { value: num(audit.passedCount), label: t('report.sum.pass'), chip: 'bg-emerald-600', Icon: CheckCircle2, text: 'text-emerald-700' },
+          ].map(({ value, label, chip, Icon, text }) => (
+            <div
+              key={label}
+              className="bg-white border border-slate-200/70 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-5 flex flex-col justify-between gap-5 min-h-[132px]"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <span className="text-sm text-slate-600 leading-snug">{label}</span>
+                <span className={`shrink-0 w-10 h-10 rounded-xl ${chip} text-white flex items-center justify-center`}>
+                  <Icon className="w-5 h-5" aria-hidden="true" />
                 </span>
+              </div>
+              <span className={`font-display text-4xl font-extrabold tracking-tight ${text}`}>{value}</span>
+            </div>
+          ))}
+          <div className="rounded-2xl p-5 flex flex-col justify-between gap-5 min-h-[132px] text-white bg-gradient-to-br from-[#2563EB] to-[#1E3A8A] shadow-[0_14px_34px_-16px_rgba(37,99,235,0.7)]">
+            <div className="flex items-start justify-between gap-3">
+              <span className="text-sm text-blue-100 leading-snug">{t('report.sum.escape')}</span>
+              <span className="shrink-0 w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
+                <Timer className="w-5 h-5" aria-hidden="true" />
+              </span>
+            </div>
+            <div>
+              <span className="font-display text-4xl font-extrabold tracking-tight">
+                {audit.worstEscapeSec > 0 ? t('common.seconds', { n: num(audit.worstEscapeSec, 1) }) : '—'}
+              </span>
+              {audit.trappedRoomCount > 0 && (
+                <div className="mt-1 text-sm font-semibold text-red-200">{t('report.trapped', { n: audit.trappedRoomCount })}</div>
               )}
             </div>
           </div>
+        </div>
+        <div className="bg-white border border-slate-200/70 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] px-5 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <p className="text-sm text-slate-600 max-w-3xl">
             {audit.failCount + audit.warnCount > 0 ? t('report.sum.help') : t('report.sum.helpClean')}
           </p>
+          {audit.failCount + audit.warnCount > 0 && (
+            <button
+              type="button"
+              onClick={onProceedToCompare}
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-[#12111A] hover:bg-[#2563EB] rounded-xl cursor-pointer whitespace-nowrap shrink-0 transition-colors"
+            >
+              {t('report.seeFixes')}
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          )}
         </div>
-        {audit.failCount + audit.warnCount > 0 && (
-          <button
-            type="button"
-            onClick={onProceedToCompare}
-            className="inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded-lg cursor-pointer whitespace-nowrap shadow-xs shrink-0"
-          >
-            {t('report.seeFixes')}
-            <ArrowRight className="w-4 h-4" />
-          </button>
-        )}
       </div>
 
       {/* Per-Floor Summary Strip for Multi-Floor Buildings */}
       {isMultiFloor && audit.floorSummaries && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/90 bg-white border border-slate-200/90 rounded-xl shadow-xs overflow-hidden">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/90 bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] overflow-hidden">
           {audit.floorSummaries.map((fs) => {
             const isActive = fs.floorIndex === activeFloorIdx;
             return (
@@ -302,7 +314,7 @@ export function StepReport({
       {/* Split Workbench: Left Violation List + Right 2D Blueprint & RAG Copilot */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left List */}
-        <div className="lg:col-span-5 bg-white border border-slate-200/90 rounded-xl shadow-xs overflow-hidden flex flex-col">
+        <div className="lg:col-span-5 bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] overflow-hidden flex flex-col">
           <div className="px-4 py-3 border-b border-slate-200 bg-slate-50/80 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-semibold text-slate-900">
@@ -474,7 +486,7 @@ export function StepReport({
         {/* Right Interactive 2D Blueprint + Floor Switcher + Bilingual Explainer + RAG Copilot */}
         <div className="lg:col-span-7 space-y-4">
           {isMultiFloor && (
-            <div className="flex flex-wrap items-center justify-between gap-2 bg-white border border-slate-200/90 rounded-xl shadow-xs px-4 py-2.5 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] px-4 py-2.5 text-xs">
               <span className="font-mono text-slate-600">
                 {t('report.bpView')} <strong>{activeFloor.floorName || activeFloor.floorLabel}</strong>
               </span>
@@ -520,7 +532,7 @@ export function StepReport({
           />
 
           {selectedViolation && (
-            <div className="bg-white border border-slate-200/90 rounded-xl shadow-xs p-5 space-y-3">
+            <div className="bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-5 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
                 <div className="text-xs font-mono text-slate-700">
                   {selectedViolation.floorLabel ? `[${selectedViolation.floorLabel}] ` : ''}
@@ -557,7 +569,7 @@ export function StepReport({
           )}
 
           {/* What the tool did and did not check */}
-          <div className="bg-white border border-slate-200/90 rounded-xl shadow-xs p-5 space-y-3">
+          <div className="bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-display text-sm font-bold text-slate-900">{t('report.trust.title')}</h2>
               <span className="text-[11px] font-mono text-slate-500">
@@ -592,7 +604,7 @@ export function StepReport({
           </div>
 
           {/* Question box over the reference notes */}
-          <div className="bg-white border border-slate-200/90 rounded-xl shadow-xs p-5 space-y-4">
+          <div className="bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
               <div className="flex items-center gap-2.5">
                 <BookOpen className="w-4 h-4 text-slate-600 shrink-0" />
@@ -704,7 +716,7 @@ export function StepReport({
         />
 
         {/* Fast Scrutiny / Architect Validation Triage Strip */}
-        <div className="bg-white border border-slate-200/90 rounded-xl shadow-xs p-4 sm:p-5 space-y-3">
+        <div className="bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-4 sm:p-5 space-y-3">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div className="flex items-start gap-3">
               {reviewerRole === 'government' ? (
@@ -772,7 +784,7 @@ export function StepReport({
 
         {/* Zoning & Egress Capacity Scorecard */}
         {m && (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 divide-y lg:divide-y-0 sm:divide-x divide-slate-200/90 bg-white border border-slate-200/90 rounded-xl shadow-xs overflow-hidden">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 divide-y lg:divide-y-0 sm:divide-x divide-slate-200/90 bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] overflow-hidden">
             <div className="px-4 py-3.5">
               <div className="text-[11px] font-mono text-slate-500">{t('report.far')}</div>
               {m.plotAreaSqM > 0 ? (

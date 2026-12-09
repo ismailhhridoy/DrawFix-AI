@@ -643,7 +643,7 @@ export default function App() {
 
   return (
     <LangScope force={activeStep === 'landing' ? 'en' : undefined}>
-    <div className="min-h-screen flex flex-col bg-[#F4F6F9] text-slate-900">
+    <div className="min-h-screen flex flex-col bg-gradient-to-b from-[#EEF1F7] to-[#E4E9F2] text-slate-900">
       <Header
         activeStep={activeStep}
         hasPlan={Boolean(project)}
