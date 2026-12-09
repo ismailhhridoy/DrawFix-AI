@@ -167,12 +167,6 @@ export function StepReport({
       {/* Header Strip */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-slate-200/90 pb-4">
         <div className="space-y-1">
-          <div className="text-xs font-mono text-slate-500">
-            {t('report.kicker')} · {project.name}
-            {isMultiFloor
-              ? ` · ${t('report.floorsHeight', { n: project.floors.length, h: num(project.floors.length * project.storyHeightM, 1) })}`
-              : ''}
-          </div>
           <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">
             {reviewerRole === 'government'
               ? t('report.title.gov')
@@ -687,7 +681,7 @@ export function StepReport({
                 type="text"
                 value={ragQuestion}
                 onChange={(e) => setRagQuestion(e.target.value)}
-                placeholder={t('report.lookup.placeholder')}
+                aria-label={t('report.lookup.placeholder')}
                 className="flex-1 bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 focus-visible:outline-2 focus-visible:outline-blue-700"
               />
               <button

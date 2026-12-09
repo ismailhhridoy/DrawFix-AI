@@ -254,9 +254,6 @@ export function StepExport({
     <main className="w-full max-w-[1080px] mx-auto px-4 sm:px-6 py-10 space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200/90 pb-5">
         <div className="space-y-1.5">
-          <p className="text-xs font-mono text-slate-500">
-            {t('export.kicker', { p: project.name, n: project.floors.length })}
-          </p>
           <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">
             {t('export.title')}
           </h1>
@@ -423,9 +420,6 @@ export function StepExport({
                 {t('export.memo.title')}
               </h2>
             </div>
-            <p className="text-xs text-slate-600">
-              {t('export.memo.lead')}
-            </p>
           </div>
 
           <button

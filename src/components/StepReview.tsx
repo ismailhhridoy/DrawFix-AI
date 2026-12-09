@@ -128,10 +128,6 @@ export function StepReview({
     <main className="w-full max-w-[1280px] mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200/90 pb-5">
         <div className="space-y-1.5">
-          <p className="text-xs font-mono text-slate-500">
-            {t('review.kicker', { n: project.floors.length })} ·{' '}
-            {activeFloor.sourceFileName}
-          </p>
           <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">
             {t('review.title')}
           </h1>
@@ -299,9 +295,6 @@ export function StepReview({
                 {t('review.toConfirm', { n: lowConfidence })}
               </span>
             )}
-          </div>
-          <div className="text-xs text-slate-500">
-            {aiSource === 'gemini' ? t('review.autoClassified') : t('review.geomMatched')} · {t('review.editable')}
           </div>
         </div>
 
@@ -512,7 +505,6 @@ export function StepReview({
                 type="number"
                 min="0"
                 step={step}
-                placeholder={t('review.notEntered')}
                 value={numOrEmpty(site[key])}
                 onChange={(e) =>
                   onUpdateSiteContext({ [key]: Math.max(0, Number(e.target.value) || 0) })

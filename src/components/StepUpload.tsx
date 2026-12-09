@@ -151,7 +151,6 @@ export function StepUpload({
       {/* Clean Step Header */}
       <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-slate-200/90 pb-6">
         <div className="space-y-1.5 max-w-2xl">
-          <p className="text-xs font-mono text-slate-500">{t('upload.kicker')}</p>
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 text-balance">
             {t('upload.title')}
           </h1>

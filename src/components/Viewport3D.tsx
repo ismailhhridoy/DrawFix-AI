@@ -1259,11 +1259,6 @@ export function Viewport3D({
         )}
       </div>
 
-      {/* Top-Right Simulation Illustration Disclaimer */}
-      <div className="hidden md:block absolute top-4 right-4 z-10 bg-white border border-slate-200/90 rounded-full shadow-xs px-3 py-1.5 text-[11px] font-mono text-slate-600 pointer-events-none">
-        {t('v3d.disclaimer')}
-      </div>
-
       {/* Collapsible Unified Bottom Control Dock */}
       <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center w-[min(980px,95vw)]">
         <button
