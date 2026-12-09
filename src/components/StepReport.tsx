@@ -220,6 +220,43 @@ export function StepReport({
       </div>
 
       {/* Plain answer first: what failed, what to look at, what to do next */}
+      {/* The one-line answer, before any numbers */}
+      {(() => {
+        const bad = audit.failCount > 0;
+        const warn = !bad && audit.warnCount > 0;
+        const tone = bad
+          ? 'bg-red-50 border-red-200 text-red-900'
+          : warn
+            ? 'bg-amber-50 border-amber-200 text-amber-900'
+            : 'bg-emerald-50 border-emerald-200 text-emerald-900';
+        const chip = bad ? 'bg-red-600' : warn ? 'bg-amber-500' : 'bg-emerald-600';
+        const Icon = bad ? ShieldAlert : warn ? AlertTriangle : CheckCircle2;
+        const headline = bad
+          ? t('report.verdict.bad', { n: audit.failCount })
+          : warn
+            ? t('report.verdict.warn', { n: audit.warnCount })
+            : t('report.verdict.ok');
+        const sub =
+          reviewerRole === 'government'
+            ? bad
+              ? t('report.verdict.gov.bad')
+              : t('report.verdict.gov.ok')
+            : bad
+              ? t('report.verdict.arch.bad')
+              : t('report.verdict.arch.ok');
+        return (
+          <div className={`rounded-2xl border px-5 py-4 flex items-center gap-4 ${tone}`} role="status">
+            <span className={`shrink-0 w-12 h-12 rounded-xl ${chip} text-white flex items-center justify-center`}>
+              <Icon className="w-6 h-6" aria-hidden="true" />
+            </span>
+            <div>
+              <div className="font-display text-xl sm:text-2xl font-extrabold tracking-tight">{headline}</div>
+              <div className="text-sm opacity-90 mt-0.5">{sub}</div>
+            </div>
+          </div>
+        );
+      })()}
+
       <div className="space-y-4">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 tabular-nums">
           {[
@@ -516,6 +553,7 @@ export function StepReport({
             plan={activeFloor}
             violations={floorViolations}
             escapePaths={audit.escapePaths}
+            escapeColorLimitM={audit.metrics?.travelLimitM}
             selectedViolationId={selectedViolation?.id || null}
             selectedRoomId={selectedRoomOnFloor}
             onSelectViolation={(id) => {

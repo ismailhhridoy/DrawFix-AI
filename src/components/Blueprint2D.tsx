@@ -14,6 +14,8 @@ interface Blueprint2DProps {
   title?: string;
   mode?: 'before' | 'after';
   compact?: boolean;
+  /** When set, rooms are shaded by how far their escape route is against this limit (metres). */
+  escapeColorLimitM?: number;
 }
 
 export function Blueprint2D({
@@ -27,6 +29,7 @@ export function Blueprint2D({
   title,
   mode = 'before',
   compact = false,
+  escapeColorLimitM,
 }: Blueprint2DProps) {
   const { t, num } = useLang();
   const [zoom, setZoom] = useState(1);
@@ -79,6 +82,15 @@ export function Blueprint2D({
   const resetView = () => {
     setZoom(1);
     setPan({ x: 0, y: 0 });
+  };
+
+  const escapeFill = (roomId: string, taxonomy: string): string | null => {
+    if (!escapeColorLimitM || taxonomy === 'stair' || taxonomy === 'corridor') return null;
+    const ep = escapePaths[roomId];
+    if (!ep) return null;
+    if (ep.blocked || ep.distanceM > escapeColorLimitM) return 'rgba(220, 38, 38, 0.28)';
+    if (ep.distanceM > escapeColorLimitM * 0.75) return 'rgba(245, 158, 11, 0.30)';
+    return 'rgba(37, 99, 235, 0.16)';
   };
 
   const roomFill = (taxonomy: string, isSelected: boolean) => {
@@ -243,7 +255,7 @@ export function Blueprint2D({
                 >
                   <polygon
                     points={ptsStr}
-                    fill={roomFill(room.taxonomy, isSelected)}
+                    fill={isSelected ? roomFill(room.taxonomy, true) : (escapeFill(room.id, room.taxonomy) ?? roomFill(room.taxonomy, false))}
                     stroke={isSelected ? '#1D4ED8' : '#CBD5E1'}
                     strokeWidth={isSelected ? 0.08 : 0.03}
                   />
@@ -543,6 +555,13 @@ export function Blueprint2D({
         <span className="flex items-center gap-1.5">
           <span className="w-3 border-t-2 border-dashed border-red-500 inline-block" /> {t('bp.route')}
         </span>
+        {escapeColorLimitM ? (
+          <>
+            <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm inline-block bg-blue-600/20 border border-blue-600" /> {t('bp.escOk')}</span>
+            <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm inline-block bg-amber-500/30 border border-amber-600" /> {t('bp.escNear')}</span>
+            <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm inline-block bg-red-600/30 border border-red-600" /> {t('bp.escOver')}</span>
+          </>
+        ) : null}
         <span className="ml-auto font-mono text-slate-400">{t('bp.zoomHint')}</span>
       </div>
     </div>
