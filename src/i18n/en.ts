@@ -245,6 +245,7 @@ export const en = {
   'preview3d.loading': "Loading 3D view…",
   'preview3d.noWebgl': "3D needs WebGL, which is not available in this browser.",
   'preview3d.hint': "Drag to turn, scroll to zoom. Green door = exit, red = locked, orange = other.",
+  'preview3d.furniture': "Furniture is illustrative, placed by room type; it is not in the drawing.",
   'preview3d.title': "Your building in 3D ({n} floors). The floor chosen below is solid.",
   'audience.architect': "Architect",
   'audience.officer': "Review officer",

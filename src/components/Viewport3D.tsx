@@ -3,6 +3,8 @@ import { useLang } from '../i18n';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { buildFurniture } from './furniture3d';
+import { floorTexture, soften } from './floors3d';
 import {
   ChevronDown,
   ChevronUp,
@@ -977,13 +979,16 @@ export function Viewport3D({
               ? 0xfde68a
               : 0xf8fafc;
 
+        // Rooms with no status colour get a wood, tile or concrete floor; selected and blocked rooms keep their colour.
+        const plainFloor = !isSelected && !ep?.blocked && room.taxonomy !== 'stair';
         const roomMesh = new THREE.Mesh(
           new THREE.ShapeGeometry(shape),
           new THREE.MeshStandardMaterial({
-            color: baseColor,
+            color: plainFloor ? soften(0xffffff) : baseColor,
+            map: plainFloor ? floorTexture(room.taxonomy) : null,
             roughness: 0.8,
             transparent: true,
-            opacity: isDimmed ? 0.25 : isSelected ? 0.88 : fIdx > 0 ? 0.56 : 0.72,
+            opacity: isDimmed ? 0.25 : isSelected ? 0.88 : fIdx > 0 ? 0.56 : plainFloor ? 0.92 : 0.72,
             polygonOffset: true,
             polygonOffsetFactor: -2,
             depthWrite: fIdx === 0,
@@ -996,6 +1001,11 @@ export function Viewport3D({
         roomMesh.userData.floorIndex = fIdx;
         floorGroup.add(roomMesh);
         refs.clickableRooms.push(roomMesh);
+      }
+
+      // Illustrative furniture on the floor being looked at (not in the drawing).
+      if (!isDimmed && fIdx === (floorFocus === 'all' ? 0 : floorFocus)) {
+        floorGroup.add(buildFurniture(floor, (x, y) => new THREE.Vector3(x - cx, 0, -(y - cz)), 0).group);
       }
 
       // Extruded Architectural Walls
@@ -1196,6 +1206,8 @@ export function Viewport3D({
           </div>
         </div>
       )}
+
+      <p className="absolute bottom-3 left-4 z-10 text-[11px] text-slate-500 bg-white/80 px-2 py-1 rounded">{t('preview3d.furniture')}</p>
 
       {/* Minimal Top-Left Simulation Readout (solid backing, zero backdrop-blur) */}
       <div className="absolute top-4 left-4 z-10 bg-white border border-slate-200/90 rounded-2xl px-4 py-3.5 space-y-1.5 max-w-sm shadow-[0_14px_34px_-18px_rgba(15,23,42,0.4)]">

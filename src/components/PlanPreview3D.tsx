@@ -8,6 +8,8 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { useLang } from '../i18n';
 import type { ParsedFloorPlan, RoomTaxonomy } from '../types/plan';
+import { buildFurniture } from './furniture3d';
+import { floorTexture, soften } from './floors3d';
 
 const ROOM_COLOR: Record<RoomTaxonomy, number> = {
   workfloor: 0xbfdbfe,
@@ -56,6 +58,7 @@ export function PlanPreview3D({
   fileName = 'drawfix-3d',
   autoRotate = true,
   hint,
+  hideFurniture = false,
 }: {
   floors: ParsedFloorPlan[];
   activeIndex: number;
@@ -69,6 +72,8 @@ export function PlanPreview3D({
   changedLabels?: Map<string, string>;
   autoRotate?: boolean;
   hint?: string;
+  /** Leave out the illustrative furniture. */
+  hideFurniture?: boolean;
   /** Name of the saved picture, without .png. */
   fileName?: string;
 }) {
@@ -77,6 +82,7 @@ export function PlanPreview3D({
   const snapshot = useRef<(() => string) | null>(null);
   const roomMeshes = useRef<Map<string, THREE.Mesh>>(new Map());
   const [error, setError] = useState<string | null>(null);
+  const [hasFurniture, setHasFurniture] = useState(false);
 
   useEffect(() => {
     const el = mount.current;
@@ -85,6 +91,8 @@ export function PlanPreview3D({
     try {
       // preserveDrawingBuffer lets "Save 3D picture" read the canvas.
       renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     } catch {
       setError(t('preview3d.noWebgl'));
       return;
@@ -97,11 +105,13 @@ export function PlanPreview3D({
     el.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xf1f5f9);
-    scene.add(new THREE.AmbientLight(0xffffff, 1.1));
-    const sun = new THREE.DirectionalLight(0xffffff, 1.4);
-    sun.position.set(-20, 40, 25);
+    scene.background = new THREE.Color(0xdde7f1);
+    scene.add(new THREE.HemisphereLight(0xeaf2ff, 0xb9b3a6, 0.95));
+    scene.add(new THREE.AmbientLight(0xffffff, 0.35));
+    const sun = new THREE.DirectionalLight(0xfff4e0, 1.7);
+    sun.castShadow = true;
     scene.add(sun);
+    let furnitureCount = 0;
 
     // All floors share the centre of the first one, so they line up when stacked.
     const base = floors[0].bounds;
@@ -111,12 +121,22 @@ export function PlanPreview3D({
     const extentW = Math.max(...floors.map((f) => f.bounds.widthM));
     const extentH = Math.max(...floors.map((f) => f.bounds.heightM));
 
+    // Sun and its shadow cover the whole building.
+    const reach = Math.max(extentW, extentH) * 0.9 + 4;
+    sun.position.set(-reach * 0.8, reach * 1.6 + floors.length * storyHeightM, reach * 0.9);
+    sun.shadow.mapSize.set(2048, 2048);
+    Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: reach * 6 + floors.length * storyHeightM * 2 });
+    sun.shadow.camera.updateProjectionMatrix();
+    sun.shadow.bias = -0.0004;
+    sun.shadow.normalBias = 0.03;
+
     const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(extentW + 6, extentH + 6),
-      new THREE.MeshStandardMaterial({ color: 0xffffff })
+      new THREE.PlaneGeometry(extentW + 30, extentH + 30),
+      new THREE.MeshStandardMaterial({ color: 0xcfd8cf, roughness: 1 })
     );
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -0.05;
+    ground.receiveShadow = true;
     scene.add(ground);
 
     roomMeshes.current.clear();
@@ -134,16 +154,20 @@ export function PlanPreview3D({
       );
       const c = pos(plan.bounds.minX + plan.bounds.widthM / 2, plan.bounds.minY + plan.bounds.heightM / 2);
       slab.position.set(c.x, y0 - 0.09, c.z);
+      slab.castShadow = true;
+      slab.receiveShadow = true;
       scene.add(slab);
 
       for (const room of plan.rooms) {
         if (room.polygon.length < 3) continue;
         const shape = new THREE.Shape(room.polygon.map((p) => new THREE.Vector2(p.x - cx, p.y - cy)));
-        const color = ROOM_COLOR[room.taxonomy] ?? 0xe2e8f0;
+        const color = soften(ROOM_COLOR[room.taxonomy] ?? 0xe2e8f0);
+        const map = floorTexture(room.taxonomy);
         const mesh = new THREE.Mesh(
           new THREE.ShapeGeometry(shape),
-          new THREE.MeshStandardMaterial({ color, side: THREE.DoubleSide, transparent: !active, opacity: active ? 1 : 0.6 })
+          new THREE.MeshStandardMaterial({ color, map, roughness: 0.8, side: THREE.DoubleSide, transparent: !active, opacity: active ? 1 : 0.6 })
         );
+        mesh.receiveShadow = true;
         mesh.rotation.x = -Math.PI / 2;
         mesh.position.y = y0 + 0.02;
         mesh.userData.base = color;
@@ -165,7 +189,7 @@ export function PlanPreview3D({
       // One instanced mesh per floor keeps big drawings fast.
       const walls = new THREE.InstancedMesh(
         unitBox,
-        new THREE.MeshStandardMaterial({ color: 0x64748b, transparent: !active, opacity: active ? 1 : 0.3 }),
+        new THREE.MeshStandardMaterial({ color: 0xf2f0eb, roughness: 0.9, transparent: !active, opacity: active ? 1 : 0.3 }),
         Math.max(1, plan.walls.length)
       );
       plan.walls.forEach((wall, i) => {
@@ -181,26 +205,46 @@ export function PlanPreview3D({
         walls.setMatrixAt(i, m);
       });
       if (changedIds) {
-        const normal = new THREE.Color(0x64748b);
+        const normal = new THREE.Color(0xf2f0eb);
         const changed = new THREE.Color(changedColor);
         plan.walls.forEach((wall, i) => walls.setColorAt(i, changedIds.has(wall.id) ? changed : normal));
         if (walls.instanceColor) walls.instanceColor.needsUpdate = true;
       }
+      walls.castShadow = true;
+      walls.receiveShadow = true;
       walls.count = plan.walls.length;
       walls.instanceMatrix.needsUpdate = true;
       scene.add(walls);
 
+      if (active && !hideFurniture) {
+        const f = buildFurniture(plan, pos, y0);
+        furnitureCount += f.count;
+        scene.add(f.group);
+      }
+
       for (const door of plan.doors) {
         const p = pos(door.position.x, door.position.y);
-        const box = new THREE.Mesh(
-          new THREE.BoxGeometry(Math.max(0.6, door.widthM), Math.min(2.1, wallH), 0.35),
-          new THREE.MeshStandardMaterial({
-            color: changedIds?.has(door.id) ? changedColor : door.isExit ? 0x16a34a : door.isLocked ? 0xdc2626 : 0xf59e0b,
-            transparent: !active,
-            opacity: active ? 1 : 0.4,
-          })
-        );
-        box.position.set(p.x, y0 + Math.min(2.1, wallH) / 2, p.z);
+        const dh = Math.min(2.1, wallH);
+        const dw = Math.max(0.6, door.widthM);
+        const leafColor = changedIds?.has(door.id) ? changedColor : door.isExit ? 0x16a34a : door.isLocked ? 0xdc2626 : 0xc08a4a;
+        const alpha = { transparent: !active, opacity: active ? 1 : 0.4 };
+        const leafMat = new THREE.MeshStandardMaterial({ color: leafColor, roughness: 0.6, ...alpha });
+        const frameMat = new THREE.MeshStandardMaterial({ color: 0x3b2a1a, roughness: 0.7, ...alpha });
+        const door3 = new THREE.Group();
+        const part = (w: number, h: number, d: number, x: number, y: number, mat: THREE.Material) => {
+          const mesh = new THREE.Mesh(unitBox, mat);
+          mesh.scale.set(w, h, d);
+          mesh.position.set(x, y, 0);
+          mesh.castShadow = true;
+          door3.add(mesh);
+        };
+        part(dw - 0.12, dh - 0.08, 0.1, 0, dh / 2 - 0.04, leafMat); // the door leaf
+        part(0.07, dh, 0.38, -dw / 2 + 0.035, dh / 2, frameMat); // frame, left
+        part(0.07, dh, 0.38, dw / 2 - 0.035, dh / 2, frameMat); // frame, right
+        part(dw, 0.07, 0.38, 0, dh - 0.035, frameMat); // frame, top
+        part(0.05, 0.05, 0.16, dw / 2 - 0.22, dh * 0.45, frameMat); // handle
+        door3.position.set(p.x, y0, p.z);
+        door3.rotation.y = (door.rotationDeg * Math.PI) / 180;
         if (changedIds?.has(door.id)) {
           // A tall glowing marker, so a changed door is easy to find in the whole building.
           const pillar = new THREE.Mesh(
@@ -218,10 +262,10 @@ export function PlanPreview3D({
             scene.add(tag);
           }
         }
-        box.rotation.y = (door.rotationDeg * Math.PI) / 180;
-        scene.add(box);
+        scene.add(door3);
       }
     });
+    setHasFurniture(furnitureCount > 0);
 
     const totalH = floors.length * storyHeightM;
     const size = Math.max(extentW, extentH, totalH, 8) * (floors.length === 1 ? 0.95 : 1.15);
@@ -269,7 +313,7 @@ export function PlanPreview3D({
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, [floors, activeIndex, storyHeightM, changedIds, changedColor, changedLabels, autoRotate, t]);
+  }, [floors, activeIndex, storyHeightM, changedIds, changedColor, changedLabels, autoRotate, hideFurniture, t]);
 
   // Highlight the room chosen in the table or on the 2D plan.
   useEffect(() => {
@@ -283,7 +327,7 @@ export function PlanPreview3D({
       <div ref={mount} className={`w-full ${heightClass} rounded-xl overflow-hidden border border-slate-200 bg-slate-100`} />
       {error && <p role="status" className="absolute inset-0 flex items-center justify-center p-4 text-xs text-slate-600 text-center">{error}</p>}
       <div className="flex items-start justify-between gap-3 px-1 pt-1.5">
-        <p className="text-[11px] text-slate-500">{hint ?? t('preview3d.hint')}</p>
+        <p className="text-[11px] text-slate-500">{hint ?? t('preview3d.hint')}{hasFurniture ? ` ${t('preview3d.furniture')}` : ''}</p>
         <button
           type="button"
           onClick={() => {

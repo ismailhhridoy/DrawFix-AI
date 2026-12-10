@@ -250,6 +250,7 @@ export const bnStrings: Record<MsgKey, string> = {
   'preview3d.loading': "৩ডি দৃশ্য লোড হচ্ছে…",
   'preview3d.noWebgl': "৩ডি দেখতে WebGL দরকার, যা এই ব্রাউজারে নেই।",
   'preview3d.hint': "ঘোরাতে টানুন, বড় করতে স্ক্রল করুন। সবুজ দরজা = বহির্গমন, লাল = তালাবদ্ধ, কমলা = অন্য।",
+  'preview3d.furniture': "আসবাব শুধু উদাহরণ, ঘরের ধরন অনুযায়ী বসানো; নকশায় নেই।",
   'preview3d.title': "আপনার ভবন ৩ডি-তে ({n}টি তলা)। নিচে বাছাই করা তলাটি স্পষ্ট দেখানো হয়েছে।",
   'audience.architect': "স্থপতি",
   'audience.officer': "পর্যালোচনা কর্মকর্তা",
