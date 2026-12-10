@@ -9,7 +9,7 @@ import { loadSample } from './helpers';
 const db = openDb(':memory:');
 const app = express();
 app.use(express.json({ limit: '5mb' }));
-registerAccountRoutes(app, db, { ADMIN_EMAIL: 'boss@example.com' });
+registerAccountRoutes(app, db, { ADMIN_EMAIL: 'boss@example.com', DEMO_LOGIN: '1' });
 let base = '';
 let server: ReturnType<typeof app.listen>;
 beforeAll(() => new Promise<void>((done) => {
@@ -93,8 +93,29 @@ describe('accounts and review flow', () => {
     expect(verifyAudit(db).ok).toBe(false);
   });
 
+  it('offers one-click demo sign-in for applicant and officer only, and blocks demo emails at sign-up', async () => {
+    const c = client();
+    expect((await c('POST', '/api/auth/demo', { role: 'officer' })).body.user.role).toBe('officer');
+    expect((await c('GET', '/api/audit')).status).toBe(200);
+    expect((await client()('POST', '/api/auth/demo', { role: 'admin' })).status).toBe(404);
+    expect((await signUp(client(), 'demo-officer@demo.local')).status).toBe(400);
+  });
+
   it('rejects non-JSON writes', async () => {
     const res = await fetch(`${base}/api/auth/login`, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: '{}' });
     expect(res.status).toBe(415);
+  });
+});
+
+describe('demo sign-in is off by default', () => {
+  it('returns 404 unless DEMO_LOGIN=1', async () => {
+    const off = express();
+    off.use(express.json());
+    registerAccountRoutes(off, openDb(':memory:'), {});
+    const s = off.listen(0);
+    const port = (s.address() as AddressInfo).port;
+    const res = await fetch(`http://127.0.0.1:${port}/api/auth/demo`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ role: 'applicant' }) });
+    s.close();
+    expect(res.status).toBe(404);
   });
 });

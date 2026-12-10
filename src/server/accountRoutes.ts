@@ -6,6 +6,7 @@
 import type { Express, NextFunction, Request, Response } from 'express';
 import { runBuildingAudit } from '../engine/ruleEngine.ts';
 import type { BuildingProject } from '../types/plan.ts';
+import { randomBytes } from 'node:crypto';
 import { appendAudit, listAudit, verifyAudit } from './audit.ts';
 import {
   createSession, endSession, hashPassword, readCookie, SESSION_COOKIE, SESSION_DAYS, strongEnough,
@@ -71,14 +72,45 @@ export function registerAccountRoutes(app: Express, db: Db, env: Record<string, 
   const me = (res: Response) => res.locals.user as SessionUser;
 
   // ---- Accounts ----
+  // Temporary one-click sign-in for demos. Off unless DEMO_LOGIN=1. Never offers admin.
+  const demoOn = env.DEMO_LOGIN === '1';
+  const DEMO_DOMAIN = '@demo.local';
+
   app.get('/api/auth/me', (req, res) => {
-    res.json({ accounts: true, user: userOf(req) });
+    res.json({ accounts: true, demoLogin: demoOn, user: userOf(req) });
+  });
+
+  app.post('/api/auth/demo', (req, res) => {
+    const role = req.body?.role;
+    if (!demoOn || (role !== 'applicant' && role !== 'officer')) {
+      res.status(404).json({ error: 'Demo sign-in is off.' });
+      return;
+    }
+    const email = `demo-${role}${DEMO_DOMAIN}`;
+    const name = role === 'officer' ? 'Demo Officer' : 'Demo Applicant';
+    // The password is random and thrown away: the account can only be entered through this button.
+    const pw = hashPassword(randomBytes(24).toString('hex'));
+    const existing = one<{ id: number }>(db, 'SELECT id FROM users WHERE email = ?', email);
+    let id: number;
+    if (existing) {
+      run(db, 'UPDATE users SET role = ?, name = ?, pw = ? WHERE id = ?', role, name, pw, existing.id);
+      id = existing.id;
+    } else {
+      id = Number(run(db, 'INSERT INTO users (email, name, role, pw, created_at) VALUES (?,?,?,?,?)', email, name, role, pw, new Date().toISOString()).lastInsertRowid);
+    }
+    appendAudit(db, email, 'account.demo_login', `user:${id}`);
+    setCookie(req, res, createSession(db, id), SESSION_DAYS * 86400);
+    res.json({ user: { id, email, name, role } });
   });
 
   app.post('/api/auth/register', (req, res) => {
     const email = text(req.body?.email, 254).toLowerCase();
     const name = text(req.body?.name, 80);
     const password = String(req.body?.password ?? '');
+    if (email.endsWith(DEMO_DOMAIN)) {
+      res.status(400).json({ error: 'Use a real email address.' });
+      return;
+    }
     if (!validEmail(email) || !name) {
       res.status(400).json({ error: 'Enter your name and a valid email.' });
       return;

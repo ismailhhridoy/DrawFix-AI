@@ -27,7 +27,8 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<Re
 }
 
 export const accountApi = {
-  me: () => call<{ accounts: boolean; user: AccountUser | null }>('GET', '/api/auth/me'),
+  me: () => call<{ accounts: boolean; demoLogin?: boolean; user: AccountUser | null }>('GET', '/api/auth/me'),
+  demo: (role: 'applicant' | 'officer') => call<{ user: AccountUser }>('POST', '/api/auth/demo', { role }),
   register: (email: string, name: string, password: string) => call<{ user: AccountUser }>('POST', '/api/auth/register', { email, name, password }),
   login: (email: string, password: string) => call<{ user: AccountUser }>('POST', '/api/auth/login', { email, password }),
   logout: () => call<{ ok: boolean }>('POST', '/api/auth/logout', {}),

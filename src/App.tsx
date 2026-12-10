@@ -82,10 +82,12 @@ export default function App() {
   const [accountsOn, setAccountsOn] = useState(false);
   const [accountUser, setAccountUser] = useState<AccountUser | null>(null);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [demoLogin, setDemoLogin] = useState(false);
   const [cloudId, setCloudId] = useState<number | null>(null);
   useEffect(() => {
     void accountApi.me().then((r) => {
       setAccountsOn(Boolean(r.data?.accounts));
+      setDemoLogin(Boolean(r.data?.demoLogin));
       setAccountUser(r.data?.user ?? null);
     });
   }, []);
@@ -686,6 +688,7 @@ export default function App() {
           user={accountUser}
           project={project}
           cloudId={cloudId}
+          demoLogin={demoLogin}
           onUser={setAccountUser}
           onSaved={setCloudId}
           onOpenProject={(p, id) => {

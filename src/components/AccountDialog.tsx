@@ -21,13 +21,14 @@ interface Props {
   user: AccountUser | null;
   project: BuildingProject | null;
   cloudId: number | null;
+  demoLogin: boolean;
   onUser: (user: AccountUser | null) => void;
   onSaved: (id: number) => void;
   onOpenProject: (project: BuildingProject, id: number) => void;
   onClose: () => void;
 }
 
-export function AccountDialog({ user, project, cloudId, onUser, onSaved, onOpenProject, onClose }: Props) {
+export function AccountDialog({ user, project, cloudId, demoLogin, onUser, onSaved, onOpenProject, onClose }: Props) {
   const { t } = useLang();
   const [tab, setTab] = useState<Tab>('mine');
   const [mode, setMode] = useState<'login' | 'register'>('login');
@@ -149,6 +150,25 @@ export function AccountDialog({ user, project, cloudId, onUser, onSaved, onOpenP
                 {mode === 'login' ? t('account.needAccount') : t('account.haveAccount')}
               </button>
             </div>
+            {demoLogin && (
+              <div className="border-t border-slate-200 pt-3 space-y-2">
+                <p className="text-xs text-slate-500">{t('account.demoHint')}</p>
+                <div className="flex gap-2">
+                  {(['applicant', 'officer'] as const).map((r) => (
+                    <button key={r} type="button" disabled={busy} className={`${btn} bg-slate-100 text-slate-800 hover:bg-slate-200`}
+                      onClick={async () => {
+                        setBusy(true);
+                        const res = await accountApi.demo(r);
+                        setBusy(false);
+                        if (res.data) onUser(res.data.user);
+                        else setMessage(res.error);
+                      }}>
+                      {t(r === 'officer' ? 'account.demoOfficer' : 'account.demoApplicant')}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </form>
         ) : (
           <>
