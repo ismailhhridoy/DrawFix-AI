@@ -39,12 +39,12 @@ export const STEP_GROUPS: { id: string; label: MsgKey; steps: AppStep[] }[] = [
   { id: 'decide', label: 'nav.g3', steps: ['compare', 'simulate', 'export'] },
 ];
 
-/** The steps one role sees. Architects fix the drawing and prepare the filing (Permit desk); officers judge it, so they skip Fixes and the Permit desk. */
+/** The steps one role sees. Architects fix the drawing and prepare the filing (Permit desk); officers judge it and send the objection sheet, so they skip Fixes, the 3D escape page and the Permit desk. */
 export function stepsFor(audience: Audience | null | undefined) {
   if (audience === 'officer') {
     return {
-      steps: WORKSPACE_STEPS.filter((s) => s.id !== 'compare'),
-      groups: STEP_GROUPS.map((g) => (g.id === 'decide' ? { ...g, steps: g.steps.filter((s) => s !== 'compare') } : g)),
+      steps: WORKSPACE_STEPS.filter((s) => s.id !== 'compare' && s.id !== 'simulate'),
+      groups: STEP_GROUPS.map((g) => (g.id === 'decide' ? { ...g, steps: g.steps.filter((s) => s !== 'compare' && s !== 'simulate') } : g)),
       showPermits: false,
     };
   }

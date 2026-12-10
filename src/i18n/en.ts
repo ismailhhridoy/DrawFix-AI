@@ -255,6 +255,7 @@ export const en = {
   'audience.officer.btn': "I am a review officer",
   'audience.officer.desc': "Open a plan, check it against the rules and see what to approve or return.",
   'audience.open': "Open, no sign-in",
+  'preview3d.save': "Save 3D picture",
   'review.title': "Did we read your drawing correctly?",
   'review.lead': "Every check uses the rooms, doors and exits below. Fix anything that looks wrong, then run the checks.",
   'review.classifying': "Guessing…",

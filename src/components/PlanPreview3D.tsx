@@ -53,6 +53,7 @@ export function PlanPreview3D({
   changedIds,
   changedColor = 0x2563eb,
   changedLabels,
+  fileName = 'drawfix-3d',
   autoRotate = true,
   hint,
 }: {
@@ -68,9 +69,12 @@ export function PlanPreview3D({
   changedLabels?: Map<string, string>;
   autoRotate?: boolean;
   hint?: string;
+  /** Name of the saved picture, without .png. */
+  fileName?: string;
 }) {
   const { t } = useLang();
   const mount = useRef<HTMLDivElement>(null);
+  const snapshot = useRef<(() => string) | null>(null);
   const roomMeshes = useRef<Map<string, THREE.Mesh>>(new Map());
   const [error, setError] = useState<string | null>(null);
 
@@ -79,7 +83,8 @@ export function PlanPreview3D({
     if (!el) return;
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true });
+      // preserveDrawingBuffer lets "Save 3D picture" read the canvas.
+      renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
     } catch {
       setError(t('preview3d.noWebgl'));
       return;
@@ -231,6 +236,11 @@ export function PlanPreview3D({
     // Stop spinning as soon as the person takes over.
     controls.addEventListener('start', () => { controls.autoRotate = false; });
 
+    snapshot.current = () => {
+      renderer.render(scene, camera);
+      return renderer.domElement.toDataURL('image/png');
+    };
+
     let raf = 0;
     const loop = () => {
       controls.update();
@@ -272,7 +282,23 @@ export function PlanPreview3D({
     <div className="relative">
       <div ref={mount} className={`w-full ${heightClass} rounded-xl overflow-hidden border border-slate-200 bg-slate-100`} />
       {error && <p role="status" className="absolute inset-0 flex items-center justify-center p-4 text-xs text-slate-600 text-center">{error}</p>}
-      <p className="text-[11px] text-slate-500 px-1 pt-1.5">{hint ?? t('preview3d.hint')}</p>
+      <div className="flex items-start justify-between gap-3 px-1 pt-1.5">
+        <p className="text-[11px] text-slate-500">{hint ?? t('preview3d.hint')}</p>
+        <button
+          type="button"
+          onClick={() => {
+            const url = snapshot.current?.();
+            if (!url) return;
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${fileName}.png`;
+            a.click();
+          }}
+          className="shrink-0 text-[11px] font-semibold text-[#2563EB] hover:underline cursor-pointer whitespace-nowrap"
+        >
+          {t('preview3d.save')}
+        </button>
+      </div>
     </div>
   );
 }

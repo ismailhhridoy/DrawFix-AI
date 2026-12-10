@@ -142,6 +142,7 @@ export function StepCompare({
                   changedColor={which === 'after' ? 0x2563eb : 0xdc2626}
                   changedLabels={labels[which]}
                   autoRotate={false}
+                  fileName={`drawfix-3d-${which}`}
                   hint={which === 'after' ? t('compare.3dHint') : t('compare.3dHintBefore')}
                 />
               </Suspense>

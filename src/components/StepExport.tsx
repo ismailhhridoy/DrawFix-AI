@@ -387,7 +387,8 @@ export function StepExport({
             )}
         </div>
 
-        {/* Shareable 3D Simulation URL */}
+        {/* Shareable 3D Simulation URL (architects send this; officers send the objection sheet) */}
+        {!(roleLocked && reviewerRole === 'government') && (
         <div className="bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-6 flex flex-col justify-between space-y-6">
           <div className="space-y-3">
             <h2 className="font-display text-lg font-semibold text-slate-900">
@@ -425,6 +426,7 @@ export function StepExport({
             </button>
           </div>
         </div>
+        )}
       </div>
 
       {/* One-Click RAJUK / FSCD Scrutiny Deficiency Memo */}

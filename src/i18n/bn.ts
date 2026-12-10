@@ -260,6 +260,7 @@ export const bnStrings: Record<MsgKey, string> = {
   'audience.officer.btn': "আমি পর্যালোচনা কর্মকর্তা",
   'audience.officer.desc': "নকশা খুলুন, নিয়মের সাথে মিলিয়ে দেখুন কী অনুমোদন বা ফেরত যাবে।",
   'audience.open': "খুলুন, সাইন-ইন লাগবে না",
+  'preview3d.save': "৩ডি ছবি সংরক্ষণ",
   'review.title': "আমরা কি আপনার নকশা ঠিকভাবে পড়েছি?",
   'review.lead': "প্রতিটি যাচাই নিচের কক্ষ, দরজা ও বহির্গমন ব্যবহার করে। কিছু ভুল মনে হলে ঠিক করুন, তারপর যাচাই চালান।",
   'review.classifying': "আন্দাজ করা হচ্ছে…",
