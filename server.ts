@@ -7,6 +7,7 @@ import { embeddingText, loadCorpus, type SearchChunk } from './src/rag/corpus.ts
 import { buildClauseGraph, linkedIds } from './src/rag/graph.ts';
 import { hashKey, TtlCache } from './src/rag/cache.ts';
 import { VectorStore } from './src/rag/vectorStore.ts';
+import { callWithFallback, isBusyError, isKeyError, readGeminiKeys, type Rotation } from './src/ai/keyPool.ts';
 import { glossaryPromptLines } from './src/i18n/glossary.ts';
 import { banglaNoteScore, expandBanglaQuery } from './src/engine/banglaText.ts';
 import { registerDesignRoutes } from './aiDesignRoutes.ts';
@@ -49,17 +50,22 @@ let lastAiError: string | null = null;
 const answerCache = new TtlCache<string>();
 const CACHE_ON = process.env.AI_CACHE !== '0';
 
+const keyRotation: Rotation = { index: 0 };
+
+/** One client over all configured keys: see src/ai/keyPool.ts for when it switches or retries. */
 function getGeminiClient(): GoogleGenAI | null {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') return null;
-  return new GoogleGenAI({
-    apiKey,
-    httpOptions: {
-      headers: {
-        'User-Agent': 'aistudio-build',
-      },
+  const clients = readGeminiKeys(process.env).map(
+    (apiKey) => new GoogleGenAI({ apiKey, httpOptions: { headers: { 'User-Agent': 'aistudio-build' } } })
+  );
+  if (clients.length === 0) return null;
+  return {
+    models: {
+      generateContent: (params: Parameters<GoogleGenAI['models']['generateContent']>[0]) =>
+        callWithFallback(clients, keyRotation, (c) => c.models.generateContent(params)),
+      embedContent: (params: Parameters<GoogleGenAI['models']['embedContent']>[0]) =>
+        callWithFallback(clients, keyRotation, (c) => c.models.embedContent(params)),
     },
-  });
+  } as unknown as GoogleGenAI;
 }
 
 type GenConfig = Record<string, unknown>;
@@ -96,6 +102,8 @@ async function generateJson(ai: GoogleGenAI, contents: unknown, config: GenConfi
         lastErr = err;
         const msg = err instanceof Error ? err.message : String(err);
         errSummary.push(`${model}(think=${withThinking}): ${msg.slice(0, 140)}`);
+        // Busy or out of quota: dropping the thinking setting will not help, so go to the next model.
+        if (isBusyError(err) || isKeyError(err)) break;
       }
     }
   }
@@ -370,6 +378,7 @@ app.put('/api/docs/config', (req, res) => {
 app.get('/api/health', (_req, res) => {
   res.json({
     aiConfigured: Boolean(getGeminiClient()),
+    geminiKeys: readGeminiKeys(process.env).length,
     model: lastModel || TIER_MODEL.standard,
     models: TIER_MODEL,
     corpusChunks: CORPUS.length,

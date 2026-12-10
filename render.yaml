@@ -11,6 +11,8 @@ services:
         value: 22
       - key: GEMINI_API_KEY
         sync: false # set in the Render dashboard; app works without it (template fallbacks)
+      - key: GEMINI_API_KEYS
+        sync: false # optional backup keys, comma-separated
       - key: DOCS_ADMIN_TOKEN
         sync: false # /docs admin: needed to change visibility; if unset, admin changes are disabled
       - key: DOCS_VIEW_KEY
