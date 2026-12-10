@@ -18,6 +18,7 @@ import {
 import { computeRoomOccupantLoad, travelLimitM } from '../engine/ruleEngine';
 import { Blueprint2D } from './Blueprint2D';
 import { findDoorsWithAi } from '../engine/aiDoors';
+import { checkCompleteness } from '../engine/completeness';
 import type {
   BuildingProject,
   DoorEntity,
@@ -96,6 +97,8 @@ export function StepReview({
     setAiDoors({ floorId: floor.id, state: found ? found.length : 'off' });
   };
   const aiDoorState = aiDoors?.floorId === activeFloor.id ? aiDoors.state : null;
+  const completeness = checkCompleteness(project);
+  const missing = completeness.filter((item) => !item.ok);
   const site: SiteContext = project.siteContext || {
     plotAreaSqM: 0,
     abuttingRoadWidthM: 0,
@@ -182,6 +185,28 @@ export function StepReview({
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
+      </div>
+
+      {/* Completeness: what is missing from the submission, before any rule runs */}
+      <div className="bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] px-5 py-4 space-y-2">
+        <div className="text-sm font-semibold text-slate-900">
+          {t('complete.title', { n: completeness.length - missing.length, total: completeness.length })}
+        </div>
+        {missing.length === 0 ? (
+          <p className="text-xs text-emerald-800">{t('complete.all')}</p>
+        ) : (
+          <ul className="space-y-1 text-xs text-slate-700">
+            {missing.map((item) => (
+              <li key={item.id}>
+                <span className="font-semibold text-amber-800">
+                  {t(`complete.${item.id}`)}
+                  {project.floors.length > 1 && item.floors.length > 0 ? ` (${item.floors.join(', ')})` : ''}
+                </span>{' '}
+                {t(`complete.${item.id}.fix`)}
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
 
       {/* Building-Wide Extracted Geometry Summary Strip */}

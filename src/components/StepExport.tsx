@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { PrintReport } from './PrintReport';
+import { buildMarkupPdf } from '../engine/markup';
 import { Bi, useLang } from '../i18n';
 import { jsPDF } from 'jspdf';
 import {
@@ -235,6 +236,11 @@ export function StepExport({
     doc.save(`${safeName}_drawfix_report.pdf`);
   };
 
+  const handleDownloadMarkup = () => {
+    const safeName = (primaryFloor?.sourceFileName || project.id).replace(/\.dxf$/i, '');
+    buildMarkupPdf(project, beforeAudit).save(`${safeName}_marked_up_drawing.pdf`);
+  };
+
   const handleDownloadWorksheet = () => {
     const text = buildScrutinyObjectionSheetText(project, beforeAudit, reviewerRole);
     const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
@@ -322,6 +328,14 @@ export function StepExport({
                   label: t('export.pdf.download'),
                   note: t('export.pdf.note'),
                   cls: 'text-white bg-blue-700 hover:bg-blue-800 shadow-xs',
+                  icon: <FileDown className="w-4 h-4" />,
+                },
+                {
+                  key: 'markup',
+                  onClick: handleDownloadMarkup,
+                  label: t('export.markup.download'),
+                  note: t('export.markup.note'),
+                  cls: 'text-red-800 bg-red-50 border border-red-200 hover:bg-red-100',
                   icon: <FileDown className="w-4 h-4" />,
                 },
                 {
