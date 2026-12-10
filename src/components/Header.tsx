@@ -18,8 +18,8 @@ interface HeaderProps {
   onOpenAccount?: () => void;
   accountLabel?: string;
   audience?: Audience | null;
-  /** Back to the landing page to pick the other role. */
-  onSwitchAudience?: () => void;
+  /** Switches role in place, keeping the plan. */
+  onSetAudience?: (a: Audience) => void;
 }
 
 /** The numbered review flow, in order. Permit desk is a separate tool, not a step. */
@@ -111,7 +111,7 @@ export function Header({
   onOpenAccount,
   accountLabel,
   audience,
-  onSwitchAudience,
+  onSetAudience,
 }: HeaderProps) {
   const { t, num } = useLang();
   const { groups: stepGroups, showPermits } = stepsFor(audience);
@@ -259,15 +259,22 @@ export function Header({
       {/* Zone 3: Single Primary Action */}
       <div className="flex items-center gap-3 shrink-0">
         {!isLanding && <LanguageSwitch />}
-        {!isLanding && audience && onSwitchAudience && (
-          <button
-            type="button"
-            onClick={onSwitchAudience}
-            title={t('audience.switch')}
-            className="px-3 py-2 text-sm font-semibold text-[#2563EB] bg-blue-50 hover:bg-blue-100 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            {t(audience === 'architect' ? 'audience.architect' : 'audience.officer')} · {t('audience.switchShort')}
-          </button>
+        {!isLanding && audience && onSetAudience && (
+          <div role="group" aria-label={t('audience.switch')} className="inline-flex p-1 rounded-lg bg-slate-100 text-sm shrink-0">
+            {(['architect', 'officer'] as const).map((a) => (
+              <button
+                key={a}
+                type="button"
+                aria-pressed={audience === a}
+                onClick={() => onSetAudience(a)}
+                className={`px-3 py-1.5 rounded-md whitespace-nowrap cursor-pointer font-semibold transition-colors ${
+                  audience === a ? 'bg-white text-[#2563EB] shadow-2xs' : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                {t(a === 'architect' ? 'audience.architect' : 'audience.officer')}
+              </button>
+            ))}
+          </div>
         )}
         {onOpenAccount && (
           <button

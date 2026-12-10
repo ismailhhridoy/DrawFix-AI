@@ -643,6 +643,16 @@ export default function App() {
     setActiveStep('upload');
   };
 
+  // Switch role in place. Keeps the plan; if the page is not part of the other role's pages, go to the report.
+  const switchAudience = (a: Audience) => {
+    if (a === audience) return;
+    const next = stepsFor(a);
+    setAudience(a);
+    setReviewerRole(a === 'officer' ? 'government' : 'architect');
+    const allowed = next.steps.some((s) => s.id === activeStep) || (activeStep === 'permits' && next.showPermits);
+    if (!allowed) goToStep(project ? 'report' : 'upload');
+  };
+
   const flowIndex = roleSteps.steps.findIndex((s) => s.id === activeStep);
   const nextStep: AppStep | null =
     activeStep === 'permits'
@@ -712,7 +722,7 @@ export default function App() {
         onOpenAccount={accountsOn ? () => setAccountOpen(true) : undefined}
         accountLabel={accountUser ? accountUser.name : t('account.signIn')}
         audience={audience}
-        onSwitchAudience={() => setActiveStep('landing')}
+        onSetAudience={switchAudience}
       />
       {startupNotice && (
         <div role="status" className="bg-amber-50 border-b border-amber-200 text-amber-900 text-sm px-4 py-2 flex items-center justify-between gap-3">
@@ -769,11 +779,17 @@ export default function App() {
       >
       {activeStep === 'landing' && (
         <LandingPage
-          reviewerRole={reviewerRole}
-          onChangeReviewerRole={setReviewerRole}
-          onOpenSample={(sample, step) => handleLoadSampleBuilding(sample, step)}
-          onGoToUpload={() => setActiveStep('upload')}
-          onGoToPermits={() => setActiveStep('permits')}
+          onOpenSample={(sample, step, role) => {
+            setAudience(role);
+            setReviewerRole(role === 'officer' ? 'government' : 'architect');
+            handleLoadSampleBuilding(sample, step);
+          }}
+          onGoToUpload={() => chooseAudience('architect')}
+          onGoToPermits={() => {
+            setAudience('architect');
+            setReviewerRole('architect');
+            setActiveStep('permits');
+          }}
           onChooseAudience={chooseAudience}
         />
       )}

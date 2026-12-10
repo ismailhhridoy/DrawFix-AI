@@ -7,6 +7,34 @@ rules (BNBC 2012 and a simplified Dhaka rule set), proposes fixes, re-checks the
 > **Prototype and screening aid. Not an approval.** Every finding shows how far to trust it.
 > A licensed reviewer must confirm before anything is filed.
 
+## Status as of 2026-12-10 (read this first)
+
+Some numbers and names further down were written earlier. This section is the current picture.
+
+- **Two roles, no sign-in.** The start page has "I am an architect" and "I am a review officer". Both open
+  the app at once. Architects get Upload, Review, Report, Fixes, 3D, Export and the Permit desk. Officers get
+  the same without the 3D pages and the Permit desk. The role can be switched in the header without losing the plan.
+- **3D everywhere it helps.** Review opens with the whole building in 3D (all floors, cut-away walls for one floor,
+  room names). The Fixes step shows before and after in 3D with every changed door marked and labelled with the
+  numbers. Architects can save each view as a PNG.
+- **Client link.** An architect creates a link on Export; the client opens it with no sign-in and sees the fixes
+  with before/after 3D. The server stores only walls, doors and rooms (not the DXF text), under a random code.
+- **Rules.** 22 rules: 12 read from BNBC 2020 (Part 3 and Part 4, from the HBRI PDF), 9 screening estimates
+  (zoning, capacity, exit count) and 1 drawing-consistency check. Estimates are marked and need an officer.
+  Zoning still uses the Dhaka 2008 rules. Imported clauses are marked "not yet checked by a reviewer".
+- **AI.** Gemini with a pool of backup keys. It proposes (fixes, door finding, room labels, second opinion,
+  plan images); the rule engine re-measures everything; a person approves. No custom-trained model.
+- **Accounts (optional).** Applicant, officer and admin roles, saved projects, officer decisions and a hash-chained
+  audit log, on Node's built-in SQLite. On Render free the disk is temporary, so accounts and client links vanish
+  at each deploy; set `DATA_DIR` to a persistent disk to keep them.
+- **Evaluation.** `npm run eval` runs a deterministic check (no AI, a few seconds) and writes `eval/engine-latest.md`:
+  defect detection on a drawn demo building, fix search over 40 benchmark cases, removed-exit detection, reading
+  of foreign-CAD fixtures, and determinism. `npm run eval:ai` measures the Gemini features (needs a key). The
+  eval drawings are ones we generated, so they show consistency, not accuracy on real plans.
+- **Tests.** `npm test` runs 175 tests. `npm run lint` type-checks.
+- **Not supported.** DWG (save as DXF first), double-line or curved walls, loose furniture. Windows and doors are
+  read only when the drawing marks them. This is a pre-check, not an approval.
+
 ## Why
 
 Deadly building fires in Bangladesh repeat the same drawing-level failures: a missing second stair

@@ -292,7 +292,7 @@ export function StepExport({
             {t('export.title')}
           </h1>
           <p className="text-sm text-slate-600">
-            {t('export.lead')}
+            {roleLocked && reviewerRole === 'government' ? t('export.lead.officer') : t('export.lead')}
           </p>
         </div>
 

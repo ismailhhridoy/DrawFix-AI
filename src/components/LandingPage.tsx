@@ -26,9 +26,8 @@ import { useLang } from '../i18n';
 import type { MsgKey } from '../i18n/en';
 
 interface LandingPageProps {
-  reviewerRole: ReviewerRole;
-  onChangeReviewerRole: (role: ReviewerRole) => void;
-  onOpenSample: (sample: SampleBuildingMeta, step: AppStep) => void;
+  /** Opens a built-in sample as the given role. */
+  onOpenSample: (sample: SampleBuildingMeta, step: AppStep, role: 'architect' | 'officer') => void;
   onGoToUpload: () => void;
   onGoToPermits: () => void;
   /** Picks a role and opens the app. No sign-in. */
@@ -67,7 +66,7 @@ function getRuleDomain(ruleId: string): MsgKey {
   ) {
     return 'landing.domain.zoning';
   }
-  if (ruleId.includes('bedroom') || ruleId.includes('ventilation')) {
+  if (ruleId.includes('bedroom') || ruleId.includes('habitable') || ruleId.includes('ventilation')) {
     return 'landing.domain.habitability';
   }
   if (ruleId.includes('stair')) {
@@ -103,14 +102,14 @@ const FAQ_ITEMS = [
 ];
 
 export function LandingPage({
-  reviewerRole,
-  onChangeReviewerRole,
   onOpenSample,
   onGoToUpload,
   onGoToPermits,
   onChooseAudience,
 }: LandingPageProps) {
   const { t, num, uiLang } = useLang();
+  // Only changes the live example on this page. The role for the app is chosen with the two big buttons.
+  const [heroRole, setHeroRole] = useState<ReviewerRole>('government');
   const [heroMode, setHeroMode] = useState<'before' | 'after'>('before');
   const [heroFloorIdx, setHeroFloorIdx] = useState(0);
   const [ruleFilter, setRuleFilter] = useState<'all' | RuleBasis>('all');
@@ -268,7 +267,7 @@ export function LandingPage({
                   </span>
                   <span aria-hidden="true">·</span>
                   <span className="font-mono tabular-nums">
-                    {reviewerRole === 'government'
+                    {heroRole === 'government'
                       ? t('landing.inspector.gov', { d: t(`triage.${heroTriage.disposition}` as MsgKey) })
                       : t('landing.inspector.arch', { f: displayedHeroAudit.failCount, w: displayedHeroAudit.warnCount })}
                   </span>
@@ -287,9 +286,9 @@ export function LandingPage({
                   <div className="inline-flex items-center gap-1 p-1 bg-white border border-[#12111A]/[0.08] rounded-lg">
                     <button
                       type="button"
-                      onClick={() => onChangeReviewerRole('architect')}
+                      onClick={() => setHeroRole('architect')}
                       className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                        reviewerRole === 'architect'
+                        heroRole === 'architect'
                           ? 'bg-[#12111A] text-white'
                           : 'text-[#12111A]/65 hover:text-[#12111A]'
                       }`}
@@ -298,9 +297,9 @@ export function LandingPage({
                     </button>
                     <button
                       type="button"
-                      onClick={() => onChangeReviewerRole('government')}
+                      onClick={() => setHeroRole('government')}
                       className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                        reviewerRole === 'government'
+                        heroRole === 'government'
                           ? 'bg-[#12111A] text-white'
                           : 'text-[#12111A]/65 hover:text-[#12111A]'
                       }`}
@@ -358,7 +357,7 @@ export function LandingPage({
                 violations={heroFindings}
                 escapePaths={displayedHeroAudit.escapePaths}
                 title={
-                  reviewerRole === 'government'
+                  heroRole === 'government'
                     ? t('landing.bp.gov', { floor: heroFloor.floorName || t('common.groundFloor'), d: heroTriage.dimensionTamperAlerts, n: heroFindings.length })
                     : `${heroFloor.floorName || t('common.groundFloor')} — ${heroMode === 'before' ? t('landing.bp.submitted') : t('landing.bp.validated')}`
                 }
@@ -462,7 +461,7 @@ export function LandingPage({
               {primaryBenchmark && (
                 <button
                   type="button"
-                  onClick={() => onOpenSample(primaryBenchmark.sample, 'report')}
+                  onClick={() => onOpenSample(primaryBenchmark.sample, 'report', heroRole === 'government' ? 'officer' : 'architect')}
                   className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-[#0A1324] bg-white hover:bg-blue-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap self-start"
                 >
                   Open demo in report view
@@ -667,7 +666,6 @@ export function LandingPage({
                 <button
                   type="button"
                   onClick={() => {
-                    onChangeReviewerRole('architect');
                     onGoToUpload();
                   }}
                   className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-[#12111A] hover:bg-[#2563EB] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
@@ -712,8 +710,7 @@ export function LandingPage({
                 <button
                   type="button"
                   onClick={() => {
-                    onChangeReviewerRole('government');
-                    onOpenSample(primaryBenchmark.sample, 'report');
+                    onOpenSample(primaryBenchmark.sample, 'report', 'officer');
                   }}
                   className="inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-[#12111A] bg-white hover:bg-[#60A5FA] hover:text-white rounded-lg transition-colors cursor-pointer self-start whitespace-nowrap"
                 >
