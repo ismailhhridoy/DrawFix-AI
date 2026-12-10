@@ -20,6 +20,7 @@ import {
   pointToSegmentDist,
   polygonArea,
   segmentEnclosedRegions,
+  detectJambOpenings,
   type WallOpening,
 } from './geometry';
 
@@ -66,6 +67,17 @@ export function heuristicRoomTaxonomy(label: string): {
       confidence: 0.92,
       reason: `Matched Bangla label "${bnMatch.word}"`,
     };
+  }
+  // Short forms common on South Asian house plans. "UP"/"DN" mark a stair flight.
+  if (/^(up|dn|down)$/.test(s)) {
+    return { taxonomy: 'stair', confidence: 0.8, reason: 'Matched stair direction mark' };
+  }
+  // Checked before the corridor rule, so "LIVING HALL" is not read as a corridor.
+  if (/\bliving\b|\bkit\b|\bding\b|\bstudy\b/.test(s)) {
+    return { taxonomy: 'habitable', confidence: 0.9, reason: 'Matched living / kitchen / study label' };
+  }
+  if (/\bw\.\s?[cb]\b|\bv[ae]randah?\b|\bbalcony\b|\b(duct|duck)\b/.test(s)) {
+    return { taxonomy: 'utility', confidence: 0.85, reason: 'Matched washroom / veranda / duct label' };
   }
   if (/stair|সিঁড়ি|সিড়ি|step/.test(s)) {
     return {
@@ -323,6 +335,7 @@ export function parseDxfString(
   const rawRoomPolys: Point2D[][] = [];
   const stairPolys: Point2D[][] = [];
   const stairLines: { a: Point2D; b: Point2D }[] = [];
+  const windowLines: { a: Point2D; b: Point2D }[] = [];
   const stairMetaTexts: { text: string; position: Point2D }[] = [];
   const texts: { text: string; position: Point2D; layer: string }[] = [];
   const dimensions: DimensionEntity[] = [];
@@ -362,6 +375,8 @@ export function parseDxfString(
         stairLines.push({ a: start, b: end });
       } else if (matchesLayer(layer, conventions.wallLayers)) {
         pushWall(start, end, layer);
+      } else if (matchesLayer(layer, conventions.windowLayers) || /^WIN/i.test(layer)) {
+        windowLines.push({ a: start, b: end });
       }
     } else if (ent.type === 'LWPOLYLINE' || ent.type === 'POLYLINE') {
       const verts = (anyEnt.vertices as IPoint[] | undefined) || [];
@@ -551,6 +566,29 @@ export function parseDxfString(
       exitSource: 'none',
       widthSource: 'wall-gap',
     });
+  }
+  // No door blocks or swing arcs at all: read doorways from the gaps between wall jambs.
+  if (doors.length === 0) {
+    for (const o of detectJambOpenings(walls, windowLines)) {
+      openings.push(o);
+      doors.push({
+        id: '',
+        position: { ...o.center },
+        widthM: o.widthM,
+        rotationDeg: uprightAngle(o.angleDeg),
+        layer: 'detected',
+        blockName: `DOORWAY (${Math.round(o.widthM * 1000)} mm gap)`,
+        isExit: false,
+        isLocked: false,
+        exitSource: 'none',
+        widthSource: 'wall-gap',
+      });
+    }
+    if (doors.length > 0) {
+      parseNotes.push(
+        `The drawing has no door symbols. ${doors.length} doorways were read from gaps in the walls. Confirm them in Review.`
+      );
+    }
   }
   // Keep source order stable for ids.
   doors.forEach((d, i) => {

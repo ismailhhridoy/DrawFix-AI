@@ -33,20 +33,20 @@ const travel = (v: { ruleId: string }) => /travel_distance/.test(v.ruleId);
 
 describe('compareVersions (revised drawing vs earlier version)', () => {
   it('a shortened hall clears the travel-distance finding and keeps the single-exit finding', () => {
-    const r = compareVersions(hallAudit(36), hallAudit(10));
+    const r = compareVersions(hallAudit(130), hallAudit(10));
     expect(r.cleared.some(travel)).toBe(true);
     expect(r.newlyFound.some(travel)).toBe(false);
     expect(r.stillOpen.some((c) => c.before.ruleId === 'bnbc_p4_dual_exit_count')).toBe(true);
   });
 
   it('a lengthened hall shows the travel-distance finding as new', () => {
-    const r = compareVersions(hallAudit(10), hallAudit(36));
+    const r = compareVersions(hallAudit(10), hallAudit(130));
     expect(r.newlyFound.some(travel)).toBe(true);
     expect(r.cleared.some(travel)).toBe(false);
   });
 
   it('a slightly shorter hall that still fails is "still open" and marked better', () => {
-    const r = compareVersions(hallAudit(36), hallAudit(34));
+    const r = compareVersions(hallAudit(130), hallAudit(126));
     const c = r.stillOpen.find((x) => travel(x.before));
     expect(c, 'expected the travel finding to stay open').toBeDefined();
     expect(c!.direction).toBe('better');
@@ -54,7 +54,7 @@ describe('compareVersions (revised drawing vs earlier version)', () => {
   });
 
   it('the same drawing twice changes nothing', () => {
-    const r = compareVersions(hallAudit(36), hallAudit(36));
+    const r = compareVersions(hallAudit(130), hallAudit(130));
     expect(r.cleared).toHaveLength(0);
     expect(r.newlyFound).toHaveLength(0);
     expect(r.stillOpen.every((c) => c.direction === 'same')).toBe(true);

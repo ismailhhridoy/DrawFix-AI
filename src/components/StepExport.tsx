@@ -169,7 +169,7 @@ export function StepExport({
 
     para('What this report is', 10, 0, true);
     para(
-      'Advisory pre-submission compliance screening. This report is not a statutory approval and not an official RAJUK or Fire Service document. Every measurement was computed deterministically from the DXF geometry. Limits marked VERIFIED were read in the BNBC 2012 text (Part 3, Chapter 1). Limits marked SCREENING are advisory values that a qualified reviewer must confirm against the gazette. The source DXF file was not modified.'
+      'Advisory pre-submission compliance screening. This report is not a statutory approval and not an official RAJUK or Fire Service document. Every measurement was computed deterministically from the DXF geometry. Limits marked VERIFIED were read in the BNBC 2020 text (Part 3, Chapter 1). Limits marked SCREENING are advisory values that a qualified reviewer must confirm against the gazette. The source DXF file was not modified.'
     );
 
     heading(

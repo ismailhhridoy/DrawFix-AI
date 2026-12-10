@@ -159,7 +159,68 @@ function parseJson(text: string): unknown {
   }
 }
 
+const DOOR_SCHEMA = {
+  type: Type.OBJECT,
+  properties: {
+    gaps: {
+      type: Type.ARRAY,
+      items: {
+        type: Type.OBJECT,
+        properties: { n: { type: Type.INTEGER }, kind: { type: Type.STRING, enum: ['door', 'exit', 'window', 'none'] } },
+        required: ['n', 'kind'],
+      },
+    },
+    extra: {
+      type: Type.ARRAY,
+      items: {
+        type: Type.OBJECT,
+        properties: { x: { type: Type.NUMBER }, y: { type: Type.NUMBER }, kind: { type: Type.STRING, enum: ['door', 'exit'] } },
+        required: ['x', 'y', 'kind'],
+      },
+    },
+  },
+  required: ['gaps', 'extra'],
+};
+
 export function registerDesignRoutes(app: Express, deps: DesignRouteDeps) {
+  app.post('/api/ai/find-doors', async (req, res) => {
+    const data = String(req.body?.dataBase64 || '');
+    const gaps = Array.isArray(req.body?.gaps) ? req.body.gaps.slice(0, 60) : [];
+    if (!data || data.length > 3_500_000) {
+      res.status(400).json({ error: 'Send the plan picture as base64 PNG.' });
+      return;
+    }
+    const ai = deps.getGeminiClient();
+    if (!ai) {
+      res.json({ source: 'none' });
+      return;
+    }
+    try {
+      const contents = [
+        {
+          role: 'user',
+          parts: [
+            { inlineData: { mimeType: 'image/png', data } },
+            {
+              text: `This is a floor plan. Black lines are walls, blue text is room names, and each red numbered line is a gap in the walls (gap widths in metres: ${JSON.stringify(gaps)}).\n1. For every number, say what the gap is: "door" (between two indoor spaces), "exit" (leads from the building to outside or to the road), "window", or "none" (not an opening, e.g. stair treads or a drawing artefact).\n2. In "extra", list doors or the main entrance that clearly exist but have no red number, with x and y from 0 to 1000 measured from the top-left of the picture.\nIf unsure, answer "none" and add nothing.`,
+            },
+          ],
+        },
+      ];
+      const text = await deps.generateJson(ai, contents, {
+        thinkingConfig: { thinkingLevel: ThinkingLevel.MEDIUM },
+        systemInstruction: 'You read architectural floor plans. You only classify openings and point at doors. You never state measurements.',
+        responseMimeType: 'application/json',
+        responseSchema: DOOR_SCHEMA,
+        temperature: 0.1,
+      });
+      res.json({ source: 'gemini', answer: parseJson(text) });
+    } catch (err) {
+      console.error('Door finding error:', err);
+      res.json({ source: 'error' });
+    }
+  });
+
   app.post('/api/ai/propose-layout-fixes', async (req, res) => {
     const summary = req.body?.summary;
     const previous = Array.isArray(req.body?.previousAttempts) ? req.body.previousAttempts.slice(0, 6) : [];

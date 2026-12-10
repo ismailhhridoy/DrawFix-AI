@@ -13,7 +13,7 @@ import { fromBnDigits } from '../i18n/digits';
 
 type Source = string | number | null | undefined;
 
-// Dotted tokens like 1.13.8.2 are clause numbers and must match exactly; plain numbers may be rounded.
+// Dotted tokens like 1.14.8.2 are clause numbers and must match exactly; plain numbers may be rounded.
 const TOKEN_RE = /\d+(?:\.\d+)*/g;
 
 export function extractNumberTokens(text: string): string[] {

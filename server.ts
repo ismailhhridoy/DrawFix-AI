@@ -3,10 +3,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
-import {
-  REGULATORY_CORPUS,
-  type RegulatoryClauseChunk,
-} from './src/engine/bnbcCorpus.ts';
+import { embeddingText, loadCorpus, type SearchChunk } from './src/rag/corpus.ts';
+import { buildClauseGraph, linkedIds } from './src/rag/graph.ts';
+import { hashKey, TtlCache } from './src/rag/cache.ts';
+import { VectorStore } from './src/rag/vectorStore.ts';
 import { glossaryPromptLines } from './src/i18n/glossary.ts';
 import { banglaNoteScore, expandBanglaQuery } from './src/engine/banglaText.ts';
 import { registerDesignRoutes } from './aiDesignRoutes.ts';
@@ -15,7 +15,7 @@ import { buildDocsPayload } from './src/docs/payload.ts';
 import { readDocsConfig, writeDocsConfig } from './src/docs/configStore.ts';
 
 /** Appended to every prompt that writes Bangla, so terms match the app's own Bangla. */
-const BN_STYLE = ` In Bangla, use these terms exactly (English = Bangla): ${glossaryPromptLines()}. Write numbers with Bangla or Latin digits but never change a number. Keep clause numbers such as "Sec 1.13.8.2" in their original Latin form.`;
+const BN_STYLE = ` In Bangla, use these terms exactly (English = Bangla): ${glossaryPromptLines()}. Write numbers with Bangla or Latin digits but never change a number. Keep clause numbers such as "Sec 1.14.8.2" in their original Latin form.`;
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3000;
@@ -33,8 +33,21 @@ const MODEL_CANDIDATES = [envPrimary, envFallback].filter(
   (m, i, arr) => m && arr.indexOf(m) === i
 );
 const EMBEDDING_MODEL = process.env.GEMINI_EMBEDDING_MODEL || 'gemini-embedding-2';
-let workingModel: string | null = null;
+
+// Model routing: cheap model for classification, main model for writing and design work.
+type Tier = 'light' | 'standard' | 'heavy';
+const TIER_MODEL: Record<Tier, string> = {
+  light: process.env.GEMINI_MODEL_LIGHT || envFallback,
+  standard: process.env.GEMINI_MODEL_STANDARD || envPrimary,
+  heavy: process.env.GEMINI_MODEL_HEAVY || envPrimary,
+};
+const workingModel: Partial<Record<Tier, string>> = {};
+let lastModel: string | null = null;
 let lastAiError: string | null = null;
+
+// Identical requests reuse the answer for an hour. AI_CACHE=0 turns it off (use it when measuring).
+const answerCache = new TtlCache<string>();
+const CACHE_ON = process.env.AI_CACHE !== '0';
 
 function getGeminiClient(): GoogleGenAI | null {
   const apiKey = process.env.GEMINI_API_KEY;
@@ -52,10 +65,12 @@ function getGeminiClient(): GoogleGenAI | null {
 type GenConfig = Record<string, unknown>;
 
 /** Calls Gemini, falling back to the next model name if one is rejected. */
-async function generateJson(ai: GoogleGenAI, contents: unknown, config: GenConfig): Promise<string> {
-  const order = workingModel
-    ? [workingModel, ...MODEL_CANDIDATES.filter((m) => m !== workingModel)]
-    : MODEL_CANDIDATES;
+async function generateJson(ai: GoogleGenAI, contents: unknown, config: GenConfig, tier: Tier = 'standard'): Promise<string> {
+  const cacheKey = hashKey(TIER_MODEL[tier], contents, config);
+  const cached = CACHE_ON ? answerCache.get(cacheKey) : undefined;
+  if (cached !== undefined) return cached;
+
+  const order = [...new Set([workingModel[tier] ?? TIER_MODEL[tier], TIER_MODEL[tier], ...MODEL_CANDIDATES])];
   let lastErr: unknown = null;
   const errSummary: string[] = [];
   for (const model of order) {
@@ -65,9 +80,18 @@ async function generateJson(ai: GoogleGenAI, contents: unknown, config: GenConfi
         if (!withThinking) delete cfg.thinkingConfig;
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const response = await ai.models.generateContent({ model, contents: contents as any, config: cfg });
-        workingModel = model;
+        workingModel[tier] = model;
+        lastModel = model;
         lastAiError = null;
-        return (response.text ?? '').trim();
+        const text = (response.text ?? '').trim();
+        // Only cache answers that parse, so one broken reply is not repeated for an hour.
+        try {
+          JSON.parse(text);
+          if (CACHE_ON) answerCache.set(cacheKey, text);
+        } catch {
+          /* not JSON: return it, do not cache it */
+        }
+        return text;
       } catch (err) {
         lastErr = err;
         const msg = err instanceof Error ? err.message : String(err);
@@ -85,6 +109,10 @@ async function generateJson(ai: GoogleGenAI, contents: unknown, config: GenConfi
 // ============================================================================
 // Bangla question words now live in src/engine/banglaText.ts (shared with the offline question box).
 
+const CORPUS = loadCorpus(path.join(__dirname, 'corpus', 'imported.json'));
+const BY_ID = new Map(CORPUS.map((c) => [c.id, c]));
+const CLAUSE_GRAPH = buildClauseGraph(CORPUS);
+
 function tokenizeQuery(raw: string): string[] {
   const enriched = expandBanglaQuery(raw).toLowerCase();
   return enriched
@@ -94,13 +122,13 @@ function tokenizeQuery(raw: string): string[] {
 }
 
 function scoreLexicalChunk(
-  chunk: RegulatoryClauseChunk,
+  chunk: SearchChunk,
   tokens: string[],
   rawLower: string,
   occupancyClass?: string
 ): number {
   let score = 0;
-  const hayText = `${chunk.title} ${chunk.clause} ${chunk.part} ${chunk.text}`.toLowerCase();
+  const hayText = `${chunk.title} ${chunk.clause} ${chunk.part} ${chunk.text} ${chunk.context ?? ''}`.toLowerCase();
   const keyText = `${chunk.keywords.join(' ')} ${chunk.topics.join(' ')}`.toLowerCase();
 
   for (const tok of tokens) {
@@ -131,7 +159,8 @@ function scoreLexicalChunk(
   return score;
 }
 
-const corpusEmbeddingCache = new Map<string, number[]>();
+const vectorStore = new VectorStore(path.join(__dirname, 'data', 'embeddings.json'));
+const queryVectors = new TtlCache<number[]>();
 
 function cosineSimilarity(a: number[], b: number[]): number {
   if (a.length !== b.length || a.length === 0) return 0;
@@ -148,25 +177,22 @@ function cosineSimilarity(a: number[], b: number[]): number {
 }
 
 async function ensureCorpusEmbeddings(ai: GoogleGenAI): Promise<boolean> {
-  if (corpusEmbeddingCache.size >= REGULATORY_CORPUS.length) return true;
   try {
-    for (const chunk of REGULATORY_CORPUS) {
-      if (corpusEmbeddingCache.has(chunk.id)) continue;
-      const resp = await ai.models.embedContent({
-        model: EMBEDDING_MODEL,
-        contents: `${chunk.docId} ${chunk.clause} ${chunk.title}: ${chunk.text}`,
-      });
+    for (const chunk of CORPUS) {
+      const text = embeddingText(chunk);
+      if (vectorStore.get(EMBEDDING_MODEL, text)) continue;
+      const resp = await ai.models.embedContent({ model: EMBEDDING_MODEL, contents: text });
       const values = resp.embeddings?.[0]?.values;
-      if (values && values.length > 0) {
-        corpusEmbeddingCache.set(chunk.id, values);
-      } else {
-        return false;
-      }
+      if (!values?.length) return false;
+      vectorStore.set(EMBEDDING_MODEL, text, values);
     }
-    return corpusEmbeddingCache.size === REGULATORY_CORPUS.length;
+    return true;
   } catch (err) {
     console.warn('Embedding index unavailable, using BM25 lexical RAG:', err);
     return false;
+  } finally {
+    // Keeps whatever was embedded, even if a later call failed.
+    vectorStore.save();
   }
 }
 
@@ -175,13 +201,13 @@ async function hybridRetrieveClauses(
   occupancyClass?: string,
   topK = 5
 ): Promise<{
-  chunks: { chunk: RegulatoryClauseChunk; score: number }[];
+  chunks: { chunk: SearchChunk; score: number }[];
   retrievalMode: 'hybrid-embedding' | 'bm25-lexical';
 }> {
   const tokens = tokenizeQuery(query);
   const rawLower = query.toLowerCase();
 
-  const lexicalScores = REGULATORY_CORPUS.map((chunk) => ({
+  const lexicalScores = CORPUS.map((chunk) => ({
     chunk,
     lex: scoreLexicalChunk(chunk, tokens, rawLower, occupancyClass),
   }));
@@ -191,11 +217,13 @@ async function hybridRetrieveClauses(
   let queryVec: number[] | null = null;
   if (ai && (await ensureCorpusEmbeddings(ai))) {
     try {
-      const qResp = await ai.models.embedContent({
-        model: EMBEDDING_MODEL,
-        contents: query,
-      });
-      queryVec = qResp.embeddings?.[0]?.values ?? null;
+      const key = hashKey(EMBEDDING_MODEL, query);
+      queryVec = queryVectors.get(key) ?? null;
+      if (!queryVec) {
+        const qResp = await ai.models.embedContent({ model: EMBEDDING_MODEL, contents: query });
+        queryVec = qResp.embeddings?.[0]?.values ?? null;
+        if (queryVec) queryVectors.set(key, queryVec);
+      }
     } catch {
       queryVec = null;
     }
@@ -208,7 +236,7 @@ async function hybridRetrieveClauses(
   const scored = lexicalScores.map(({ chunk, lex }) => {
     const normLex = lex / maxLex;
     if (queryVec) {
-      const docVec = corpusEmbeddingCache.get(chunk.id);
+      const docVec = vectorStore.get(EMBEDDING_MODEL, embeddingText(chunk));
       const cos = docVec ? Math.max(0, cosineSimilarity(queryVec, docVec)) : 0;
       return {
         chunk,
@@ -224,10 +252,13 @@ async function hybridRetrieveClauses(
   scored.sort((a, b) => b.score - a.score);
   // Nothing matched at all: return no notes rather than an unrelated one.
   if (!queryVec && (scored[0]?.score ?? 0) <= 0) return { chunks: [], retrievalMode };
-  return {
-    chunks: scored.slice(0, topK),
-    retrievalMode,
-  };
+  const top = scored.slice(0, topK);
+  // Add clauses that the top hits refer to, even if they share no words with the question.
+  const linked = linkedIds(CLAUSE_GRAPH, top.filter((x) => x.score > 0).map((x) => x.chunk.id));
+  const extra = linked
+    .filter((id) => !top.some((x) => x.chunk.id === id))
+    .map((id) => ({ chunk: BY_ID.get(id)!, score: 0 }));
+  return { chunks: [...top, ...extra], retrievalMode };
 }
 
 interface LabelInput {
@@ -288,7 +319,10 @@ app.use('/api', (req, res, next) => {
   next();
 });
 
-registerDesignRoutes(app, { getGeminiClient, generateJson });
+registerDesignRoutes(app, {
+  getGeminiClient,
+  generateJson: (ai, contents, config) => generateJson(ai, contents, config, 'heavy'),
+});
 
 // /docs: access is decided here, on the server, before any content is sent.
 const commitShort = () => (process.env.RENDER_GIT_COMMIT || '').slice(0, 7) || null;
@@ -336,7 +370,10 @@ app.put('/api/docs/config', (req, res) => {
 app.get('/api/health', (_req, res) => {
   res.json({
     aiConfigured: Boolean(getGeminiClient()),
-    model: workingModel || MODEL_CANDIDATES[0],
+    model: lastModel || TIER_MODEL.standard,
+    models: TIER_MODEL,
+    corpusChunks: CORPUS.length,
+    answerCache: CACHE_ON ? answerCache.stats() : null,
     lastAiError,
     // Render sets RENDER_GIT_COMMIT; lets anyone check which commit is live.
     commit: (process.env.RENDER_GIT_COMMIT || '').slice(0, 7) || null,
@@ -377,7 +414,7 @@ app.post('/api/ai/reconcile-labels', async (req, res) => {
             required: ['id', 'taxonomy', 'confidence', 'reason'],
           },
         },
-      });
+      }, 'light');
 
     const raw = rawText || '[]';
     const mappings = JSON.parse(raw);
@@ -535,7 +572,7 @@ app.post('/api/rag/query', async (req, res) => {
         ? `${top.part}, ${top.clause}: ${top.text}`
         : 'DrawFix Ai has no indexed reference note on that question.',
       answerBn: top
-        ? `${top.part}, ${top.clause}: ${top.textBn}`
+        ? `${top.part}, ${top.clause}: ${top.textBn || top.text}`
         : 'এই প্রশ্নের সঙ্গে মেলে এমন কোনো রেফারেন্স নোট DrawFix Ai-তে নেই।',
     });
     return;
@@ -545,7 +582,7 @@ app.post('/api/rag/query', async (req, res) => {
     const rawText = await generateJson(ai, `Answer the user's Bangladesh building code / RAJUK / FSCD question strictly using the RETRIEVED CLAUSES and ACTIVE PROJECT TELEMETRY below.
 STRICT RULES:
 1. Use only numbers and clause references that appear in the retrieved notes or the project data.
-2. Each note has a "basis". For "verified" notes you may say BNBC 2012 requires it. For "screening" notes you must say it is this tool's screening threshold and has not been verified against the gazette.
+2. Each note has a "basis". For "verified" notes you may say BNBC 2020 requires it. For "screening" notes you must say it is this tool's screening threshold and has not been verified against the gazette.
 3. If the notes do not answer the question, say that the indexed reference corpus does not cover it. Do not answer from general knowledge.
 4. Answer concisely in clear English.
 
@@ -748,7 +785,7 @@ sampleTexts: ${JSON.stringify(sampleTexts.slice(0, 20))}`, {
             'rationale',
           ],
         },
-      });
+      }, 'light');
 
     const parsed = JSON.parse(rawText || '{}');
     res.json({ source: 'gemini', conventions: parsed });

@@ -565,7 +565,7 @@ export function StepPermits({
                 </strong>
               </span>
               <span className="font-mono text-slate-700">
-                {floorsCount * storyHeightM > 20 ? t('permits.highRise') : t('permits.standard')}
+                {floorsCount * storyHeightM > 33 ? t('permits.highRise') : t('permits.standard')}
               </span>
             </div>
           </div>

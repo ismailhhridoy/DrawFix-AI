@@ -22,13 +22,20 @@ import { pointToSegmentDist } from './geometry';
 import { ruleDef } from './rules';
 import { toBnDigits as bn } from '../i18n/digits';
 
-/** Reference distance for cabins, read in BNBC 2012 Part 3 Sec 1.13.8.2. */
+/** Reference distance for cabins, read in BNBC 2020 Part 3 Sec 1.14.8.2. */
 export const CABIN_TRAVEL_LIMIT_M = 16.0;
-/** Screening values for other rooms. Not verified against BNBC Part 4. */
-export const SCREEN_TRAVEL_LIMIT_M = 16.0;
-export const SCREEN_TRAVEL_LIMIT_SPRINKLERED_M = 22.5;
+/** Maximum travel path in metres, [unsprinklered, sprinklered]. BNBC 2020 Part 4 Ch. 3, Table 4.3.8. */
+export const TRAVEL_LIMITS_M: Record<string, [number, number]> = {
+  industrial_rmg: [60, 120],
+  residential: [45, 60],
+  // Mixed use takes the stricter row.
+  mixed: [45, 60],
+};
+export function travelLimitM(occupancy: string, sprinklered: boolean): number {
+  return (TRAVEL_LIMITS_M[occupancy] ?? TRAVEL_LIMITS_M.mixed)[sprinklered ? 1 : 0];
+}
 export const MIN_PASSAGE_WIDTH_M = 0.75;
-export const SCREEN_EXIT_DOOR_WIDTH_M = 0.9;
+export const SCREEN_EXIT_DOOR_WIDTH_M = 1.0;
 
 /** Assumed occupant-load factors (m² per person). Screening values only. */
 export function computeRoomOccupantLoad(room: RoomEntity): number {
@@ -108,7 +115,7 @@ function stamp(v: Violation): Violation {
  */
 export function runBuildingAudit(project: BuildingProject): ComplianceAudit {
   const sprinklered = Boolean(project.siteContext?.sprinklered);
-  const screenLimitM = sprinklered ? SCREEN_TRAVEL_LIMIT_SPRINKLERED_M : SCREEN_TRAVEL_LIMIT_M;
+  const screenLimitM = travelLimitM(project.occupancyClass, sprinklered);
   const notChecked: NotChecked = [];
   const violations: Violation[] = [];
   const escapePaths: Record<string, EscapePathResult> = {};
@@ -197,7 +204,7 @@ export function runBuildingAudit(project: BuildingProject): ComplianceAudit {
           status: 'FAIL',
           severity: 'high',
           location: door.position,
-          description: `On ${floorLabel}, exit door "${door.blockName}" has a ${door.widthM.toFixed(2)} m clear opening (${door.widthSource === 'wall-gap' ? 'measured from the wall gap' : 'taken from the block name'}), below the 0.90 m screening minimum.`,
+          description: `On ${floorLabel}, exit door "${door.blockName}" has a ${door.widthM.toFixed(2)} m clear opening (${door.widthSource === 'wall-gap' ? 'measured from the wall gap' : 'taken from the block name'}), below the 1.00 m minimum.`,
           fixSpec: {
             id: `fix-f${f}-widen-door-${door.id}`,
             targetType: 'door',
@@ -428,7 +435,7 @@ export function runBuildingAudit(project: BuildingProject): ComplianceAudit {
             status: 'WARN',
             severity: 'high',
             location: room.centroid,
-            description: `The walking route from "${room.originalLabel}" to the nearest open ${target} (${res.viaStairLabel || res.targetExitName}) on ${floorLabel} is ${horizDist.toFixed(2)} m, over the ${screenLimitM.toFixed(1)} m screening reference.`,
+            description: `The walking route from "${room.originalLabel}" to the nearest open ${target} (${res.viaStairLabel || res.targetExitName}) on ${floorLabel} is ${horizDist.toFixed(2)} m, over the ${screenLimitM.toFixed(0)} m maximum travel path.`,
             fixSpec: null,
           });
         } else {
@@ -855,7 +862,7 @@ export function runBuildingAudit(project: BuildingProject): ComplianceAudit {
     } else totalPassed++;
   }
 
-  if (totalHeightM > 20.0) {
+  if (totalHeightM > 33.0) {
     violations.push({
       ...whole,
       floorIndex: project.floors.length - 1,
@@ -871,7 +878,7 @@ export function runBuildingAudit(project: BuildingProject): ComplianceAudit {
       status: 'WARN',
       severity: 'medium',
       location: centre,
-      description: `${project.floors.length} floors at ${project.storyHeightM.toFixed(1)} m each is ${totalHeightM.toFixed(1)} m, above 20 m, so the building is a high-rise and the additional fire provisions of BNBC Part 4 apply.`,
+      description: `${project.floors.length} floors at ${project.storyHeightM.toFixed(1)} m each is ${totalHeightM.toFixed(1)} m, above 33 m, so the building is a high-rise and the additional fire provisions of BNBC Part 4 apply.`,
     });
   }
 

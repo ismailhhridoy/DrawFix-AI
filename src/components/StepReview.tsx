@@ -15,10 +15,12 @@ import {
   Ruler,
   Trash2,
 } from 'lucide-react';
-import { computeRoomOccupantLoad } from '../engine/ruleEngine';
+import { computeRoomOccupantLoad, travelLimitM } from '../engine/ruleEngine';
 import { Blueprint2D } from './Blueprint2D';
+import { findDoorsWithAi } from '../engine/aiDoors';
 import type {
   BuildingProject,
+  DoorEntity,
   LayerConventions,
   RoomTaxonomy,
   SiteContext,
@@ -35,6 +37,7 @@ interface StepReviewProps {
   onUpdateRoomTaxonomy: (roomId: string, taxonomy: RoomTaxonomy) => void;
   onUpdateSiteContext: (patch: Partial<SiteContext>) => void;
   onUpdateDoor: (doorId: string, patch: { isExit?: boolean; isLocked?: boolean }) => void;
+  onAddDoors: (floorIdx: number, doors: DoorEntity[]) => void;
   onAutoMapLayers: () => Promise<{
     conventions: LayerConventions;
     source: 'gemini' | 'heuristic';
@@ -67,6 +70,7 @@ export function StepReview({
   onUpdateRoomTaxonomy,
   onUpdateSiteContext,
   onUpdateDoor,
+  onAddDoors,
   onAutoMapLayers,
   onRunAiReconcile,
   onConfirmAndAudit,
@@ -79,6 +83,19 @@ export function StepReview({
   const [showAllDoors, setShowAllDoors] = useState(false);
 
   const activeFloor = project.floors[selectedFloorIndex] || project.floors[0];
+  const [aiDoors, setAiDoors] = useState<{ floorId: string; state: 'busy' | 'off' | number } | null>(null);
+  const runAiDoors = async () => {
+    const floor = activeFloor;
+    const floorIdx = project.floors.indexOf(floor);
+    setAiDoors({ floorId: floor.id, state: 'busy' });
+    const found = await findDoorsWithAi(floor);
+    if (found?.length) {
+      onAddDoors(floorIdx, found);
+      setShowAllDoors(true);
+    }
+    setAiDoors({ floorId: floor.id, state: found ? found.length : 'off' });
+  };
+  const aiDoorState = aiDoors?.floorId === activeFloor.id ? aiDoors.state : null;
   const site: SiteContext = project.siteContext || {
     plotAreaSqM: 0,
     abuttingRoadWidthM: 0,
@@ -385,6 +402,19 @@ export function StepReview({
                   ? t('review.exits.exterior')
                   : t('review.exits.none')}
             </span>
+            {aiDoorState !== null && aiDoorState !== 'busy' && (
+              <span role="status">
+                {aiDoorState === 'off' ? t('review.aiDoors.off') : t('review.aiDoors.found', { n: aiDoorState })}
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={() => void runAiDoors()}
+              disabled={aiDoorState === 'busy'}
+              className="font-semibold text-blue-800 hover:underline cursor-pointer disabled:opacity-50"
+            >
+              {aiDoorState === 'busy' ? t('review.aiDoors.busy') : t('review.aiDoors.button')}
+            </button>
             {activeFloor.doors.length > keyDoors.length && (
               <button
                 type="button"
@@ -483,7 +513,7 @@ export function StepReview({
               {t('review.site.sprinklers')}
               <span className="font-normal text-slate-500">
                 {' '}
-                {t('review.site.screenRef', { d: site.sprinklered ? 22.5 : 16 })}
+                {t('review.site.screenRef', { d: travelLimitM(project.occupancyClass, site.sprinklered) })}
               </span>
             </span>
           </label>

@@ -122,8 +122,8 @@ describe('step 2: number guard on AI text', () => {
     expect(guardText(txt, 'TEMPLATE', sources)).toBe('TEMPLATE');
   });
   it('rejects a clause number that is not in the data', () => {
-    expect(checkNumbers('See Sec 9.9.9.9', ['Sec 1.13.8.2']).ok).toBe(false);
-    expect(checkNumbers('See Sec 1.13.8.2', ['Sec 1.13.8.2']).ok).toBe(true);
+    expect(checkNumbers('See Sec 9.9.9.9', ['Sec 1.14.8.2']).ok).toBe(false);
+    expect(checkNumbers('See Sec 1.14.8.2', ['Sec 1.14.8.2']).ok).toBe(true);
   });
   it('allows rounding to fewer decimals but not a different value', () => {
     expect(checkNumbers('about 18 m', [17.96]).ok).toBe(true);
@@ -298,7 +298,7 @@ describe('step 6: Bangla labels in drawings', () => {
 describe('step 7: Bangla questions offline', () => {
   const q = 'বের হওয়ার পথের সর্বোচ্চ দূরত্ব কত?';
 
-  it('a Bangla question scores above zero and finds Sec 1.13.8.2', () => {
+  it('a Bangla question scores above zero and finds Sec 1.14.8.2', () => {
     const r = queryLocalCorpus(q, project, audit);
     expect(r.citations.length).toBeGreaterThan(0);
     expect(r.citations[0].score).toBeGreaterThan(0);

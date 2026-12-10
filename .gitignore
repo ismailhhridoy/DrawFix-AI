@@ -8,3 +8,5 @@ coverage/
 data/
 .env*
 !.env.example
+# downloaded source documents (large; do not commit)
+corpus/pdf/

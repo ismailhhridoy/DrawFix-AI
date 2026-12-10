@@ -100,7 +100,7 @@ describe('permit checklist honesty', () => {
   });
 
   it('does not claim unsourced high-rise clearances as verified', () => {
-    const items = generatePermitChecklist(profile({ floorsCount: 8 }), null, cleanAudit());
+    const items = generatePermitChecklist(profile({ floorsCount: 12 }), null, cleanAudit());
     const highRise = items.find((i) => i.id === 'chk-highrise-noc')!;
     expect(highRise.requirement).not.toMatch(/aviation|power|pressuri[sz]ed/i);
     const extra = items.find((i) => i.id === 'chk-highrise-clearances')!;

@@ -2,7 +2,7 @@
  * Rule registry: one entry per check the engine can raise.
  *
  * `basis` tells the reader how far to trust the threshold:
- *  - 'verified'  : the number was read in the BNBC 2012 source text (law.resource.org copy of Part 3, Ch. 1).
+ *  - 'verified'  : the number was read in the BNBC 2020 source text (gazetted copy published by HBRI).
  *  - 'screening' : a prototype threshold. The governing clause (mostly BNBC Part 4, Ch. 3 or the Dhaka
  *                  Imarat Nirman Bidhimala 2008 schedules) has NOT been checked against the gazette text.
  *  - 'drawing'   : not a code rule; an internal consistency check on the drawing itself.
@@ -19,7 +19,7 @@ export interface RuleDef {
 }
 
 export const BNBC_P3_SOURCE_URL =
-  'https://law.resource.org/pub/bd/bnbc.2012/gov.bd.bnbc.2012.03.01.pdf';
+  'https://www.hbrcbd.org/wp-content/uploads/2023/12/BNBC-2020-Gazetted-Enhanced-unlocked.pdf';
 
 const P4_NOTE =
   'Advisory screening threshold. Confirm the governing BNBC Part 4, Ch. 3 (Means of Escape) clause against the gazette text.';
@@ -30,16 +30,16 @@ export const RULES: Record<string, RuleDef> = {
   'bnbc_1.13.8.2_travel_distance': {
     name: 'Office cabin is too far from an exit (over 16 m)',
     nameBn: 'কেবিন থেকে বহির্গমন ১৬ মিটারের বেশি দূরে',
-    citation: 'BNBC 2012, Part 3, Ch. 1, Sec 1.13.8.2',
+    citation: 'BNBC 2020, Part 3, Ch. 1, Sec 1.14.8.2',
     basis: 'verified',
-    note: 'Sec 1.13.8.2: the means of exit shall in no case be further than 16 m from any cabin.',
+    note: 'Sec 1.14.8.2: the means of exit shall in no case be further than 16 m from any cabin.',
   },
   screen_travel_distance: {
     name: 'Too far to walk to an exit',
     nameBn: 'বহির্গমন অনেক দূরে',
-    citation: 'Screening threshold (BNBC Part 4, Ch. 3 travel-distance table not verified)',
-    basis: 'screening',
-    note: 'The 16 m cabin limit of BNBC 2012 Part 3 Sec 1.13.8.2 is used as a conservative reference for other rooms (22.5 m when sprinklers are declared). Occupancy-specific limits must be confirmed by the reviewer.',
+    citation: 'BNBC 2020, Part 4, Ch. 3, Table 4.3.8',
+    basis: 'verified',
+    note: 'Table 4.3.8 maximum travel path, unsprinklered / sprinklered: residential 45 / 60 m, industrial 60 / 120 m. Mixed use takes the residential row.',
   },
   egress_no_route: {
     name: 'No way out from this room',
@@ -51,72 +51,72 @@ export const RULES: Record<string, RuleDef> = {
   'bnbc_1.13.8.2_passage_width': {
     name: 'Walkway is too narrow (under 0.75 m)',
     nameBn: 'চলাচলের পথের খোলা প্রস্থ ০.৭৫ মিটারের কম',
-    citation: 'BNBC 2012, Part 3, Ch. 1, Sec 1.13.8.2',
+    citation: 'BNBC 2020, Part 3, Ch. 1, Sec 1.14.8.2',
     basis: 'verified',
-    note: 'Sec 1.13.8.2 requires clear passages at least 0.75 m wide between cabins. Applied here as the minimum for any escape passage.',
+    note: 'Sec 1.14.8.2 requires clear passages at least 0.75 m wide between cabins. Applied here as the minimum for any escape passage.',
   },
   'bnbc_1.13.5_stair_headroom': {
     name: 'Stair ceiling is too low',
     nameBn: 'সিঁড়ির ওপরের উচ্চতা কম',
-    citation: 'BNBC 2012, Part 3, Ch. 1, Sec 1.13.5.4',
+    citation: 'BNBC 2020, Part 3, Ch. 1, Sec 1.14.5.4',
     basis: 'verified',
     note: 'Minimum clear headroom between flights is 2.15 m (2.03 m is allowed for not more than three flights).',
   },
   'bnbc_1.13.5_stair_handrail': {
     name: 'Stair handrail is too low',
     nameBn: 'সিঁড়ির হাতল নিচু',
-    citation: 'BNBC 2012, Part 3, Ch. 1, Sec 1.13.5.6',
+    citation: 'BNBC 2020, Part 3, Ch. 1, Sec 1.14.5.6',
     basis: 'verified',
     note: 'Handrail height is at least 0.9 m measured from the stair nosing.',
   },
   'bnbc_1.13.5_stair_proportion': {
     name: 'Stair steps are uncomfortable or unsafe',
     nameBn: 'সিঁড়ির ধাপের মাপ ঠিক নেই',
-    citation: 'BNBC 2012, Part 3, Ch. 1, Sec 1.13.5.2',
+    citation: 'BNBC 2020, Part 3, Ch. 1, Sec 1.14.5.2',
     basis: 'verified',
     note: 'The sum of two risers and one tread shall be between 610 mm and 648 mm.',
   },
   'bnbc_3.12_habitable_area': {
     name: 'Bedroom is too small (under 9.5 m²)',
     nameBn: 'শয়নকক্ষ ৯.৫ বর্গমিটারের কম',
-    citation: 'BNBC 2012, Part 3, Ch. 1, Sec 1.13.2.2',
+    citation: 'BNBC 2020, Part 3, Ch. 1, Sec 1.14.2.2',
     basis: 'verified',
     note: 'Sleeping room size shall not be less than 9.5 m² of net floor area with a minimum width of 2.9 m.',
   },
   bnbc_bedroom_width: {
     name: 'Bedroom is too narrow (under 2.9 m)',
     nameBn: 'শয়নকক্ষ ২.৯ মিটারের চেয়ে সরু',
-    citation: 'BNBC 2012, Part 3, Ch. 1, Sec 1.13.2.2',
+    citation: 'BNBC 2020, Part 3, Ch. 1, Sec 1.14.2.2',
     basis: 'verified',
     note: 'Sleeping room size shall not be less than 9.5 m² of net floor area with a minimum width of 2.9 m.',
   },
   'bnbc_3.16_daylight_ventilation': {
     name: 'Room has no window',
     nameBn: 'কক্ষে জানালা নেই',
-    citation: 'BNBC 2012, Part 3, Ch. 1, Sec 1.17.6 / Table 3.1.12',
+    citation: 'BNBC 2020, Part 3, Ch. 1, Sec 1.19.6 / Table 3.1.12',
     basis: 'verified',
     note: 'Habitable rooms need openings totalling 15% of net floor area (limit verified). The engine does not compute that area yet; it only checks whether a window touches the room. Raised as a warning for reviewer verification.',
   },
   'bnbc_4.4.1_highrise': {
-    name: 'Tall building (over 20 m): extra fire rules',
-    nameBn: 'উঁচু ভবন (২০ মিটারের বেশি): অতিরিক্ত অগ্নি-বিধি',
-    citation: 'BNBC 2012, Part 3, Ch. 1, Sec 1.2 (definition of high-rise)',
+    name: 'Tall building (over 33 m): extra fire rules',
+    nameBn: 'উঁচু ভবন (৩৩ মিটারের বেশি): অতিরিক্ত অগ্নি-বিধি',
+    citation: 'BNBC 2020, Part 3, Ch. 2, Sec 2.4.4',
     basis: 'verified',
-    note: 'Sec 1.2: occupied floor more than 20 m high, measured from the centre of the adjacent road level or the lowest level of the fire-department access vehicle. The engine uses floors × declared storey height, not a measured height, so confirm the true height.',
+    note: 'Sec 2.4.4: occupied floor more than 33 m above ground or the lowest fire-vehicle access. The engine uses floors × declared storey height, so confirm the true height. Sec 1.9.2.6 of Ch. 1 also asks for lifts and an escape stair above 20 m or six storeys.',
   },
   bnbc_p4_exit_unobstructed: {
     name: 'Exit door is locked or blocked',
     nameBn: 'তালাবদ্ধ বা অবরুদ্ধ বহির্গমন দরজা',
-    citation: 'BNBC Part 4, Ch. 3 (Means of Escape), general requirement',
-    basis: 'screening',
-    note: 'The drawing marks this exit as locked or blocked. Clause number not individually verified.',
+    citation: 'BNBC 2020, Part 4, Ch. 3, Sec 3.4.3',
+    basis: 'verified',
+    note: 'Sec 3.4.3: no part of an exit may be closed by a key-operated lock while the building is occupied.',
   },
   bnbc_p4_exit_door_width: {
     name: 'Exit door is too narrow',
     nameBn: 'বহির্গমন দরজা সরু',
-    citation: 'Screening threshold 0.90 m (BNBC Part 4, Ch. 3 not verified)',
-    basis: 'screening',
-    note: P4_NOTE,
+    citation: 'BNBC 2020, Part 4, Ch. 3, Sec 3.9.3',
+    basis: 'verified',
+    note: 'Sec 3.9.3: a door shall not be narrower than 1 m. Sec 3.9.4 allows an exemption where the occupant load is under 10; the reviewer decides.',
   },
   bnbc_p4_dual_exit_count: {
     name: 'Only one way out: two are needed',

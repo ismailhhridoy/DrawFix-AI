@@ -133,3 +133,46 @@ open questions.
 7. Download RAJUK's DCQR "Means of Egress" and 130-item checklists from the CP checklist page and map each item
    to a rule in `rules.ts`. Anything with a readable clause can move from screening to verified.
 8. What file type does the ECPS application form accept for drawings? (behind login; ask an architect who files.)
+
+## 9. Rule sources may be out of date (found 2026-12-10)
+
+- BNBC 2020 was gazetted on 11 February 2021 and repeals BNBC 2006
+  ([TBS](https://www.tbsnews.net/bangladesh/infrastructure/updated-national-building-code-comes-effect-207469),
+  [gazette copy, HBRC](https://www.hbrcbd.org/wp-content/uploads/2023/12/BNBC-2020-Gazetted-Enhanced-unlocked.pdf)).
+  **[confirmed by search summary; gazette PDF not opened]** The rules tagged `verified` cite a "BNBC 2012" text
+  from law.resource.org, which may be a pre-gazette draft. Re-check every verified rule against BNBC 2020.
+- Dhaka Metropolitan Imarat Nirman Bidhimala 2025 (gazetted December 2025) replaces the 2008 rules that
+  `rules.ts` uses for FAR, ground coverage and setbacks
+  ([guide](https://architectureassociate.com/2026/07/building-construction-rules-2025/),
+  [RAJUK laws page](https://rajuk.gov.bd/pages/static-pages/6922e0df933eb65569e28f3e)).
+  **[secondary sources; gazette not opened]**
+- Later the same day: the status of the 2025 rules is disputed. Search results report a government committee
+  reviewing them (BSS, 30 July 2026) and industry groups asking for changes or cancellation (late 2026).
+  **[search summary only]** Confirm what is in force before replacing the 2008 limits.
+
+## 10. First test on a third-party drawing (2026-12-10)
+
+A 25 x 60 ft house plan DXF (inches; layers WALL, WIN, TEXT, DIM; not made by this team; origin not recorded).
+
+- Worked: units converted, size read as 7.62 x 18.29 m, 8 rooms found from walls.
+- Failed: 0 doors found, so travel distance was not checked.
+- Failed: 8 "narrow passage" findings (0.56 to 0.61 m), not checked by hand, likely false.
+- Was failing, now fixed: kitchen, washbasin and stair marks were all read as offices (`tests/houseLabels.test.ts`).
+- Still open: "SHOP" is treated as an office; one room has no label and was read as a workfloor.
+
+## 11. Rules checked against the BNBC 2020 gazette text (2026-12-10)
+
+Read from the HBRI gazette PDF (`corpus/pdf/`, not committed), text extracted by script. A licensed reviewer
+should still confirm.
+
+| Rule | Before | BNBC 2020 |
+|---|---|---|
+| Cabin, passage, bedroom, stair, daylight | 2012 section numbers | same values, now Sec 1.14.x and 1.19.6 |
+| Exit door width | 0.90 m screening | 1 m, Part 4 Sec 3.9.3 (exemption under 10 occupants, Sec 3.9.4) |
+| Locked exit | unverified | Part 4 Sec 3.4.3 |
+| Travel distance | 16 / 22.5 m screening | Table 4.3.8: residential 45 / 60, industrial 60 / 120 |
+| High-rise | 20 m | 33 m, Part 3 Sec 2.4.4 (Sec 1.9.2.6 still uses 20 m for lifts and escape stair) |
+
+Still screening, text now available: number of exits (Sec 3.14.2: 2 exits from 50 occupants), occupant load
+(Table 4.3.1), width per person (Table 4.3.2), single-door rooms (Table 4.3.4), stair width (Table 4.3.6).
+Zoning still uses the 2008 rules; the status of the 2025 rules is unconfirmed.

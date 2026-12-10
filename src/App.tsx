@@ -38,6 +38,7 @@ import type {
   RoomTaxonomy,
   SiteContext,
   ViolationExplanation,
+  DoorEntity,
 } from './types/plan';
 
 function inferFloorSortRank(fileName: string, fallbackIndex: number): {
@@ -518,6 +519,19 @@ export default function App() {
     setAiNarration(null);
   };
 
+  const handleAddDoors = (floorIdx: number, doors: DoorEntity[]) => {
+    setProject((prev) =>
+      prev
+        ? {
+            ...prev,
+            floors: prev.floors.map((fl, i) => (i === floorIdx ? { ...fl, doors: [...fl.doors, ...doors] } : fl)),
+          }
+        : prev
+    );
+    setExplanations({});
+    setAiNarration(null);
+  };
+
   const handleAutoMapLayers = useCallback(async () => {
     if (!project) return null;
     const allLayers = Array.from(new Set(project.floors.flatMap((f) => f.layersFound)));
@@ -744,6 +758,7 @@ export default function App() {
           onUpdateRoomTaxonomy={handleUpdateRoomTaxonomy}
           onUpdateSiteContext={handleUpdateSiteContext}
           onUpdateDoor={handleUpdateDoor}
+          onAddDoors={handleAddDoors}
           onAutoMapLayers={handleAutoMapLayers}
           onRunAiReconcile={() => void runAiLabels(project)}
           onConfirmAndAudit={handleConfirmAndAudit}

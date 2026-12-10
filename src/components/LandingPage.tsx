@@ -737,7 +737,7 @@ export function LandingPage({
                 <p className="text-base text-[#12111A]/70 leading-relaxed">
                   <strong className="text-[#12111A]">যাচাই করা</strong> চিহ্নিত সীমাগুলো{' '}
                   <a href={BNBC_P3_SOURCE_URL} target="_blank" rel="noreferrer" className="text-[#2563EB] underline underline-offset-2">
-                    বিএনবিসি ২০১২ খণ্ড ৩, অধ্যায় ১-এর মূল পাঠ
+                    বিএনবিসি ২০২০ (খণ্ড ৩ ও ৪)-এর মূল পাঠ
                   </a>{' '}
                   থেকে হুবহু নেওয়া। <strong className="text-[#12111A]">স্ক্রিনিং</strong> চিহ্নিত সীমাগুলো প্রোটোটাইপ মান,
                   এখনও গেজেটের সঙ্গে মেলানো হয়নি; একজন লাইসেন্সধারী পর্যালোচককে এগুলো নিশ্চিত করতে হবে।
@@ -752,7 +752,7 @@ export function LandingPage({
                     rel="noreferrer"
                     className="text-[#2563EB] underline underline-offset-2"
                   >
-                    BNBC 2012 Part 3, Chapter 1 source text
+                    BNBC 2020 gazette text (Part 3 and Part 4)
                   </a>
                   . Limits tagged <strong className="text-[#12111A]">Estimate</strong> are not yet checked
                   against the official gazette; a licensed reviewer must confirm them.

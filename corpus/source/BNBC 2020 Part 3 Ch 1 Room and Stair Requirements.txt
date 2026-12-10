@@ -1,0 +1,327 @@
+1.14 Requirements of Parts of Buildings
+1.14.1 Plinth and Formation Levels
+The plinth and formation levels of the building and the plot shall conform to the
+requirements of Sec 1.5.3.
+1.14.2 Room Dimensions
+1.14.2.1 Ceiling heights
+(a) All habitable rooms in non-air-conditioned residential, business and
+mercantile buildings, apart from kitchen, store room, utility room, box room
+and garage, shall have a ceiling height not less than 2.75 m measured from
+the finished surface of the floor to the underside of the finished ceiling, or
+false ceiling. A maximum of one-third of the floor area of such habitable
+rooms may, however, have a minimum ceiling height of 2.44 m. For
+air-conditioned rooms in such buildings, the minimum ceiling height shall be
+2.44 m.
+In the case of pitched roof without a horizontal ceiling the lowest point of the
+finished ceiling shall be at least 2 m above the finished surface of the floor
+and the average height of the ceiling shall not be less than 2.44 m.
+(b) The minimum clear head room under the ceiling, folded plate, shell etc. and
+under the false ceiling or duct in an air-conditioned room shall not be less
+than 2.44 m. The minimum clear distance between the floor below and the
+soffit of a beam shall not be less than 2.15 m.
+(c) The requirements of ceiling height for buildings of occupancy other than
+residential and business and mercantile shall be as follows:
+Table 3.1.9: Minimum Ceiling Heights for Different Occupancies
+Occupancy Minimum Ceiling Height
+Educational, Institutional, Health
+Care, Assembly.
+3 m for non-air-conditioned and 2.6 m for air-
+conditioned buildings.
+Industrial, Storage, Hazardous. 3.5 m for non-air-conditioned and 3.0 m for air-
+conditioned buildings.
+1.14.2.2 Room sizes
+All habitable rooms used for sleeping and other purposes of a dwelling unit shall not be
+less than 9.5 m² of net floor area with a minimum width of 2.9 m and shall comply with
+indoor air quality requirement as per provisions of this Code. Other non-habitable rooms
+in the dwelling unit shall have a minimum area of 5 m² with a minimum width of 2 m.
+1.14.3 Kitchen
+1.14.3.1 The minimum clear height of kitchen measured from the finished surface of
+the floor to the finished ceiling shall be 2.75 m, except for any floor trap of the upper
+floor which shall have a minimum clearance of 2.15 m above the finished floor. The
+minimum clear height of kitchen shall be 2.15 m where mechanical exhaust is installed.
+1.14.3.2 The minimum floor area of kitchen without provision for dining shall be 4 m²
+with a minimum width of 1.5 m. The minimum floor area of a kitchen which is intended
+to provide dining or occasional sleeping space shall be 7.5 m² with a minimum width of
+2.2 m.
+1.14.3.3 Every kitchen shall be provided with a kitchen sink or other means for
+washing utensils. The waste water shall be discharged into the waste water pipe or drain
+as per provisions of Part 8.
+1.14.3.4 The floor of the kitchen shall be slip-resistant and water tight.
+1.14.3.5 Every kitchen shall be provided with window having a minimum area of 1 m²
+which shall open to the exterior or to an interior open space of adequate dimensions
+complying with Sec 1.19.
+1.14.3.6 It is recommended that all kitchens should be designed as accessible kitchens
+for people with disability considering the door width, accessible route, turning clearance
+within the kitchen, counter heights, placement of fixtures, knee and toe clearances under
+counters and other relevant criteria in compliance to the guidelines of Appendix D.
+1.14.4 Bathroom and Toilets
+1.14.4.1 The height of any bathroom, toilet or water closet shall not be less than 2.15 m
+measured from the finished floor surface to the finished ceiling or false ceiling or to the
+lowest point of any trap of the upper floor's plumbing system.
+1.14.4.2 The minimum requirement of floor area and width of a bathroom with 3
+fixtures, 2 fixtures or single fixture shall conform to the space standards of Table 3.1.10.
+1.14.4.3 Details for requirement of adaptable or accessible toilets shall follow the
+guidelines of Appendix D.
+Table 3.1.10: Bathroom Space Standards
+Facility Minimum Width (m) Floor Area (m2)
+Water closet + bathing + hand washing 1.25 3.00
+Water closet + bathing 1.00 2.80
+Bathing only 1.00 1.50
+Water closet only 1.00 1.20
+Adaptable toilets 1.50 as per Appendix D
+1.14.4.4 No bathroom or toilet containing water closet shall open directly into any
+kitchen or cooking space by a door, window, ventilator, fanlight or any other opening.
+Every such bathroom or toilet shall have a door completely shutting it off from the
+exterior.
+1.14.4.5 Every bathroom, toilet and water closet shall be located against an exterior
+wall or wall on the interior open space (see Sec 1.8.10), except where they are ventilated
+through an interior lighting and ventilation shaft. Such interior lighting and ventilation
+shafts shall have the minimum dimensions specified in Table 3.1.11 for different heights
+of buildings. In addition, shafts for buildings exceeding 6 storeys or a height of 20 m
+shall be mechanically ventilated. All shafts must be accessible at the ground floor level
+for cleaning and servicing purposes.
+Table 3.1.11: Minimum Dimensions of Lighting and Ventilation Shaft
+Building Height Minimum Net Cross
+Sectional Area of Shaft
+Minimum Width
+of Shaft
+No. of Stories Height (m) (m2) (m)
+Up to 3
+4
+5
+6
+Over 6*
+Up to 11
+14
+17
+20
+Over 20
+1.50
+3.00
+4.00
+5.00
+6.50
+1.00
+1.20
+1.50
+2.00
+2.50
+* Mechanical ventilation of the shaft shall be provided for buildings over 6
+stories high.
+Shaft dimensions shall conform to mechanical design considerations.
+1.14.4.6 Floors of bathrooms, toilets or water closets shall be treated with water
+repellent material and shall be water tight. All bathroom walls or partitions shall be
+treated with non-absorbent water repellent smooth impervious finish material to a height
+of not less than 1 m above the finished floor level. The floor shall be sloped gently
+towards gratings or openings of the floor traps.
+1.14.4.7 All public buildings shall have adaptable toilet as per requirement of the
+development authorities having jurisdiction. Each dwelling unit shall have at least one
+adaptable toilet. The details of such toilet shall comply with requirements of Appendix D
+(Universal Accessibility).
+1.14.5 Stairways
+1.14.5.1 Limiting Dimensions
+The minimum width of the staircase for various occupancies shall be as specified in
+Table 4.3.6 of Part 4.
+1.14.5.2 Sum of two risers and one tread excluding nosing dimension shall not be less
+than 610 mm and not more than 648 mm. All Risers and Treads shall be identical in
+consecutive two flights starting from one floor to another floor. Difference between two
+consecutive risers or treads shall not be more than 5 mm. The combination of riser and
+treads shall comply with Table 4.3.4 Chapter 3, Part 4.
+1.14.5.3 The maximum flight height between landings shall not be more than 3660
+mm. For Assembly occupancy maximum flight height between landings shall not be
+more than 2440 mm.
+1.14.5.4 The minimum clear head room between flights of a staircase shall be 2.15 m.
+The clear head room may be reduced to 2.03 m for not more than three flights in any
+staircase.
+1.14.5.5 The minimum clear height of any passage below a landing providing access to
+non-habitable and service spaces shall be 2.03 m. The minimum clear height of all other
+passages and spaces below a landing shall be 2.15 m.
+1.14.5.6 stair to the top of the handrail.
+Handrails shall have a minimum height of 0.9 m measured from the nose of
+1.14.6 Mezzanine Floor
+1.14.6.1 Each mezzanine floor area in a space shall not exceed one-third of the main
+floor area. The area of the mezzanine shall be included in calculating the FAR.
+1.14.6.2 The clear headroom both over and under the mezzanine floor shall be at least
+2.2 m.
+1.14.6.3 floor shall not be obstructed in any way.
+The lighting and ventilation of the space both over and under the mezzanine
+1.14.7 Lofts
+1.14.7.1 Space under slope roof termed lofts shall not be used as a habitable space
+where minimum ceiling height is less than the requirement but more than 1.5 m.
+1.14.7.2 The minimum ceiling height requirements for various rooms specified under
+Sections 1.14.2.1, 1.14.2.2, 1.14.3 and 1.14.4 shall be maintained under the loft.
+1.14.7.3 A maximum of 25% of the floor area of any room may be covered by a loft,
+except bathrooms, toilets, water closets, store rooms and corridors where the whole area
+may have an overhead loft.
+1.14.7.4 The loft shall not interfere with the lighting and ventilation of any room.
+1.14.8 Cabins or Chambers
+1.14.8.1 a minimum area of 3m2
+.
+Cabins or Chambers created by removable partitions on open floor shall have
+1.14.8.2 Clear passages at least 0.75 m wide (or as stipulated in Part 4) shall be
+maintained between the cabins leading to a means of exit which shall in no case be
+further than 16 m from any cabin.
+1.14.8.3 A clear gap of at least 300 mm shall be maintained between the top of the
+partition walls enclosing the cabin and the ceiling, unless the cabin is exposed to the
+exterior deriving natural light and ventilation or is artificially lighted and ventilated.
+1.14.9 Store Room
+A store room provided in a dwelling unit of a residential building shall have a minimum
+area of 1.5 m2 with a minimum width of 1 m. The clear height of the store room shall not
+be less than 2.2 m.
+1.14.10 Private Garage
+Private garage in residential occupancy A1 and A2 building shall have a minimum clear
+height of 2.03 m. The minimum area of the parking stall in a garage shall be decided in
+accordance with the provision of Sec F.7.1 of Appendix F.
+1.14.11 Basement
+Any underground floor of a building wholly or partially below formation level shall be
+called a basement and shall satisfy the requirements of the following sections.
+1.14.11.1 Subject to the provision of Sec 1.9.3.3, the area of the basement shall be
+included in the calculation of FAR.
+1.14.11.2 The walls and floors of the basement shall be damp-proof and water-proof as
+per provision of this Code. The basement shall be protected against surface and sub-
+surface waste water intrusion.
+1.14.11.3 The basement shall be lighted and ventilated as per provision of this Code.
+1.14.11.4 The staircases of a building serving above grade level also entering into below
+street floor level shall be enclosed by barrier wall with two door smoke proof vestibule
+shall have minimum 2 hours fire resistance time.
+1.14.11.5 Ramp provided as walkways shall not be steeper than 1 vertical in 8
+horizontal.
+1.14.11.6 The clear height of the basement below soffit of beams shall not be less than
+2.03 m.
+1.14.12 Entrance to the Building
+All buildings shall have a covered entrance or other covered area for callers waiting at the
+door. The main entrance door to the building shall not open into an uncovered exterior.
+All public buildings shall have universal accessibility as per provisions of Appendix D of
+Part 3.
+1.14.13 Roof Drainage
+1.14.13.1 The roof of a building shall be constructed in such a manner that rain water is
+drained freely away from the building without causing dampness of the roof or the walls
+of the building or of an adjacent building.
+1.14.13.2 street.
+Water from the roof shall not be discharged into the adjacent property or
+1.14.13.3 For one or two storied buildings with flat or pitched roof, rain water may be
+discharged directly to the ground, in which case the roof shall have extended eaves or
+cornices to direct the water away from the walls.
+1.14.13.4 For other buildings, gutters or parapets shall be provided to direct the water
+to the piping of an adequate rain water drainage system.
+1.14.13.5 The roof shall be impermeable or shall be treated with an impervious
+material to make it effectively water tight. Flat concrete roofs shall be topped with an
+impervious layer of lime concrete or other effective means of waterproofing. All flat
+roofs shall be sloped gently towards gutters, gratings or mouths of the rain water
+drainage pipes.
+1.14.13.6 For sustainable development, building may have rain water harvesting
+system as stipulated in Part 8, Chapter 7.
+1.14.14 Parapet
+All accessible flat roofs shall be enclosed by parapets or guardrails having a height of at
+least 1 m. All such parapets and guardrails shall be designed to withstand the lateral
+forces due to wind and occupancy in conformity with the provisions of Part 6 of this
+Code.
+1.14.15 Septic Tank
+A septic tank shall be provided within the premises for disposal of sewage, whether any
+public sewer is available or not. The location, design and construction of the septic tank
+shall conform to the requirements of this Code.
+1.15 Landscaping
+1.15.1 Plantation of trees and shrubs within the open spaces of a plot aimed at
+enhancing the environmental quality of the building shall comply with the requirements
+of this Section.
+1.15.2 Trees and shrubs shall be planted judiciously to meet the requirements of shade
+and sunshine, to control noise and dust, to provide privacy and to improve visual quality,
+without jeopardizing natural ventilation and lighting of a building.
+1.15.3 Species of trees shall be so chosen and planted that their roots do not endanger
+the building foundation and their branches do not interfere with the building
+superstructure. This shall be achieved by maintaining sufficient distance between the
+trees and the building depending on the species of the tree.
+1.16 Damp-Proofing and Waterproofing
+Foundation, floor slabs, walls and roof of a building shall be damp proof, water proof and
+weather proof in accordance with the provisions of Part 6 of this Code.
+1.17 Existing Buildings
+1.17.1 Existing buildings and structures in their present occupancy condition shall not
+be required to be in full compliance with all the requirements of this Part of this Code.
+Additions or alterations to such existing buildings or change of use thereof shall not be
+permitted if such addition, alteration or change of use or occupancy is likely to render the
+building more hazardous with respect to fire safety, life safety and sanitation than it was
+before.
+1.17.2 Any horizontal or vertical extension of an existing building or any change of use
+thereof shall subject the altered building or occupancy to the provisions of this Code for a
+new building. The building together with the additions and changes shall not exceed the
+height, area and open space requirements for new buildings specified in this Code.
+1.17.3 All buildings and structures, both new and existing shall be maintained in a safe
+and sanitary condition as provided for in this Code. To determine compliance with this
+requirement, the Authority may cause the building or structure to be periodically
+inspected.
+1.17.4 Any proposed change in an existing building or structure shall have to satisfy
+the requirements set forth in Part 6 of this Code.
+1.18 Buildings and Areas of Historical or Architectural Value
+1.18.1 Buildings and areas of Historical value are part of our heritage and cultural
+inheritance and should therefore be protected. Similarly buildings and works under the
+jurisdiction of and identified by the Authority as having architectural value shall also be
+protected. The identification, listing and classification of all such buildings and places of
+historic or architectural values shall follow the guidelines of Chapter 3 of Part 9, Section
+1.5 of Part 1 and Section 3.14 of Part 2.
+1.18.2 Repairs, alterations and additions necessary for the preservation, restoration,
+rehabilitation, continued use or adaptive reuse of such historic buildings and structures,
+and of buildings and works of architectural value may be exempted by the Authority
+from having to be in full compliance with all the requirements of this Code, provided that
+the restored building or structure will be no more hazardous, if any, than the existing
+conditions in terms of life safety, fire protection and sanitation. All such buildings and
+places shall comply with the provisions for conservation of heritage buildings or area of
+Part 9.
+1.19 Ventilation, Lighting and Sanitation
+1.19.1 All rooms and interior spaces designated for human occupancy shall be
+provided with means of natural or artificial lighting and natural or mechanical ventilation
+as per provisions of this Code. At least one side of all habitable rooms shall be exposed
+to an exterior or an interior open space or to a balcony or verandah exposed to an open
+space.
+1.19.2 Code.
+All buildings shall have water and sanitation facilities as per provisions of this
+1.19.3 Every kitchen shall have facility for washing of utensils.
+1.19.4 water closet.
+Every building or independent unit thereof shall be provided with at least one
+1.19.5 All naturally ventilated and illuminated interior spaces, staircases and other
+areas of human occupancy in a building shall have windows or ventilators opening
+directly to the exterior or an interior open space or to a verandah. Ventilation of
+bathrooms may also be achieved through ventilation shafts as provided for in Sec
+1.14.4.5.
+1.19.6 All habitable and non-habitable spaces within a building shall have the
+following minimum aggregate area of openings in the exterior wall, excluding doors,
+expressed as percentage of the net floor area:
+Table 3.1.12: Dimension of Openings for Different Uses
+Space Percent of Net Floor
+Area
+Habitable rooms such as those used for
+sleeping, living, study, dining etc.
+15
+Kitchens* 18
+Non-habitable spaces such as
+bathrooms, store, staircase and other
+utility
+10
+* Minimum height from the window sill of a kitchen shall be 450mm
+above cooking range. Air flow on cooking range shall be restricted.
+1.19.6.1 An enclosed staircase shall have windows not less than 1 m² in area on
+exterior walls of every landings as per provisions of this Code.
+1.19.6.2 Toilet and bathroom windows shall open to the exterior or an approved
+ventilation shaft and the operable area shall not be less than 1 m².
+1.19.7 The required minimum average intensity of illumination in a habitable space at
+a height of 750 mm above the floor level shall be 65 lux. Any point in a room more than
+7 m away from an exterior window shall be considered to be not illuminated by daylight
+unless measurement of illumination gives an intensity of 65 lux or more.
+1.19.7.1 as specified in Chapter 1 of Part 8.
+The required intensity of illumination for various tasks in a building shall be
+1.19.7.2 Whenever the illumination achieved by daylight is not sufficient or occupancy
+at night is necessary, artificial lighting shall be installed to supplement daylight, or to
+provide the required night lighting, in accordance with the provisions of Chapter 1 of
+Part 8.
+1.19.8 Protected openings, when and where are installed shall not be normally operable
+form the inside of a building. Such openings however, shall not be credited towards
+meeting any ventilation requirements.
+1.19.9 The requirements of opening areas specified in Sec 1.19.6 shall suffice for
+ventilation provided that the windows or ventilators forming the opening are operable.
+When part of a window area is made of fixed glazing, only the operable portion shall be
+counted in aggregating the opening area.
+1.19.9.1 To achieve the desired indoor air quality by natural means, an interior space
+shall preferably have minimum two openings on two different walls where the opening
+acting as inlet must be an exterior wall and the summation of the net opening area on
+walls shall not be less than 5% of the net floor area thereof.
+1.19.9.2 Chapter 3 of Part 8.
+Mechanical ventilation, when provided, shall conform to the requirements of
