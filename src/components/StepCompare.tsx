@@ -29,6 +29,8 @@ interface StepCompareProps {
   /** The AI design agent panel (lazy-loaded by the app). */
   agentPanel?: ReactNode;
   onProceedTo3D: () => void;
+  /** Officers do not need the 3D views. */
+  hide3D?: boolean;
 }
 
 export function StepCompare({
@@ -44,6 +46,7 @@ export function StepCompare({
   afterSource = 'rules',
   agentPanel,
   onProceedTo3D,
+  hide3D = false,
 }: StepCompareProps) {
   const { t, num } = useLang();
   const isMultiFloor = originalProject.floors.length > 1;
@@ -109,6 +112,7 @@ export function StepCompare({
           </p>
         </div>
 
+        {!hide3D && (
         <button
           type="button"
           onClick={onProceedTo3D}
@@ -117,6 +121,7 @@ export function StepCompare({
           {t('compare.watch3d')}
           <ArrowRight className="w-3.5 h-3.5" />
         </button>
+        )}
       </div>
 
       <p className={`text-xs font-semibold ${afterSource === 'ai' ? 'text-slate-900' : 'text-slate-600'}`}>
@@ -125,6 +130,7 @@ export function StepCompare({
 
       {/* Building-Wide Before / After KPI Comparison Strip */}
       {/* Side-by-side 3D: what the fixes change, in blue */}
+      {!hide3D && (
       <div className="bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-4 space-y-3">
         <div className="text-sm font-semibold text-slate-900">{t('compare.3dTitle', { n: deltas.length })}</div>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -150,6 +156,7 @@ export function StepCompare({
           ))}
         </div>
       </div>
+      )}
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className={KPI_TILE}>

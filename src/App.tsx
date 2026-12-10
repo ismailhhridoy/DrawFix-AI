@@ -79,6 +79,7 @@ export default function App() {
   const [reviewerRole, setReviewerRole] = useState<ReviewerRole>('government');
   // Picked on the landing page. No sign-in: it only decides which pages and switches are shown.
   const [audience, setAudience] = useState<Audience | null>(null);
+  const [startupNotice, setStartupNotice] = useState<string | null>(null);
   const roleSteps = stepsFor(audience);
   const [project, setProject] = useState<BuildingProject | null>(null);
   // Accounts: null accountsOn means the server has none (header button hidden).
@@ -444,6 +445,25 @@ export default function App() {
     const modeParam = params.get('mode') as 'before' | 'after' | null;
     const roomParam = params.get('room');
     const floorParam = params.get('floor');
+    const shareToken = params.get('share');
+
+    // A link an architect sent to a client: load the saved plan and open the Fixes page.
+    if (shareToken) {
+      void (async () => {
+        try {
+          const res = await fetch(`/api/share/${encodeURIComponent(shareToken)}`);
+          const body = (await res.json()) as { project?: BuildingProject };
+          if (!res.ok || !body.project) throw new Error('gone');
+          setAudience('architect');
+          setReviewerRole('architect');
+          activateProject(body.project, 'compare');
+        } catch {
+          setStartupNotice(t('share.invalid'));
+          handleLoadSampleBuilding(SAMPLE_BUILDINGS[0], 'landing');
+        }
+      })();
+      return;
+    }
 
     if (sampleId) {
       const sample = SAMPLE_BUILDINGS.find((s) => s.id === sampleId);
@@ -465,7 +485,7 @@ export default function App() {
     if (defaultBuilding) {
       handleLoadSampleBuilding(defaultBuilding, 'landing');
     }
-  }, [handleLoadSampleBuilding]);
+  }, [handleLoadSampleBuilding, activateProject]);
 
   const handleUpdateRoomTaxonomy = (roomId: string, taxonomy: RoomTaxonomy) => {
     setProject((prev) => {
@@ -645,7 +665,7 @@ export default function App() {
       handleConfirmAndAudit();
       return;
     }
-    if (activeStep === 'report' && audience !== 'officer') {
+    if (activeStep === 'report') {
       handleProceedToCompare();
       return;
     }
@@ -694,6 +714,12 @@ export default function App() {
         audience={audience}
         onSwitchAudience={() => setActiveStep('landing')}
       />
+      {startupNotice && (
+        <div role="status" className="bg-amber-50 border-b border-amber-200 text-amber-900 text-sm px-4 py-2 flex items-center justify-between gap-3">
+          <span>{startupNotice}</span>
+          <button type="button" onClick={() => setStartupNotice(null)} className="text-xs font-semibold underline cursor-pointer">OK</button>
+        </div>
+      )}
       {accountOpen && (
         <AccountDialog
           user={accountUser}
@@ -793,6 +819,7 @@ export default function App() {
       {activeStep === 'review' && project && (
         <StepReview
           project={project}
+          hide3D={audience === 'officer'}
           selectedFloorIndex={safeFloorIdx}
           onSelectFloor={setSelectedFloorIndex}
           onAddFloorDxf={(p) => handleAddFloorDxf(p)}
@@ -818,7 +845,6 @@ export default function App() {
           reviewerRole={reviewerRole}
           onChangeReviewerRole={setReviewerRole}
           roleLocked={audience !== null}
-          hideFixes={audience === 'officer'}
           explainingAi={explainingAi}
           onRefreshExplanations={() => baseAudit && void runAiExplanations(baseAudit)}
           onProceedToCompare={handleProceedToCompare}
@@ -866,6 +892,7 @@ export default function App() {
               )
             }
             onProceedTo3D={() => setActiveStep('simulate')}
+            hide3D={audience === 'officer'}
           />
         )}
 

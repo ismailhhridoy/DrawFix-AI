@@ -10,6 +10,7 @@ import { VectorStore } from './src/rag/vectorStore.ts';
 import { callWithFallback, isBusyError, isKeyError, readGeminiKeys, type Rotation } from './src/ai/keyPool.ts';
 import { openDb, type Db } from './src/server/db.ts';
 import { registerAccountRoutes } from './src/server/accountRoutes.ts';
+import { registerShareRoutes } from './src/server/shareRoutes.ts';
 import { glossaryPromptLines } from './src/i18n/glossary.ts';
 import { banglaNoteScore, expandBanglaQuery } from './src/engine/banglaText.ts';
 import { registerDesignRoutes } from './aiDesignRoutes.ts';
@@ -343,6 +344,7 @@ let accountsDb: Db | null = null;
 try {
   accountsDb = openDb(path.join(process.env.DATA_DIR || path.join(__dirname, 'data'), 'drawfix.sqlite'));
   registerAccountRoutes(app, accountsDb);
+  registerShareRoutes(app, accountsDb);
 } catch (err) {
   console.warn('Accounts are off (database could not open):', err);
   app.get('/api/auth/me', (_req, res) => {
