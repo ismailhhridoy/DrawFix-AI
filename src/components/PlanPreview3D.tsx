@@ -22,6 +22,28 @@ const ROOM_COLOR: Record<RoomTaxonomy, number> = {
 };
 const SELECTED = 0x2563eb;
 
+function makeLabel(text: string): THREE.Sprite {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d')!;
+  ctx.font = '600 44px sans-serif';
+  const w = Math.min(500, ctx.measureText(text).width + 40);
+  ctx.fillStyle = 'rgba(15,23,42,0.82)';
+  ctx.beginPath();
+  ctx.roundRect((512 - w) / 2, 28, w, 72, 16);
+  ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, 256, 65, 480);
+  const tex = new THREE.CanvasTexture(canvas);
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
+  sprite.scale.set(3.2, 0.8, 1);
+  sprite.renderOrder = 10;
+  return sprite;
+}
+
 export function PlanPreview3D({
   floors,
   activeIndex,
@@ -82,6 +104,8 @@ export function PlanPreview3D({
 
     roomMeshes.current.clear();
     const unitBox = new THREE.BoxGeometry(1, 1, 1);
+    // One floor: cut the walls at 1.5 m so every room can be seen from above. Several floors: full height.
+    const wallH = floors.length === 1 ? Math.min(1.5, storyHeightM) : storyHeightM;
     const m = new THREE.Matrix4();
     floors.forEach((plan, fi) => {
       const y0 = fi * storyHeightM;
@@ -108,6 +132,15 @@ export function PlanPreview3D({
         mesh.userData.base = color;
         if (active) roomMeshes.current.set(room.id, mesh);
         scene.add(mesh);
+
+        // Room name floating over its centre. Only on the chosen floor, and only when the room has a name.
+        const name = (room.originalLabel || '').split(/\\P|\n/)[0].replace(/\s+\d+['’]?-?\d*["”']*\s*[xX×].*$/, '').replace(/\s+/g, ' ').trim();
+        if (active && name && room.areaSqM > 2) {
+          const sprite = makeLabel(name);
+          const c = pos(room.centroid.x, room.centroid.y);
+          sprite.position.set(c.x, y0 + wallH + 0.4, c.z);
+          scene.add(sprite);
+        }
       }
 
       // One instanced mesh per floor keeps big drawings fast.
@@ -122,9 +155,9 @@ export function PlanPreview3D({
         const len = Math.max(0.05, a.distanceTo(b));
         const thick = Math.min(0.4, Math.max(0.1, wall.thickness || 0.2));
         m.compose(
-          new THREE.Vector3((a.x + b.x) / 2, y0 + storyHeightM / 2, (a.z + b.z) / 2),
+          new THREE.Vector3((a.x + b.x) / 2, y0 + wallH / 2, (a.z + b.z) / 2),
           new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.atan2(-(b.z - a.z), b.x - a.x)),
-          new THREE.Vector3(len, storyHeightM, thick)
+          new THREE.Vector3(len, wallH, thick)
         );
         walls.setMatrixAt(i, m);
       });
@@ -135,23 +168,23 @@ export function PlanPreview3D({
       for (const door of plan.doors) {
         const p = pos(door.position.x, door.position.y);
         const box = new THREE.Mesh(
-          new THREE.BoxGeometry(Math.max(0.6, door.widthM), 2.1, 0.35),
+          new THREE.BoxGeometry(Math.max(0.6, door.widthM), Math.min(2.1, wallH), 0.35),
           new THREE.MeshStandardMaterial({
             color: door.isExit ? 0x16a34a : door.isLocked ? 0xdc2626 : 0xf59e0b,
             transparent: !active,
             opacity: active ? 1 : 0.4,
           })
         );
-        box.position.set(p.x, y0 + 1.05, p.z);
+        box.position.set(p.x, y0 + Math.min(2.1, wallH) / 2, p.z);
         box.rotation.y = (door.rotationDeg * Math.PI) / 180;
         scene.add(box);
       }
     });
 
     const totalH = floors.length * storyHeightM;
-    const size = Math.max(extentW, extentH, totalH, 8);
+    const size = Math.max(extentW, extentH, totalH, 8) * 1.15;
     const camera = new THREE.PerspectiveCamera(45, w() / h(), 0.1, size * 20);
-    camera.position.set(size * 0.45, size * 0.6 + totalH * 0.3, size * 0.65);
+    camera.position.set(size * 0.35, size * 0.95 + totalH * 0.3, size * 0.7);
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.target.set(0, totalH / 3, 0);
     controls.enableDamping = true;
