@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { lazy, Suspense, useRef, useState } from 'react';
 import { useLang } from '../i18n';
 import type { MsgKey } from '../i18n/en';
 import {
@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { computeRoomOccupantLoad, travelLimitM } from '../engine/ruleEngine';
 import { Blueprint2D } from './Blueprint2D';
+const PlanPreview3D = lazy(() => import('./PlanPreview3D').then((m) => ({ default: m.PlanPreview3D })));
 import { findDoorsWithAi } from '../engine/aiDoors';
 import { checkCompleteness } from '../engine/completeness';
 import type {
@@ -187,6 +188,20 @@ export function StepReview({
         </div>
       </div>
 
+      {/* 3D of the whole building first: the quickest way to see that the drawing was read */}
+      <div className="bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-4 space-y-2">
+        <div className="text-sm font-semibold text-slate-900">{t('preview3d.title', { n: project.floors.length })}</div>
+        <Suspense fallback={<div role="status" className="h-[440px] flex items-center justify-center text-xs text-slate-500">{t('preview3d.loading')}</div>}>
+          <PlanPreview3D
+            floors={project.floors}
+            activeIndex={Math.max(0, project.floors.indexOf(activeFloor))}
+            storyHeightM={project.storyHeightM}
+            selectedRoomId={hoverRoomId}
+            heightClass="h-[440px]"
+          />
+        </Suspense>
+      </div>
+
       {/* Completeness: what is missing from the submission, before any rule runs */}
       <div className="bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] px-5 py-4 space-y-2">
         <div className="text-sm font-semibold text-slate-900">
@@ -310,7 +325,7 @@ export function StepReview({
       )}
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start [&>*]:min-w-0">
-        <div className="xl:col-span-5 xl:sticky xl:top-20 space-y-2">
+        <div className="xl:col-span-5 space-y-2">
           <Blueprint2D
             plan={activeFloor}
             selectedRoomId={hoverRoomId}
