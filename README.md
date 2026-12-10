@@ -7,6 +7,49 @@ rules (BNBC 2012 and a simplified Dhaka rule set), proposes fixes, re-checks the
 > **Prototype and screening aid. Not an approval.** Every finding shows how far to trust it.
 > A licensed reviewer must confirm before anything is filed.
 
+## For judges (two minutes)
+
+**What it does.** A review officer or an architect opens a floor plan (DXF). DrawFix measures every escape
+route, checks the plan against Bangladesh building rules (BNBC 2020), shows each problem on the plan with the
+rule and the measured number, proposes fixes, re-checks them, and shows before and after in 3D.
+
+**Why it is not just "an LLM reads the drawing".** AI proposes, code verifies, a person approves.
+
+```mermaid
+flowchart LR
+  A[DXF plan] --> B[Parser: walls, rooms, doors]
+  B --> C[Rule engine: 22 rules, plain TypeScript]
+  C --> D[Findings with clause and measured value]
+  D --> E[Gemini proposes fixes / reads labels / second opinion]
+  E --> F[Rule engine re-measures every proposal]
+  F --> G[Person approves]
+  G --> H[3D before/after, marked-up PDF, objection sheet, client link]
+```
+
+**Where to look in the code**
+
+| Question | File |
+|---|---|
+| Are numbers computed or invented? | `src/engine/ruleEngine.ts`, `src/engine/layoutEdits.ts` (`verifyCandidate`) |
+| How a DXF becomes walls, rooms, doors | `src/engine/dxfParser.ts`, `src/engine/geometry.ts` |
+| Where Gemini is used and checked | `aiDesignRoutes.ts`, `src/engine/aiLayoutProposer.ts`, `src/engine/aiDoors.ts`, `src/engine/aiReview.ts` |
+| Backup keys and retries | `src/ai/keyPool.ts` |
+| Rule sources (BNBC 2020 clauses) | `src/engine/rules.ts`, `src/engine/bnbcCorpus.ts`, `corpus/` |
+| 3D views and fix labels | `src/components/PlanPreview3D.tsx`, `src/components/StepCompare.tsx` |
+| Client share link | `src/server/shareRoutes.ts` |
+| Accounts, officer decisions, audit log (backend; screens hidden) | `src/server/accountRoutes.ts`, `src/server/audit.ts` |
+| Evidence | `npm run eval` writes `eval/engine-latest.md`; `npm test` runs 176 tests |
+
+**How it compares with other plan-review tools** (from their public pages; their claims are self-reported)
+
+| | Others (Archistar, UpCodes, CodeComply.Ai, AutoReview.AI, Permitify) | DrawFix |
+|---|---|---|
+| Country and code | US and Australia, thousands of local code sections | Bangladesh, BNBC 2020 (22 rules), Bangla and English |
+| Output | Flagged issues with code reference | Issues with clause and measured number, plus proposed fixes that are re-checked, and 3D before/after |
+| Who decides | Reviewer or licensed professional | Same: a person approves; AI never states a measurement |
+| Privacy | Cloud services | Measuring runs in the browser; a plan is saved only if a client link is made |
+| Where they are ahead | City pilots and customers (for example Austin), results on 1,300+ real plan sets, PDF and BIM input, portal integrations, patents | We have no pilot yet and no accuracy figure on real plans; DXF only |
+
 ## Status as of 2026-12-10 (read this first)
 
 Some numbers and names further down were written earlier. This section is the current picture.
@@ -31,7 +74,7 @@ Some numbers and names further down were written earlier. This section is the cu
   defect detection on a drawn demo building, fix search over 40 benchmark cases, removed-exit detection, reading
   of foreign-CAD fixtures, and determinism. `npm run eval:ai` measures the Gemini features (needs a key). The
   eval drawings are ones we generated, so they show consistency, not accuracy on real plans.
-- **Tests.** `npm test` runs 175 tests. `npm run lint` type-checks.
+- **Tests.** `npm test` runs 176 tests. `npm run lint` type-checks.
 - **Not supported.** DWG (save as DXF first), double-line or curved walls, loose furniture. Windows and doors are
   read only when the drawing marks them. This is a pre-check, not an approval.
 

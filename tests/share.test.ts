@@ -7,7 +7,8 @@ import { loadSample } from './helpers';
 
 const app = express();
 app.use(express.json({ limit: '5mb' }));
-registerShareRoutes(app, openDb(':memory:'));
+const shareDb = openDb(':memory:');
+registerShareRoutes(app, shareDb, { SHARE_DAYS: '30' });
 let base = '';
 let server: ReturnType<typeof app.listen>;
 beforeAll(() => new Promise<void>((done) => {
@@ -32,6 +33,12 @@ describe('share links', () => {
     expect(got.project.floors).toHaveLength(project.floors.length);
     expect(got.project.floors.every((f) => f.rawDxf === '')).toBe(true);
     expect(got.project.floors[0].walls.length).toBe(project.floors[0].walls.length);
+  });
+
+  it('stops serving a link after it expires', async () => {
+    const { token } = (await (await post({ project: loadSample('gazipur-complex') })).json()) as { token: string };
+    shareDb.prepare('UPDATE shares SET created_at = ? WHERE token = ?').run(new Date(Date.now() - 31 * 86_400_000).toISOString(), token);
+    expect((await fetch(`${base}/api/share/${token}`)).status).toBe(410);
   });
 
   it('refuses a missing plan and an unknown token', async () => {

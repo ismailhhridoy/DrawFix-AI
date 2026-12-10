@@ -30,6 +30,9 @@ jobs:
       - name: Test
         run: npm test
 
+      - name: Eval (no AI)
+        run: npm run eval
+
       - name: Build
         run: npm run build
         env:
