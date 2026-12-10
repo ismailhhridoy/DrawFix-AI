@@ -182,7 +182,69 @@ const DOOR_SCHEMA = {
   required: ['gaps', 'extra'],
 };
 
+const TEXT = { type: Type.STRING };
+const REVIEW_SCHEMA = {
+  type: Type.OBJECT,
+  properties: {
+    summaryEn: TEXT,
+    summaryBn: TEXT,
+    findings: {
+      type: Type.ARRAY,
+      items: {
+        type: Type.OBJECT,
+        properties: {
+          n: { type: Type.INTEGER },
+          verdict: { type: Type.STRING, enum: ['real', 'doubtful', 'unsure'] },
+          reasonEn: TEXT,
+          reasonBn: TEXT,
+        },
+        required: ['n', 'verdict', 'reasonEn', 'reasonBn'],
+      },
+    },
+    observations: {
+      type: Type.ARRAY,
+      items: { type: Type.OBJECT, properties: { en: TEXT, bn: TEXT }, required: ['en', 'bn'] },
+    },
+  },
+  required: ['summaryEn', 'summaryBn', 'findings', 'observations'],
+};
+
 export function registerDesignRoutes(app: Express, deps: DesignRouteDeps) {
+  app.post('/api/ai/review-plan', async (req, res) => {
+    const images = (Array.isArray(req.body?.images) ? req.body.images : []).slice(0, 4);
+    const findings = (Array.isArray(req.body?.findings) ? req.body.findings : []).slice(0, 30);
+    if (images.length === 0 || JSON.stringify(images).length > 3_500_000) {
+      res.status(400).json({ error: 'Send floor pictures as base64 PNG.' });
+      return;
+    }
+    const ai = deps.getGeminiClient();
+    if (!ai) {
+      res.json({ source: 'none' });
+      return;
+    }
+    try {
+      const parts = images.flatMap((img: { floor?: unknown; dataBase64?: unknown }) => [
+        { text: `Floor ${String(img.floor).slice(0, 12)}:` },
+        { inlineData: { mimeType: 'image/png', data: String(img.dataBase64) } },
+      ]);
+      parts.push({
+        text: `Pictures: black lines are walls, blue text is room names, green dots are doors the software found (EXIT = leads outside), red numbered circles are findings.\nBuilding use: ${String(req.body?.occupancy).slice(0, 40)}.\nAn automatic rule engine reported these findings:\n${JSON.stringify(findings)}\n\nReview them like an experienced building plan checker.\n1. For each finding number: "real" if the drawing supports it, "doubtful" if it looks like the software misread the drawing (for example a wall thickness read as a passage, a missed door, stair lines read as walls), "unsure" if the picture cannot settle it. Give one short plain reason in English and in Bangla.\n2. In "observations", list up to 5 possible problems you see in the pictures that are not in the findings.\n3. Give a two-sentence summary saying what to look at first.`,
+      });
+      const text = await deps.generateJson(ai, [{ role: 'user', parts }], {
+        thinkingConfig: { thinkingLevel: ThinkingLevel.MEDIUM },
+        systemInstruction:
+          'You are a careful building plan reviewer. Never invent measurements or code clause numbers. Say "unsure" when the picture is not enough. You give opinions; the person decides.',
+        responseMimeType: 'application/json',
+        responseSchema: REVIEW_SCHEMA,
+        temperature: 0.2,
+      });
+      res.json({ source: 'gemini', review: parseJson(text) });
+    } catch (err) {
+      console.error('AI plan review error:', err);
+      res.json({ source: 'error' });
+    }
+  });
+
   app.post('/api/ai/find-doors', async (req, res) => {
     const data = String(req.body?.dataBase64 || '');
     const gaps = Array.isArray(req.body?.gaps) ? req.body.gaps.slice(0, 60) : [];

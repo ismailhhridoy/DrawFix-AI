@@ -17,6 +17,7 @@ import {
   Timer,
 } from 'lucide-react';
 import { requestRagQuery } from '../engine/aiFallback';
+import { AiReviewPanel } from './AiReviewPanel';
 import {
   buildScrutinyObjectionSheetText,
   buildScrutinyTriage,
@@ -250,6 +251,9 @@ export function StepReport({
           </div>
         );
       })()}
+
+      {/* Keyed on the findings, so an old review is dropped when the results change. */}
+      <AiReviewPanel key={audit.violations.map((v) => v.id).join()} project={project} audit={audit} />
 
       <div className="space-y-4">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 tabular-nums">
