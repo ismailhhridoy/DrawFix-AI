@@ -22,14 +22,14 @@ const ROOM_COLOR: Record<RoomTaxonomy, number> = {
 };
 const SELECTED = 0x2563eb;
 
-function makeLabel(text: string): THREE.Sprite {
+function makeLabel(text: string, bg = 'rgba(15,23,42,0.82)'): THREE.Sprite {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 128;
   const ctx = canvas.getContext('2d')!;
   ctx.font = '600 44px sans-serif';
   const w = Math.min(500, ctx.measureText(text).width + 40);
-  ctx.fillStyle = 'rgba(15,23,42,0.82)';
+  ctx.fillStyle = bg;
   ctx.beginPath();
   ctx.roundRect((512 - w) / 2, 28, w, 72, 16);
   ctx.fill();
@@ -50,12 +50,24 @@ export function PlanPreview3D({
   storyHeightM,
   selectedRoomId,
   heightClass = 'h-[360px]',
+  changedIds,
+  changedColor = 0x2563eb,
+  changedLabels,
+  autoRotate = true,
+  hint,
 }: {
   floors: ParsedFloorPlan[];
   activeIndex: number;
   storyHeightM: number;
   selectedRoomId: string | null;
   heightClass?: string;
+  /** Doors and walls a fix changed. Shown in blue. */
+  changedIds?: Set<string>;
+  changedColor?: number;
+  /** Short text over a changed door, by door id (chosen floor only). */
+  changedLabels?: Map<string, string>;
+  autoRotate?: boolean;
+  hint?: string;
 }) {
   const { t } = useLang();
   const mount = useRef<HTMLDivElement>(null);
@@ -137,6 +149,8 @@ export function PlanPreview3D({
         const name = (room.originalLabel || '').split(/\\P|\n/)[0].replace(/\s+\d+['’]?-?\d*["”']*\s*[xX×].*$/, '').replace(/\s+/g, ' ').trim();
         if (active && name && room.areaSqM > 2) {
           const sprite = makeLabel(name);
+          const sw = Math.max(3.2, Math.max(extentW, extentH) * 0.1);
+          sprite.scale.set(sw, sw / 4, 1);
           const c = pos(room.centroid.x, room.centroid.y);
           sprite.position.set(c.x, y0 + wallH + 0.4, c.z);
           scene.add(sprite);
@@ -161,6 +175,12 @@ export function PlanPreview3D({
         );
         walls.setMatrixAt(i, m);
       });
+      if (changedIds) {
+        const normal = new THREE.Color(0x64748b);
+        const changed = new THREE.Color(changedColor);
+        plan.walls.forEach((wall, i) => walls.setColorAt(i, changedIds.has(wall.id) ? changed : normal));
+        if (walls.instanceColor) walls.instanceColor.needsUpdate = true;
+      }
       walls.count = plan.walls.length;
       walls.instanceMatrix.needsUpdate = true;
       scene.add(walls);
@@ -170,25 +190,42 @@ export function PlanPreview3D({
         const box = new THREE.Mesh(
           new THREE.BoxGeometry(Math.max(0.6, door.widthM), Math.min(2.1, wallH), 0.35),
           new THREE.MeshStandardMaterial({
-            color: door.isExit ? 0x16a34a : door.isLocked ? 0xdc2626 : 0xf59e0b,
+            color: changedIds?.has(door.id) ? changedColor : door.isExit ? 0x16a34a : door.isLocked ? 0xdc2626 : 0xf59e0b,
             transparent: !active,
             opacity: active ? 1 : 0.4,
           })
         );
         box.position.set(p.x, y0 + Math.min(2.1, wallH) / 2, p.z);
+        if (changedIds?.has(door.id)) {
+          // A tall glowing marker, so a changed door is easy to find in the whole building.
+          const pillar = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.3, 0.3, storyHeightM * 0.95, 16),
+            new THREE.MeshBasicMaterial({ color: changedColor, transparent: true, opacity: 0.55, depthWrite: false })
+          );
+          pillar.position.set(p.x, y0 + storyHeightM * 0.475, p.z);
+          scene.add(pillar);
+          const text = active ? changedLabels?.get(door.id) : undefined;
+          if (text) {
+            const tag = makeLabel(text, '#' + changedColor.toString(16).padStart(6, '0'));
+            tag.position.set(p.x, y0 + wallH + Math.max(1.3, Math.max(extentW, extentH) * 0.06), p.z);
+            const tw = Math.max(5, Math.max(extentW, extentH) * 0.24);
+            tag.scale.set(tw, tw / 4, 1);
+            scene.add(tag);
+          }
+        }
         box.rotation.y = (door.rotationDeg * Math.PI) / 180;
         scene.add(box);
       }
     });
 
     const totalH = floors.length * storyHeightM;
-    const size = Math.max(extentW, extentH, totalH, 8) * 1.15;
+    const size = Math.max(extentW, extentH, totalH, 8) * (floors.length === 1 ? 0.95 : 1.15);
     const camera = new THREE.PerspectiveCamera(45, w() / h(), 0.1, size * 20);
     camera.position.set(size * 0.35, size * 0.95 + totalH * 0.3, size * 0.7);
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.target.set(0, totalH / 3, 0);
     controls.enableDamping = true;
-    controls.autoRotate = true;
+    controls.autoRotate = autoRotate;
     controls.autoRotateSpeed = 0.8;
     controls.maxPolarAngle = Math.PI / 2.05;
     // Stop spinning as soon as the person takes over.
@@ -222,7 +259,7 @@ export function PlanPreview3D({
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, [floors, activeIndex, storyHeightM, t]);
+  }, [floors, activeIndex, storyHeightM, changedIds, changedColor, changedLabels, autoRotate, t]);
 
   // Highlight the room chosen in the table or on the 2D plan.
   useEffect(() => {
@@ -235,7 +272,7 @@ export function PlanPreview3D({
     <div className="relative">
       <div ref={mount} className={`w-full ${heightClass} rounded-xl overflow-hidden border border-slate-200 bg-slate-100`} />
       {error && <p role="status" className="absolute inset-0 flex items-center justify-center p-4 text-xs text-slate-600 text-center">{error}</p>}
-      <p className="text-[11px] text-slate-500 px-1 pt-1.5">{t('preview3d.hint')}</p>
+      <p className="text-[11px] text-slate-500 px-1 pt-1.5">{hint ?? t('preview3d.hint')}</p>
     </div>
   );
 }

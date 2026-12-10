@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { lazy, Suspense, useMemo, type ReactNode } from 'react';
 import { ArrowRight, CheckCircle2, FileText } from 'lucide-react';
 import { Bi, useLang } from '../i18n';
 import type {
@@ -8,6 +8,8 @@ import type {
   RemediationDelta,
 } from '../types/plan';
 import { Blueprint2D } from './Blueprint2D';
+
+const PlanPreview3D = lazy(() => import('./PlanPreview3D').then((m) => ({ default: m.PlanPreview3D })));
 
 const KPI_TILE =
   'bg-white border border-slate-200/70 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-5 flex flex-col justify-between gap-4 min-h-[112px]';
@@ -45,6 +47,35 @@ export function StepCompare({
 }: StepCompareProps) {
   const { t, num } = useLang();
   const isMultiFloor = originalProject.floors.length > 1;
+  // Doors and walls the fixes touched, so the 3D can show them in blue.
+  const changedIds = useMemo(() => {
+    const ids = new Set<string>();
+    for (const d of deltas) {
+      ids.add(d.targetId);
+      if (d.wallShift) ids.add(d.wallShift.wallId);
+    }
+    return ids;
+  }, [deltas]);
+  // Short text over each changed door: the numbers before and after.
+  const labels = useMemo(() => {
+    const before = new Map<string, string>();
+    const after = new Map<string, string>();
+    for (const d of deltas) {
+      const b = d.deltaBeforeM;
+      const a = d.deltaAfterM;
+      if (d.action === 'unlock_exit') {
+        before.set(d.targetId, t('compare.3dLocked'));
+        after.set(d.targetId, t('compare.3dUnlocked', { m: num(a ?? 0, 2) }));
+      } else if (d.action === 'widen_door' || d.action === 'widen_passage') {
+        before.set(d.targetId, `${num(b ?? 0, 2)} m`);
+        after.set(d.targetId, `${num(b ?? 0, 2)} → ${num(a ?? 0, 2)} m`);
+      } else if (d.targetType === 'door') {
+        before.set(d.targetId, t('compare.3dChanged'));
+        after.set(d.targetId, t('compare.3dChanged'));
+      }
+    }
+    return { before, after };
+  }, [deltas, t, num]);
   const origFloor =
     originalProject.floors[selectedFloorIndex] || originalProject.floors[0];
   const fixedFloor =
@@ -93,6 +124,32 @@ export function StepCompare({
       </p>
 
       {/* Building-Wide Before / After KPI Comparison Strip */}
+      {/* Side-by-side 3D: what the fixes change, in blue */}
+      <div className="bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-4 space-y-3">
+        <div className="text-sm font-semibold text-slate-900">{t('compare.3dTitle', { n: deltas.length })}</div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          {([['before', originalProject], ['after', fixedProject]] as const).map(([which, proj]) => (
+            <div key={which} className="space-y-1">
+              <div className="text-xs font-semibold text-slate-700">{t(which === 'before' ? 'compare.before' : 'compare.after')}</div>
+              <Suspense fallback={<div role="status" className="h-[320px] flex items-center justify-center text-xs text-slate-500">{t('preview3d.loading')}</div>}>
+                <PlanPreview3D
+                  floors={[proj.floors[Math.min(selectedFloorIndex, proj.floors.length - 1)]]}
+                  activeIndex={0}
+                  storyHeightM={proj.storyHeightM}
+                  selectedRoomId={null}
+                  heightClass="h-[320px]"
+                  changedIds={changedIds}
+                  changedColor={which === 'after' ? 0x2563eb : 0xdc2626}
+                  changedLabels={labels[which]}
+                  autoRotate={false}
+                  hint={which === 'after' ? t('compare.3dHint') : t('compare.3dHintBefore')}
+                />
+              </Suspense>
+            </div>
+          ))}
+        </div>
+      </div>
+
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className={KPI_TILE}>
           <div className="text-sm text-slate-600">{t('compare.failed')}</div>
