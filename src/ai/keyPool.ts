@@ -4,10 +4,14 @@
  * - Google busy (503 and similar): wait a moment and try again.
  */
 
-/** Reads GEMINI_API_KEY plus the comma-separated GEMINI_API_KEYS. */
+/**
+ * Reads GEMINI_API_KEY and GEMINI_API_KEYS. Either may hold several keys separated by commas,
+ * spaces or new lines; quotes pasted around them are removed.
+ */
 export function readGeminiKeys(env: Record<string, string | undefined>): string[] {
-  const all = [env.GEMINI_API_KEY, ...(env.GEMINI_API_KEYS ?? '').split(',')]
-    .map((k) => (k ?? '').trim())
+  const all = `${env.GEMINI_API_KEY ?? ''},${env.GEMINI_API_KEYS ?? ''}`
+    .split(/[,\s]+/)
+    .map((k) => k.replace(/^["']+|["']+$/g, ''))
     .filter((k) => k && k !== 'MY_GEMINI_API_KEY');
   return [...new Set(all)];
 }

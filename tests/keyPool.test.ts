@@ -11,6 +11,10 @@ describe('Gemini key fallback', () => {
     expect(readGeminiKeys({ GEMINI_API_KEY: 'MY_GEMINI_API_KEY' })).toEqual([]);
   });
 
+  it('accepts several quoted keys pasted into the single-key variable', () => {
+    expect(readGeminiKeys({ GEMINI_API_KEY: '"a, b,\n\'c\'"' })).toEqual(['a', 'b', 'c']);
+  });
+
   it('moves to the next key when one is out of quota, and stays on it', async () => {
     const rotation = { index: 0 };
     const result = await callWithFallback(['a', 'b'], rotation, async (k) => {
