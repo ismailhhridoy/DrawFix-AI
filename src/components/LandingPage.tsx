@@ -225,28 +225,28 @@ export function LandingPage({
               <div className="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl mx-auto w-full">
                 <button
                   type="button"
-                  onClick={() => onChooseAudience('architect')}
+                  onClick={() => onChooseAudience('officer')}
                   className="text-left rounded-2xl bg-white hover:bg-blue-50 text-[#0A1324] p-5 shadow-sm transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 >
                   <span className="flex items-center gap-2 text-lg font-bold">
-                    <Building2 className="w-5 h-5 text-[#2563EB]" aria-hidden="true" />
-                    {t('audience.architect.btn')}
+                    <ShieldAlert className="w-5 h-5 text-[#2563EB]" aria-hidden="true" />
+                    {t('audience.officer.btn')}
                   </span>
-                  <span className="mt-1 block text-sm text-[#0A1324]/70">{t('audience.architect.desc')}</span>
+                  <span className="mt-1 block text-sm text-[#0A1324]/70">{t('audience.officer.desc')}</span>
                   <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[#2563EB]">
                     {t('audience.open')} <ArrowRight className="w-4 h-4" />
                   </span>
                 </button>
                 <button
                   type="button"
-                  onClick={() => onChooseAudience('officer')}
+                  onClick={() => onChooseAudience('architect')}
                   className="text-left rounded-2xl bg-white/10 hover:bg-white/15 border border-white/25 text-white p-5 backdrop-blur-xs transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 >
                   <span className="flex items-center gap-2 text-lg font-bold">
-                    <ShieldAlert className="w-5 h-5 text-[#60A5FA]" aria-hidden="true" />
-                    {t('audience.officer.btn')}
+                    <Building2 className="w-5 h-5 text-[#60A5FA]" aria-hidden="true" />
+                    {t('audience.architect.btn')}
                   </span>
-                  <span className="mt-1 block text-sm text-white/75">{t('audience.officer.desc')}</span>
+                  <span className="mt-1 block text-sm text-white/75">{t('audience.architect.desc')}</span>
                   <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[#93C5FD]">
                     {t('audience.open')} <ArrowRight className="w-4 h-4" />
                   </span>

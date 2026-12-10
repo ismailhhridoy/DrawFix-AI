@@ -24,7 +24,7 @@ Some numbers and names further down were written earlier. This section is the cu
   Zoning still uses the Dhaka 2008 rules. Imported clauses are marked "not yet checked by a reviewer".
 - **AI.** Gemini with a pool of backup keys. It proposes (fixes, door finding, room labels, second opinion,
   plan images); the rule engine re-measures everything; a person approves. No custom-trained model.
-- **Accounts (optional).** Applicant, officer and admin roles, saved projects, officer decisions and a hash-chained
+- **Accounts (built, hidden).** The sign-in screen is not shown in the app; build with `VITE_SHOW_ACCOUNTS=1` to show it. Applicant, officer and admin roles, saved projects, officer decisions and a hash-chained
   audit log, on Node's built-in SQLite. On Render free the disk is temporary, so accounts and client links vanish
   at each deploy; set `DATA_DIR` to a persistent disk to keep them.
 - **Evaluation.** `npm run eval` runs a deterministic check (no AI, a few seconds) and writes `eval/engine-latest.md`:

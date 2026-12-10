@@ -261,7 +261,7 @@ export function Header({
         {!isLanding && <LanguageSwitch />}
         {!isLanding && audience && onSetAudience && (
           <div role="group" aria-label={t('audience.switch')} className="inline-flex p-1 rounded-lg bg-slate-100 text-sm shrink-0">
-            {(['architect', 'officer'] as const).map((a) => (
+            {(['officer', 'architect'] as const).map((a) => (
               <button
                 key={a}
                 type="button"

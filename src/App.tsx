@@ -90,7 +90,8 @@ export default function App() {
   const [cloudId, setCloudId] = useState<number | null>(null);
   useEffect(() => {
     void accountApi.me().then((r) => {
-      setAccountsOn(Boolean(r.data?.accounts));
+      // The sign-in screens are built but hidden. Set VITE_SHOW_ACCOUNTS=1 at build time to show them.
+      setAccountsOn(import.meta.env.VITE_SHOW_ACCOUNTS === '1' && Boolean(r.data?.accounts));
       setDemoLogin(Boolean(r.data?.demoLogin));
       setAccountUser(r.data?.user ?? null);
     });
@@ -663,7 +664,7 @@ export default function App() {
 
   const handleHeaderPrimary = () => {
     if (activeStep === 'landing') {
-      chooseAudience('architect');
+      chooseAudience('officer');
       return;
     }
     if (!project) {
