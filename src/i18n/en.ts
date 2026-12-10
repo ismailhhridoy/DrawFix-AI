@@ -237,6 +237,8 @@ export const en = {
   'account.demoHint': "Demo only: sign in with one click, no password.",
   'account.demoApplicant': "Try as applicant",
   'account.demoOfficer': "Try as officer",
+  'upload.reading': "Reading the file ({mb} MB)…",
+  'upload.analysing': "Analysing the drawing. Large files can take up to a minute.",
   'review.title': "Did we read your drawing correctly?",
   'review.lead': "Every check uses the rooms, doors and exits below. Fix anything that looks wrong, then run the checks.",
   'review.classifying': "Guessing…",

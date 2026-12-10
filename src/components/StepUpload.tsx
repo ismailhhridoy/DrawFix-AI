@@ -41,6 +41,9 @@ interface StepUploadProps {
   onLoadVisionPlan?: (plan: ParsedFloorPlan, occupancyClass: OccupancyClass) => void;
 }
 
+/** Lets the browser draw the status text before a long, blocking step starts. */
+const paint = () => new Promise<void>((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
+
 export function StepUpload({
   activeProject,
   onLoadDxfFiles,
@@ -54,6 +57,7 @@ export function StepUpload({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const appendFloorInputRef = useRef<HTMLInputElement>(null);
   const [dragOver, setDragOver] = useState(false);
+  const [loadStatus, setLoadStatus] = useState<string | null>(null);
   const [showConventions, setShowConventions] = useState(false);
   const [occupancyClass, setOccupancyClass] = useState<OccupancyClass>('industrial_rmg');
   const [storyHeightM, setStoryHeightM] = useState<number>(3.2);
@@ -87,28 +91,44 @@ export function StepUpload({
     const targets = dxfFiles.length > 0 ? dxfFiles : Array.from(fileList);
     if (targets.length === 0) return;
 
-    const loaded = await Promise.all(
-      targets.map(async (f) => ({
-        dxfText: await f.text(),
-        fileName: f.name,
-      }))
-    );
-
-    onLoadDxfFiles({
-      files: loaded,
-      occupancyClass,
-      conventions: getConventions(),
-      storyHeightM,
-    });
+    try {
+      const mb = targets.reduce((s, f) => s + f.size, 0) / 1e6;
+      setLoadStatus(t('upload.reading', { mb: num(mb.toFixed(1)) }));
+      await paint();
+      const loaded = await Promise.all(
+        targets.map(async (f) => ({
+          dxfText: await f.text(),
+          fileName: f.name,
+        }))
+      );
+      setLoadStatus(t('upload.analysing'));
+      await paint();
+      onLoadDxfFiles({
+        files: loaded,
+        occupancyClass,
+        conventions: getConventions(),
+        storyHeightM,
+      });
+    } finally {
+      setLoadStatus(null);
+    }
   };
 
   const handleAppendFloorFile = async (file: File) => {
-    const text = await file.text();
-    onAddFloorDxf({
-      dxfText: text,
-      fileName: file.name,
-      conventions: getConventions(),
-    });
+    try {
+      setLoadStatus(t('upload.reading', { mb: num((file.size / 1e6).toFixed(1)) }));
+      await paint();
+      const text = await file.text();
+      setLoadStatus(t('upload.analysing'));
+      await paint();
+      onAddFloorDxf({
+        dxfText: text,
+        fileName: file.name,
+        conventions: getConventions(),
+      });
+    } finally {
+      setLoadStatus(null);
+    }
   };
 
   const handleAutoMapActiveLayers = async () => {
@@ -256,6 +276,13 @@ export function StepUpload({
                 }}
               />
             </div>
+
+            {loadStatus && (
+              <div role="status" className="rounded-lg border border-blue-200 bg-blue-50 px-3.5 py-2.5 text-xs text-blue-900 flex items-center gap-2">
+                <span className="inline-block w-3.5 h-3.5 rounded-full border-2 border-blue-700 border-t-transparent animate-spin" aria-hidden="true" />
+                {loadStatus}
+              </div>
+            )}
 
             {activeProject && (
               <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">

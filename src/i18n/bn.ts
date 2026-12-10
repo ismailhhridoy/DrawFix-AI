@@ -242,6 +242,8 @@ export const bnStrings: Record<MsgKey, string> = {
   'account.demoHint': "শুধু ডেমোর জন্য: পাসওয়ার্ড ছাড়াই এক ক্লিকে সাইন ইন।",
   'account.demoApplicant': "আবেদনকারী হিসেবে দেখুন",
   'account.demoOfficer': "কর্মকর্তা হিসেবে দেখুন",
+  'upload.reading': "ফাইল পড়া হচ্ছে ({mb} MB)…",
+  'upload.analysing': "নকশা বিশ্লেষণ করা হচ্ছে। বড় ফাইলে এক মিনিট পর্যন্ত লাগতে পারে।",
   'review.title': "আমরা কি আপনার নকশা ঠিকভাবে পড়েছি?",
   'review.lead': "প্রতিটি যাচাই নিচের কক্ষ, দরজা ও বহির্গমন ব্যবহার করে। কিছু ভুল মনে হলে ঠিক করুন, তারপর যাচাই চালান।",
   'review.classifying': "আন্দাজ করা হচ্ছে…",
