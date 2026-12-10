@@ -8,6 +8,8 @@ import { buildClauseGraph, linkedIds } from './src/rag/graph.ts';
 import { hashKey, TtlCache } from './src/rag/cache.ts';
 import { VectorStore } from './src/rag/vectorStore.ts';
 import { callWithFallback, isBusyError, isKeyError, readGeminiKeys, type Rotation } from './src/ai/keyPool.ts';
+import { openDb, type Db } from './src/server/db.ts';
+import { registerAccountRoutes } from './src/server/accountRoutes.ts';
 import { glossaryPromptLines } from './src/i18n/glossary.ts';
 import { banglaNoteScore, expandBanglaQuery } from './src/engine/banglaText.ts';
 import { registerDesignRoutes } from './aiDesignRoutes.ts';
@@ -327,6 +329,27 @@ app.use('/api', (req, res, next) => {
   next();
 });
 
+// Basic hardening for every response.
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  if (process.env.NODE_ENV === 'production') res.setHeader('Strict-Transport-Security', 'max-age=15552000');
+  next();
+});
+
+// Accounts need storage. If the database cannot open, the rest of the app still works without accounts.
+let accountsDb: Db | null = null;
+try {
+  accountsDb = openDb(path.join(process.env.DATA_DIR || path.join(__dirname, 'data'), 'drawfix.sqlite'));
+  registerAccountRoutes(app, accountsDb);
+} catch (err) {
+  console.warn('Accounts are off (database could not open):', err);
+  app.get('/api/auth/me', (_req, res) => {
+    res.json({ accounts: false, user: null });
+  });
+}
+
 registerDesignRoutes(app, {
   getGeminiClient,
   generateJson: (ai, contents, config) => generateJson(ai, contents, config, 'heavy'),
@@ -379,6 +402,7 @@ app.get('/api/health', (_req, res) => {
   res.json({
     aiConfigured: Boolean(getGeminiClient()),
     geminiKeys: readGeminiKeys(process.env).length,
+    accounts: Boolean(accountsDb),
     model: lastModel || TIER_MODEL.standard,
     models: TIER_MODEL,
     corpusChunks: CORPUS.length,

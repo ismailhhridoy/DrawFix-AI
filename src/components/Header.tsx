@@ -11,6 +11,9 @@ interface HeaderProps {
   onSelectStep: (step: AppStep) => void;
   onPrimaryAction: () => void;
   primaryActionLabel: string;
+  /** Opens the account dialog. Left out when the server has no accounts. */
+  onOpenAccount?: () => void;
+  accountLabel?: string;
 }
 
 /** The numbered review flow, in order. Permit desk is a separate tool, not a step. */
@@ -84,6 +87,8 @@ export function Header({
   onSelectStep,
   onPrimaryAction,
   primaryActionLabel,
+  onOpenAccount,
+  accountLabel,
 }: HeaderProps) {
   const { t, num } = useLang();
   const isLanding = activeStep === 'landing';
@@ -226,6 +231,15 @@ export function Header({
       {/* Zone 3: Single Primary Action */}
       <div className="flex items-center gap-3 shrink-0">
         {!isLanding && <LanguageSwitch />}
+        {onOpenAccount && (
+          <button
+            type="button"
+            onClick={onOpenAccount}
+            className="px-3 py-2 text-sm font-semibold text-[#12111A] border border-slate-300 hover:bg-slate-100 rounded-lg whitespace-nowrap shrink-0 cursor-pointer max-w-[10rem] truncate"
+          >
+            {accountLabel}
+          </button>
+        )}
         <button
           type="button"
           onClick={onPrimaryAction}

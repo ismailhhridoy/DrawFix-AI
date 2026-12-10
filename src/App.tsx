@@ -11,6 +11,8 @@ const StepPermits = lazy(() => import('./components/StepPermits').then((m) => ({
 const AiFixAgentPanel = lazy(() => import('./components/AiFixAgentPanel').then((m) => ({ default: m.AiFixAgentPanel })));
 const StepExport = lazy(() => import('./components/StepExport').then((m) => ({ default: m.StepExport })));
 import { DEFAULT_CONVENTIONS, parseDxfString } from './engine/dxfParser';
+import { accountApi, type AccountUser } from './engine/accountApi';
+import { AccountDialog } from './components/AccountDialog';
 import { SAMPLE_BUILDINGS, type SampleBuildingMeta } from './engine/sampleDxf';
 import {
   applyBuildingRemediationFixes,
@@ -76,6 +78,17 @@ export default function App() {
   }, [activeStep]);
   const [reviewerRole, setReviewerRole] = useState<ReviewerRole>('government');
   const [project, setProject] = useState<BuildingProject | null>(null);
+  // Accounts: null accountsOn means the server has none (header button hidden).
+  const [accountsOn, setAccountsOn] = useState(false);
+  const [accountUser, setAccountUser] = useState<AccountUser | null>(null);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [cloudId, setCloudId] = useState<number | null>(null);
+  useEffect(() => {
+    void accountApi.me().then((r) => {
+      setAccountsOn(Boolean(r.data?.accounts));
+      setAccountUser(r.data?.user ?? null);
+    });
+  }, []);
   const [selectedFloorIndex, setSelectedFloorIndex] = useState<number>(0);
   const [parseError, setParseError] = useState<string | null>(null);
 
@@ -665,7 +678,23 @@ export default function App() {
         onSelectStep={goToStep}
         onPrimaryAction={handleHeaderPrimary}
         primaryActionLabel={primaryLabel}
+        onOpenAccount={accountsOn ? () => setAccountOpen(true) : undefined}
+        accountLabel={accountUser ? accountUser.name : t('account.signIn')}
       />
+      {accountOpen && (
+        <AccountDialog
+          user={accountUser}
+          project={project}
+          cloudId={cloudId}
+          onUser={setAccountUser}
+          onSaved={setCloudId}
+          onOpenProject={(p, id) => {
+            setCloudId(id);
+            activateProject(p, 'report');
+          }}
+          onClose={() => setAccountOpen(false)}
+        />
+      )}
 
       {/* Mobile compact step bar (workspace only) */}
       {project && activeStep !== 'landing' && (
