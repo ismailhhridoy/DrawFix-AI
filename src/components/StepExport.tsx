@@ -30,6 +30,8 @@ interface StepExportProps {
   deltas: RemediationDelta[];
   reviewerRole: ReviewerRole;
   onChangeReviewerRole: (role: ReviewerRole) => void;
+  /** The role was chosen on the landing page, so the switch is hidden. */
+  roleLocked?: boolean;
   shareUrl: string | null;
   onOpen3DView: () => void;
 }
@@ -41,6 +43,7 @@ export function StepExport({
   deltas,
   reviewerRole,
   onChangeReviewerRole,
+  roleLocked = false,
   shareUrl,
   onOpen3DView,
 }: StepExportProps) {
@@ -269,7 +272,7 @@ export function StepExport({
         </div>
 
         <div className="flex flex-col items-start sm:items-end gap-1.5 shrink-0 self-start sm:self-auto">
-        <div className="inline-flex items-center gap-1 p-1 bg-slate-200/70 rounded-lg text-xs">
+        <div className={`${roleLocked ? 'hidden' : 'inline-flex'} items-center gap-1 p-1 bg-slate-200/70 rounded-lg text-xs`}>
           <button
             type="button"
             onClick={() => onChangeReviewerRole('architect')}

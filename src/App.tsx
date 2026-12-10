@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
-import { Header, STEP_GROUPS, SubSteps, WORKSPACE_STEPS } from './components/Header';
+import { Header, SubSteps, stepsFor, type Audience } from './components/Header';
 import { LangScope, useLang } from './i18n';
 import { LandingPage } from './components/LandingPage';
 import { StepUpload } from './components/StepUpload';
@@ -77,6 +77,9 @@ export default function App() {
     setVisitedSteps((prev) => (prev.includes(activeStep) ? prev : [...prev, activeStep]));
   }, [activeStep]);
   const [reviewerRole, setReviewerRole] = useState<ReviewerRole>('government');
+  // Picked on the landing page. No sign-in: it only decides which pages and switches are shown.
+  const [audience, setAudience] = useState<Audience | null>(null);
+  const roleSteps = stepsFor(audience);
   const [project, setProject] = useState<BuildingProject | null>(null);
   // Accounts: null accountsOn means the server has none (header button hidden).
   const [accountsOn, setAccountsOn] = useState(false);
@@ -614,17 +617,23 @@ export default function App() {
   };
 
   // The header button always offers the next step of the flow.
-  const flowIndex = WORKSPACE_STEPS.findIndex((s) => s.id === activeStep);
+  const chooseAudience = (a: Audience) => {
+    setAudience(a);
+    setReviewerRole(a === 'officer' ? 'government' : 'architect');
+    setActiveStep('upload');
+  };
+
+  const flowIndex = roleSteps.steps.findIndex((s) => s.id === activeStep);
   const nextStep: AppStep | null =
     activeStep === 'permits'
       ? 'report'
-      : flowIndex >= 0 && flowIndex < WORKSPACE_STEPS.length - 1
-        ? WORKSPACE_STEPS[flowIndex + 1].id
+      : flowIndex >= 0 && flowIndex < roleSteps.steps.length - 1
+        ? roleSteps.steps[flowIndex + 1].id
         : null;
 
   const handleHeaderPrimary = () => {
     if (activeStep === 'landing') {
-      setActiveStep('upload');
+      chooseAudience('architect');
       return;
     }
     if (!project) {
@@ -636,7 +645,7 @@ export default function App() {
       handleConfirmAndAudit();
       return;
     }
-    if (activeStep === 'report') {
+    if (activeStep === 'report' && audience !== 'officer') {
       handleProceedToCompare();
       return;
     }
@@ -655,7 +664,7 @@ export default function App() {
   }, [project, simMode, simRoomId, simFloorFocus]);
 
   const nextLabel = nextStep
-    ? t(WORKSPACE_STEPS.find((s) => s.id === nextStep)?.label ?? 'nav.report')
+    ? t(roleSteps.steps.find((s) => s.id === nextStep)?.label ?? 'nav.report')
     : null;
   const primaryLabel =
     activeStep === 'landing'
@@ -682,6 +691,8 @@ export default function App() {
         primaryActionLabel={primaryLabel}
         onOpenAccount={accountsOn ? () => setAccountOpen(true) : undefined}
         accountLabel={accountUser ? accountUser.name : t('account.signIn')}
+        audience={audience}
+        onSwitchAudience={() => setActiveStep('landing')}
       />
       {accountOpen && (
         <AccountDialog
@@ -702,7 +713,7 @@ export default function App() {
       {/* Mobile compact step bar (workspace only) */}
       {project && activeStep !== 'landing' && (
         <div className="xl:hidden bg-white border-b border-slate-200 px-4 py-2 flex items-center gap-4 overflow-x-auto text-xs">
-          {[...STEP_GROUPS.map((g, i) => [g.steps[0], `${num(i + 1)} ${t(g.label)}`, g.steps] as const), ['permits' as AppStep, t('nav.permits'), ['permits' as AppStep]] as const].map(([id, label, groupSteps]) => (
+          {[...roleSteps.groups.map((g, i) => [g.steps[0], `${num(i + 1)} ${t(g.label)}`, g.steps] as const), ...(roleSteps.showPermits ? [['permits' as AppStep, t('nav.permits'), ['permits' as AppStep]] as const] : [])].map(([id, label, groupSteps]) => (
             <button
               key={id}
               type="button"
@@ -720,7 +731,7 @@ export default function App() {
       )}
 
       {project && activeStep !== 'landing' && (
-        <SubSteps activeStep={activeStep} hasPlan={Boolean(project)} onSelectStep={goToStep} />
+        <SubSteps activeStep={activeStep} hasPlan={Boolean(project)} onSelectStep={goToStep} audience={audience} />
       )}
 
       <Suspense
@@ -737,6 +748,7 @@ export default function App() {
           onOpenSample={(sample, step) => handleLoadSampleBuilding(sample, step)}
           onGoToUpload={() => setActiveStep('upload')}
           onGoToPermits={() => setActiveStep('permits')}
+          onChooseAudience={chooseAudience}
         />
       )}
 
@@ -805,6 +817,8 @@ export default function App() {
           audit={enrichedAudit}
           reviewerRole={reviewerRole}
           onChangeReviewerRole={setReviewerRole}
+          roleLocked={audience !== null}
+          hideFixes={audience === 'officer'}
           explainingAi={explainingAi}
           onRefreshExplanations={() => baseAudit && void runAiExplanations(baseAudit)}
           onProceedToCompare={handleProceedToCompare}
@@ -892,6 +906,7 @@ export default function App() {
           deltas={remediation.deltas}
           reviewerRole={reviewerRole}
           onChangeReviewerRole={setReviewerRole}
+          roleLocked={audience !== null}
           shareUrl={shareUrl}
           onOpen3DView={() => setActiveStep('simulate')}
         />

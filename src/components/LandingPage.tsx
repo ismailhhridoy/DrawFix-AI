@@ -31,6 +31,8 @@ interface LandingPageProps {
   onOpenSample: (sample: SampleBuildingMeta, step: AppStep) => void;
   onGoToUpload: () => void;
   onGoToPermits: () => void;
+  /** Picks a role and opens the app. No sign-in. */
+  onChooseAudience: (a: 'architect' | 'officer') => void;
 }
 
 const PROCESS_STEPS = [
@@ -106,6 +108,7 @@ export function LandingPage({
   onOpenSample,
   onGoToUpload,
   onGoToPermits,
+  onChooseAudience,
 }: LandingPageProps) {
   const { t, num, uiLang } = useLang();
   const [heroMode, setHeroMode] = useState<'before' | 'after'>('before');
@@ -220,33 +223,34 @@ export function LandingPage({
                 {t('landing.hero.lead')}
               </p>
 
-              <div className="pt-2 flex flex-wrap items-center justify-center gap-4">
-                {primaryBenchmark ? (
-                  <button
-                    type="button"
-                    onClick={() => onOpenSample(primaryBenchmark.sample, 'review')}
-                    className="inline-flex items-center gap-2 px-6 py-3.5 text-base font-semibold text-[#0A1324] bg-white hover:bg-blue-50 rounded-lg transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white whitespace-nowrap shrink-0 shadow-sm"
-                  >
-                    <FileCheck2 className="w-4 h-4 text-[#2563EB]" />
-                    {t('landing.hero.upload')}
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={onGoToUpload}
-                    className="inline-flex items-center gap-2 px-6 py-3.5 text-base font-semibold text-[#0A1324] bg-white hover:bg-blue-50 rounded-lg transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white whitespace-nowrap shrink-0 shadow-sm"
-                  >
-                    <Upload className="w-4 h-4 text-[#2563EB]" />
-                    {t('landing.hero.upload')}
-                  </button>
-                )}
+              <div className="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl mx-auto w-full">
                 <button
                   type="button"
-                  onClick={onGoToUpload}
-                  className="inline-flex items-center gap-2 px-5 py-3.5 text-base font-semibold text-white bg-white/10 border border-white/20 hover:bg-white/15 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0 backdrop-blur-xs"
+                  onClick={() => onChooseAudience('architect')}
+                  className="text-left rounded-2xl bg-white hover:bg-blue-50 text-[#0A1324] p-5 shadow-sm transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 >
-                  <Upload className="w-4 h-4 text-white/70" />
-                  {t('nav.upload')}
+                  <span className="flex items-center gap-2 text-lg font-bold">
+                    <Building2 className="w-5 h-5 text-[#2563EB]" aria-hidden="true" />
+                    {t('audience.architect.btn')}
+                  </span>
+                  <span className="mt-1 block text-sm text-[#0A1324]/70">{t('audience.architect.desc')}</span>
+                  <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[#2563EB]">
+                    {t('audience.open')} <ArrowRight className="w-4 h-4" />
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onChooseAudience('officer')}
+                  className="text-left rounded-2xl bg-white/10 hover:bg-white/15 border border-white/25 text-white p-5 backdrop-blur-xs transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                >
+                  <span className="flex items-center gap-2 text-lg font-bold">
+                    <ShieldAlert className="w-5 h-5 text-[#60A5FA]" aria-hidden="true" />
+                    {t('audience.officer.btn')}
+                  </span>
+                  <span className="mt-1 block text-sm text-white/75">{t('audience.officer.desc')}</span>
+                  <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[#93C5FD]">
+                    {t('audience.open')} <ArrowRight className="w-4 h-4" />
+                  </span>
                 </button>
               </div>
             </div>

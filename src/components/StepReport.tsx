@@ -40,9 +40,13 @@ interface StepReportProps {
   audit: ComplianceAudit;
   reviewerRole: ReviewerRole;
   onChangeReviewerRole: (role: ReviewerRole) => void;
+  /** The role was chosen on the landing page, so the switch is hidden. */
+  roleLocked?: boolean;
   explainingAi: boolean;
   onRefreshExplanations: () => void;
   onProceedToCompare: () => void;
+  /** Officers judge the plan; the Fixes page is the architect's job. */
+  hideFixes?: boolean;
   savedVersion: SavedVersion | null;
   onSaveVersion: () => void;
   onClearVersion: () => void;
@@ -79,9 +83,11 @@ export function StepReport({
   audit,
   reviewerRole,
   onChangeReviewerRole,
+  roleLocked = false,
   explainingAi,
   onRefreshExplanations,
   onProceedToCompare,
+  hideFixes = false,
   savedVersion,
   onSaveVersion,
   onClearVersion,
@@ -176,7 +182,7 @@ export function StepReport({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          <div className="inline-flex items-center gap-1 p-1 bg-slate-200/70 rounded-lg text-xs">
+          <div className={`${roleLocked ? 'hidden' : 'inline-flex'} items-center gap-1 p-1 bg-slate-200/70 rounded-lg text-xs`}>
             <button
               type="button"
               onClick={() => onChangeReviewerRole('architect')}
@@ -296,7 +302,7 @@ export function StepReport({
           <p className="text-sm text-slate-600 max-w-3xl">
             {audit.failCount + audit.warnCount > 0 ? t('report.sum.help') : t('report.sum.helpClean')}
           </p>
-          {audit.failCount + audit.warnCount > 0 && (
+          {!hideFixes && audit.failCount + audit.warnCount > 0 && (
             <button
               type="button"
               onClick={onProceedToCompare}

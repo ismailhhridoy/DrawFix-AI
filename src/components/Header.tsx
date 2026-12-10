@@ -3,6 +3,9 @@ import { DrawFixLogo } from './DrawFixLogo';
 import { LanguageSwitch, useLang } from '../i18n';
 import type { MsgKey } from '../i18n/en';
 
+/** Who is using the app. Chosen on the landing page, no sign-in needed. */
+export type Audience = 'architect' | 'officer';
+
 interface HeaderProps {
   activeStep: AppStep;
   hasPlan: boolean;
@@ -14,6 +17,9 @@ interface HeaderProps {
   /** Opens the account dialog. Left out when the server has no accounts. */
   onOpenAccount?: () => void;
   accountLabel?: string;
+  audience?: Audience | null;
+  /** Back to the landing page to pick the other role. */
+  onSwitchAudience?: () => void;
 }
 
 /** The numbered review flow, in order. Permit desk is a separate tool, not a step. */
@@ -33,18 +39,33 @@ export const STEP_GROUPS: { id: string; label: MsgKey; steps: AppStep[] }[] = [
   { id: 'decide', label: 'nav.g3', steps: ['compare', 'simulate', 'export'] },
 ];
 
+/** The steps one role sees. Architects fix the drawing and prepare the filing (Permit desk); officers judge it, so they skip Fixes and the Permit desk. */
+export function stepsFor(audience: Audience | null | undefined) {
+  if (audience === 'officer') {
+    return {
+      steps: WORKSPACE_STEPS.filter((s) => s.id !== 'compare'),
+      groups: STEP_GROUPS.map((g) => (g.id === 'decide' ? { ...g, steps: g.steps.filter((s) => s !== 'compare') } : g)),
+      showPermits: false,
+    };
+  }
+  return { steps: WORKSPACE_STEPS, groups: STEP_GROUPS, showPermits: true };
+}
+
 /** Second row shown under the header when the current group has more than one page. */
 export function SubSteps({
   activeStep,
   hasPlan,
   onSelectStep,
+  audience,
 }: {
   activeStep: AppStep;
   hasPlan: boolean;
   onSelectStep: (step: AppStep) => void;
+  audience?: Audience | null;
 }) {
   const { t } = useLang();
-  const group = STEP_GROUPS.find((g) => g.steps.includes(activeStep));
+  const { groups } = stepsFor(audience);
+  const group = groups.find((g) => g.steps.includes(activeStep));
   if (!group || group.steps.length < 2) return null;
   return (
     <div className="flex justify-center px-4 sm:px-8 pt-3">
@@ -89,8 +110,11 @@ export function Header({
   primaryActionLabel,
   onOpenAccount,
   accountLabel,
+  audience,
+  onSwitchAudience,
 }: HeaderProps) {
   const { t, num } = useLang();
+  const { groups: stepGroups, showPermits } = stepsFor(audience);
   const isLanding = activeStep === 'landing';
 
   const scrollToSection = (sectionId: string) => {
@@ -171,11 +195,11 @@ export function Header({
           aria-label="Workflow steps"
           className="hidden xl:flex items-center gap-0.5 p-1 rounded-full bg-white border border-slate-200 shadow-[0_6px_20px_-12px_rgba(15,23,42,0.3)] text-[14px] xl:text-[15px] font-medium shrink-0"
         >
-          {STEP_GROUPS.map((group, index) => {
+          {stepGroups.map((group, index) => {
             const first = WORKSPACE_STEPS.find((s) => s.id === group.steps[0])!;
             const disabled = !hasPlan && !first.alwaysEnabled;
             const active = group.steps.includes(activeStep);
-            const activeIndex = STEP_GROUPS.findIndex((g) => g.steps.includes(activeStep));
+            const activeIndex = stepGroups.findIndex((g) => g.steps.includes(activeStep));
             const done = !active && hasPlan && activeIndex > index;
             return (
               <button
@@ -212,6 +236,8 @@ export function Header({
               </button>
             );
           })}
+          {showPermits && (
+            <>
           <span aria-hidden="true" className="h-6 w-px bg-slate-200 shrink-0" />
           <button
             type="button"
@@ -225,12 +251,24 @@ export function Header({
           >
             {t('nav.permits')}
           </button>
+            </>
+          )}
         </nav>
       )}
 
       {/* Zone 3: Single Primary Action */}
       <div className="flex items-center gap-3 shrink-0">
         {!isLanding && <LanguageSwitch />}
+        {!isLanding && audience && onSwitchAudience && (
+          <button
+            type="button"
+            onClick={onSwitchAudience}
+            title={t('audience.switch')}
+            className="px-3 py-2 text-sm font-semibold text-[#2563EB] bg-blue-50 hover:bg-blue-100 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            {t(audience === 'architect' ? 'audience.architect' : 'audience.officer')} · {t('audience.switchShort')}
+          </button>
+        )}
         {onOpenAccount && (
           <button
             type="button"
