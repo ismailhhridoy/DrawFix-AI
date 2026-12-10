@@ -909,7 +909,7 @@ export default function App() {
               )
             }
             onProceedTo3D={() => setActiveStep('simulate')}
-            hide3D={audience === 'officer'}
+            hideSimulate={audience === 'officer'}
           />
         )}
 

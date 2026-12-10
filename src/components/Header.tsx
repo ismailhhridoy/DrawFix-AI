@@ -39,7 +39,7 @@ export const STEP_GROUPS: { id: string; label: MsgKey; steps: AppStep[] }[] = [
   { id: 'decide', label: 'nav.g3', steps: ['compare', 'simulate', 'export'] },
 ];
 
-/** The steps one role sees. Architects fix the drawing and prepare the filing (Permit desk); officers see the fixes too, but skip the 3D pages and the Permit desk (they send the objection sheet, not a 3D link). */
+/** The steps one role sees. Architects fix the drawing and prepare the filing (Permit desk); officers see the fixes with before/after 3D, but skip the separate 3D page and the Permit desk (they send the objection sheet, not a 3D link). */
 export function stepsFor(audience: Audience | null | undefined) {
   if (audience === 'officer') {
     return {

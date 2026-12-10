@@ -31,6 +31,8 @@ interface StepCompareProps {
   onProceedTo3D: () => void;
   /** Officers do not need the 3D views. */
   hide3D?: boolean;
+  /** Hide only the button that opens the 3D page (officers have no 3D page but still see the before/after 3D here). */
+  hideSimulate?: boolean;
 }
 
 export function StepCompare({
@@ -47,6 +49,7 @@ export function StepCompare({
   agentPanel,
   onProceedTo3D,
   hide3D = false,
+  hideSimulate = false,
 }: StepCompareProps) {
   const { t, num } = useLang();
   const isMultiFloor = originalProject.floors.length > 1;
@@ -112,7 +115,7 @@ export function StepCompare({
           </p>
         </div>
 
-        {!hide3D && (
+        {!hide3D && !hideSimulate && (
         <button
           type="button"
           onClick={onProceedTo3D}
