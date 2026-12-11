@@ -1,5 +1,5 @@
 import { lazy, Suspense, useMemo, type ReactNode } from 'react';
-import { ArrowRight, CheckCircle2, FileText } from 'lucide-react';
+import { AlertOctagon, AlertTriangle, ArrowRight, CheckCircle2, FileText, Flame } from 'lucide-react';
 import { Bi, useLang } from '../i18n';
 import type {
   BuildingProject,
@@ -10,9 +10,6 @@ import type {
 import { Blueprint2D } from './Blueprint2D';
 
 const PlanPreview3D = lazy(() => import('./PlanPreview3D').then((m) => ({ default: m.PlanPreview3D })));
-
-const KPI_TILE =
-  'bg-white border border-slate-200/70 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-5 flex flex-col justify-between gap-4 min-h-[112px]';
 
 interface StepCompareProps {
   originalProject: BuildingProject;
@@ -131,7 +128,68 @@ export function StepCompare({
         {afterSource === 'ai' ? t('agent.compareSource.ai') : t('agent.compareSource.rules')}
       </p>
 
-      {/* Building-Wide Before / After KPI Comparison Strip */}
+      {/* What the fixes change: the numbers from the Verdict page, before to after */}
+      {(() => {
+        const o = originalAudit;
+        const f = fixedAudit;
+        const faster = Number.isFinite(o.worstEscapeSec) && Number.isFinite(f.worstEscapeSec) ? o.worstEscapeSec - f.worstEscapeSec : 0;
+        const Pair = ({ from, to, good }: { from: number; to: number; good: boolean }) => (
+          <span className="flex items-baseline gap-2 flex-wrap font-display text-4xl font-extrabold tracking-tight">
+            <span className="text-slate-400 line-through decoration-2">{num(from)}</span>
+            <ArrowRight className="w-5 h-5 text-slate-400 self-center" aria-hidden="true" />
+            <span className={good ? 'text-emerald-700' : 'text-red-700'}>{num(to)}</span>
+          </span>
+        );
+        const cards = [
+          { label: t('report.sum.fail'), chip: 'bg-red-600', Icon: AlertOctagon, from: o.failCount, to: f.failCount, note: o.failCount - f.failCount > 0 ? t('report.sum.fixedN', { n: num(o.failCount - f.failCount) }) : '', still: f.failCount > 0 ? t('report.sum.stillN', { n: num(f.failCount) }) : '' },
+          { label: t('report.sum.warn'), chip: 'bg-amber-500', Icon: AlertTriangle, from: o.warnCount, to: f.warnCount, note: o.warnCount - f.warnCount > 0 ? t('report.sum.fixedN', { n: num(o.warnCount - f.warnCount) }) : '', still: '' },
+          { label: t('report.sum.pass'), chip: 'bg-emerald-600', Icon: CheckCircle2, from: o.passedCount, to: f.passedCount, note: '', still: '' },
+        ];
+        return (
+          <div className="space-y-2">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 tabular-nums">
+              {cards.map(({ label, chip, Icon, from, to, note, still }) => (
+                <div key={label} className="bg-white border border-slate-200/70 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-5 flex flex-col justify-between gap-4 min-h-[132px]">
+                  <div className="flex items-start justify-between gap-3">
+                    <span className="text-sm text-slate-600 leading-snug">{label}</span>
+                    <span className={`shrink-0 w-10 h-10 rounded-xl ${chip} text-white flex items-center justify-center`}>
+                      <Icon className="w-5 h-5" aria-hidden="true" />
+                    </span>
+                  </div>
+                  <div className="space-y-1">
+                    <Pair from={from} to={to} good={label !== t('report.sum.fail') || to === 0} />
+                    <div className="text-xs font-semibold">
+                      {note && <span className="text-emerald-700">{note}</span>} {still && <span className="text-red-700">{still}</span>}
+                    </div>
+                  </div>
+                </div>
+              ))}
+              <div className="rounded-2xl p-5 flex flex-col justify-between gap-4 min-h-[132px] text-white bg-gradient-to-br from-[#2563EB] to-[#1E3A8A] shadow-[0_14px_34px_-16px_rgba(37,99,235,0.7)]">
+                <div className="flex items-start justify-between gap-3">
+                  <span className="text-sm text-blue-100 leading-snug">{t('report.sum.fireTime')}</span>
+                  <span className="shrink-0 w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
+                    <Flame className="w-5 h-5" aria-hidden="true" />
+                  </span>
+                </div>
+                <div className="space-y-1">
+                  <span className="font-display text-3xl xl:text-4xl font-extrabold tracking-tight flex items-baseline gap-2 flex-wrap">
+                    <span className="text-blue-200/80 line-through decoration-2">{beforeWorst}</span>
+                    <ArrowRight className="w-5 h-5 self-center text-blue-200" aria-hidden="true" />
+                    <span>{afterWorst}</span>
+                  </span>
+                  {faster > 0.05 && <div className="text-xs font-semibold text-emerald-200">{t('report.sum.faster', { n: num(faster, 1) })}</div>}
+                </div>
+              </div>
+            </div>
+            <p className="text-xs text-slate-500 tabular-nums">
+              {t('compare.changes')}: <strong className="text-slate-800">{num(deltas.length)}</strong>
+              {' · '}
+              {t('compare.noRoute')}: <strong className="text-slate-800">{num(o.trappedRoomCount)} → {num(f.trappedRoomCount)}</strong>
+            </p>
+          </div>
+        );
+      })()}
+
       {/* Side-by-side 3D: what the fixes change, in blue */}
       {!hide3D && (
       <div className="bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-4 space-y-3">
@@ -160,39 +218,6 @@ export function StepCompare({
         </div>
       </div>
       )}
-
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className={KPI_TILE}>
-          <div className="text-sm text-slate-600">{t('compare.failed')}</div>
-          <div className="font-display text-2xl font-extrabold tabular-nums">
-            <span className="text-red-700">{t('report.nFail', { n: originalAudit.failCount })}</span>{' '}
-            <span className="text-slate-400">→</span>{' '}
-            <span className="text-emerald-700">{t('report.nFail', { n: fixedAudit.failCount })}</span>
-          </div>
-        </div>
-        <div className={KPI_TILE}>
-          <div className="text-sm text-slate-600">{t('compare.slowest')}</div>
-          <div className="font-display text-2xl font-extrabold tabular-nums">
-            <span className="text-red-700">{beforeWorst}</span>{' '}
-            <span className="text-slate-400">→</span>{' '}
-            <span className="text-emerald-700">{afterWorst}</span>
-          </div>
-        </div>
-        <div className={KPI_TILE}>
-          <div className="text-sm text-slate-600">{t('compare.noRoute')}</div>
-          <div className="font-display text-2xl font-extrabold tabular-nums">
-            <span className="text-red-700">{num(originalAudit.trappedRoomCount)}</span>{' '}
-            <span className="text-slate-400">→</span>{' '}
-            <span className="text-emerald-700">{num(fixedAudit.trappedRoomCount)}</span>
-          </div>
-        </div>
-        <div className={KPI_TILE}>
-          <div className="text-sm text-slate-600">{t('compare.changes')}</div>
-          <div className="font-display text-2xl font-extrabold text-slate-900 tabular-nums">
-            {num(deltas.length)}
-          </div>
-        </div>
-      </div>
 
       {/* AI Fix Narration + Deterministic Change Ledger */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
