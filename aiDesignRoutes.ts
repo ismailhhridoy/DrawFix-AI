@@ -10,7 +10,13 @@
 import type { Express } from 'express';
 import { ThinkingLevel, Type, type GoogleGenAI } from '@google/genai';
 
-type GenerateJson = (ai: GoogleGenAI, contents: unknown, config: Record<string, unknown>) => Promise<string>;
+type GenerateJson = (
+  ai: GoogleGenAI,
+  contents: unknown,
+  config: Record<string, unknown>,
+  /** 'light' is the fast, cheap model. Default is the main design model. */
+  tier?: 'light' | 'standard' | 'heavy'
+) => Promise<string>;
 
 export interface DesignRouteDeps {
   getGeminiClient: () => GoogleGenAI | null;
@@ -231,13 +237,13 @@ export function registerDesignRoutes(app: Express, deps: DesignRouteDeps) {
         text: `Pictures: black lines are walls, blue text is room names, green dots are doors the software found (EXIT = leads outside), red numbered circles are findings.\nBuilding use: ${String(req.body?.occupancy).slice(0, 40)}.\nAn automatic rule engine reported these findings:\n${JSON.stringify(findings)}\n\nReview them like an experienced building plan checker.\n1. For each finding number: "real" if the drawing supports it, "doubtful" if it looks like the software misread the drawing (for example a wall thickness read as a passage, a missed door, stair lines read as walls), "unsure" if the picture cannot settle it. Give one short plain reason in English and in Bangla.\n2. In "observations", list up to 5 possible problems you see in the pictures that are not in the findings.\n3. Give a two-sentence summary saying what to look at first.`,
       });
       const text = await deps.generateJson(ai, [{ role: 'user', parts }], {
-        thinkingConfig: { thinkingLevel: ThinkingLevel.MEDIUM },
+        thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
         systemInstruction:
           'You are a careful building plan reviewer. Never invent measurements or code clause numbers. Say "unsure" when the picture is not enough. You give opinions; the person decides.',
         responseMimeType: 'application/json',
         responseSchema: REVIEW_SCHEMA,
         temperature: 0.2,
-      });
+      }, 'light'); // a second opinion should be quick: fast model, little thinking
       res.json({ source: 'gemini', review: parseJson(text) });
     } catch (err) {
       console.error('AI plan review error:', err);

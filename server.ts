@@ -354,7 +354,7 @@ try {
 
 registerDesignRoutes(app, {
   getGeminiClient,
-  generateJson: (ai, contents, config) => generateJson(ai, contents, config, 'heavy'),
+  generateJson: (ai, contents, config, tier = 'heavy') => generateJson(ai, contents, config, tier),
 });
 
 // /docs: access is decided here, on the server, before any content is sent.

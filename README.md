@@ -1,7 +1,7 @@
 # DrawFix AI
 
 Reads an AutoCAD **DXF floor plan**, measures every escape route, checks it against Bangladesh building
-rules (BNBC 2012 and a simplified Dhaka rule set), proposes fixes, re-checks them, plays the escape in
+rules (BNBC 2020 and a simplified Dhaka rule set), proposes fixes, re-checks them, plays the escape in
 3D, and exports a PDF. Built for the International AI Builders Congress 2026.
 
 > **Prototype and screening aid. Not an approval.** Every finding shows how far to trust it.
@@ -100,7 +100,7 @@ Sources and open questions: [`RESEARCH.md`](RESEARCH.md).
 - Gemini never outputs a measurement or a clause. With no Gemini key the app still works: fixed
   wording, and the agent runs the hand-written fixes through the same re-check.
 
-### How the screens are laid out (2026-11-20)
+### How the screens are laid out (2026-11-20; now grouped as Open the plan, See the verdict, Decide and send)
 
 - Six numbered steps: Upload, Review, Report, Fixes, 3D view, Export. Opened steps get a tick, and
   the black header button always offers the next step ("Next: Report"). Permit desk is a separate
@@ -122,9 +122,9 @@ Sources and open questions: [`RESEARCH.md`](RESEARCH.md).
 - `npm run eval:ai -- --server http://localhost:3000 --only fixes,agent,vision` measures all three
   against the synthetic demo buildings (needs `GEMINI_API_KEY`; set `RATE_LIMIT_PER_MIN=1000` for the
   server during the run). Results go to `eval/`.
-- Each finding has a trust level: `verified` (limit read in the BNBC 2012 text), `screening`
+- Each finding has a trust level: `verified` (limit read in the BNBC 2020 text), `screening`
   (prototype value, not checked against the gazette) or `drawing` (consistency check on the drawing).
-  Today: 9 verified, 12 screening, 2 drawing rules.
+  Today: 12 verified, 9 screening, 1 drawing rule (22 in all).
 
 ## Bangla
 
@@ -148,7 +148,8 @@ npm install
 cp .env.example .env     # optional: add GEMINI_API_KEY (https://aistudio.google.com/apikey)
 npm run dev              # http://localhost:3000
 npm run lint             # type-check
-npm test                 # 116 tests (engine, hand-checked plan, permits, server, Bangla, AI verifier, versions)
+npm test                 # 176 tests (engine, hand-checked plan, permits, server, share links, Bangla, AI verifier, versions)
+npm run eval             # deterministic eval, writes eval/engine-latest.md
 ```
 
 `GET /api/health` shows whether Gemini is configured and which model is in use.
