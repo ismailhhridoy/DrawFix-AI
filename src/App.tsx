@@ -704,7 +704,7 @@ export default function App() {
         ? t('app.primary.loadSample')
         : nextLabel
           ? t('app.primary.next', { step: nextLabel })
-          : t('app.primary.newPlan');
+          : null;
 
   const safeFloorIdx = project
     ? Math.max(0, Math.min(selectedFloorIndex, project.floors.length - 1))
@@ -836,7 +836,6 @@ export default function App() {
       {activeStep === 'review' && project && (
         <StepReview
           project={project}
-          hide3D={audience === 'officer'}
           selectedFloorIndex={safeFloorIdx}
           onSelectFloor={setSelectedFloorIndex}
           onAddFloorDxf={(p) => handleAddFloorDxf(p)}

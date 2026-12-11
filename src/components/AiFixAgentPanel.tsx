@@ -3,6 +3,7 @@ import { Bot, CheckCircle2, Loader2, Sparkles, Square, XCircle } from 'lucide-re
 import type { BuildingProject, ComplianceAudit } from '../types/plan';
 import { Bi, useLang } from '../i18n';
 import { useAiStatus } from './shared';
+import { persistFlag, usePersist } from '../ai/persist';
 import { applyApprovedChanges, runFixAgent, type AgentRun, type AgentStep, type StagedChange } from '../engine/fixAgent';
 import { proposeAndVerify, type VerifiedCandidate } from '../engine/aiLayoutProposer';
 import { isProblem, type LayoutEdit } from '../engine/layoutEdits';
@@ -72,17 +73,19 @@ function toolLabel(t: ReturnType<typeof useLang>['t'], tool: string): string {
 export function AiFixAgentPanel({ project, baseAudit, approved, onApprove, onClear }: Props) {
   const { t, num } = useLang();
   const ai = useAiStatus();
-  const [running, setRunning] = useState(false);
-  const [steps, setSteps] = useState<AgentStep[]>([]);
-  const [run, setRun] = useState<AgentRun | null>(null);
-  const [staged, setStaged] = useState<StagedChange[]>([]);
-  const [checked, setChecked] = useState<Record<string, boolean>>({});
-  const stopRef = useRef(false);
+  // Kept outside this screen, so a search started here keeps running when the person opens another tab.
+  const k = `agent:${project.id}`;
+  const [running, setRunning] = usePersist(`${k}:running`, false);
+  const [steps, setSteps] = usePersist<AgentStep[]>(`${k}:steps`, []);
+  const [run, setRun] = usePersist<AgentRun | null>(`${k}:run`, null);
+  const [staged, setStaged] = usePersist<StagedChange[]>(`${k}:staged`, []);
+  const [checked, setChecked] = usePersist<Record<string, boolean>>(`${k}:checked`, {});
+  const stopRef = persistFlag(k);
 
   const problems = useMemo(() => baseAudit.violations.filter(isProblem), [baseAudit]);
-  const [pick, setPick] = useState<string>('');
-  const [asking, setAsking] = useState(false);
-  const [options, setOptions] = useState<VerifiedCandidate[] | null>(null);
+  const [pick, setPick] = usePersist<string>(`${k}:pick`, '');
+  const [asking, setAsking] = usePersist(`${k}:asking`, false);
+  const [options, setOptions] = usePersist<VerifiedCandidate[] | null>(`${k}:options`, null);
 
   const startAgent = async () => {
     stopRef.current = false;

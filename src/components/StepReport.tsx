@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { requestRagQuery } from '../engine/aiFallback';
 import { AiReviewPanel } from './AiReviewPanel';
+import { usePersist } from '../ai/persist';
 import type { AiReview } from '../engine/aiReview';
 import {
   buildScrutinyObjectionSheetText,
@@ -99,10 +100,9 @@ export function StepReport({
     audit.violations[0]?.id || null
   );
   const [clickedRoomId, setClickedRoomId] = useState<string | null>(null);
-  // The AI second opinion, shown on each finding. Dropped when the findings change.
-  const [aiReview, setAiReview] = useState<AiReview | null>(null);
+  // The AI second opinion, shown on each finding. Kept outside this screen (see AiReviewPanel), per plan and findings.
   const findingKey = audit.violations.map((v) => v.id).join();
-  useEffect(() => setAiReview(null), [findingKey]);
+  const [aiReview] = usePersist<AiReview | null>(`review:${project.id}:${findingKey}:result`, null);
   const [filterSeverity, setFilterSeverity] = useState<'all' | 'FAIL' | 'WARN'>('all');
   const [filterCategory, setFilterCategory] = useState<CategoryFilter>('all');
   const [filterFloor, setFilterFloor] = useState<number | 'all'>('all');
@@ -265,7 +265,7 @@ export function StepReport({
       })()}
 
       {/* Keyed on the findings, so an old review is dropped when the results change. */}
-      <AiReviewPanel key={findingKey} project={project} audit={audit} onReview={setAiReview} />
+      <AiReviewPanel key={findingKey} project={project} audit={audit} />
 
       <div className="space-y-4">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 tabular-nums">

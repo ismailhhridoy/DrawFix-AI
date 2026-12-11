@@ -194,7 +194,8 @@ export function StepReview({
       {/* 3D of the whole building first: the quickest way to see that the drawing was read */}
       {!hide3D && (
       <div className="bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-4 space-y-2">
-        <div className="text-sm font-semibold text-slate-900">{t('preview3d.title', { n: project.floors.length })}</div>
+        <h2 className="font-display text-lg font-bold tracking-tight text-slate-900">{t('preview3d.heading')}</h2>
+        <p className="text-xs text-slate-600">{t('preview3d.title', { n: project.floors.length })}</p>
         <Suspense fallback={<div role="status" className="h-[440px] flex items-center justify-center text-xs text-slate-500">{t('preview3d.loading')}</div>}>
           <PlanPreview3D
             floors={project.floors}

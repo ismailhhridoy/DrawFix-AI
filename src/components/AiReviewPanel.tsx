@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { usePersist } from '../ai/persist';
 import { Check, Loader2, Sparkles } from 'lucide-react';
 import { requestAiReview, type AiReview } from '../engine/aiReview';
 import { measuredText } from './shared';
@@ -15,36 +16,34 @@ const STAGES: Stage[] = ['draw', 'send', 'check', 'clean'];
 export function AiReviewPanel({
   project,
   audit,
-  onReview,
 }: {
   project: BuildingProject;
   audit: ComplianceAudit;
-  onReview: (review: AiReview | null) => void;
 }) {
   const { t, num, uiLang, showEn, showBn } = useLang();
-  const [state, setState] = useState<'idle' | 'busy' | 'off' | AiReview>('idle');
-  const [stage, setStage] = useState<Stage>('draw');
-  const [secs, setSecs] = useState(0);
+  // Kept outside this screen: the review keeps running if the person opens another tab, and is here when they return.
+  const k = `review:${project.id}:${audit.violations.map((v) => v.id).join()}`;
+  const [job, setJob] = usePersist<{ status: 'idle' | 'busy' | 'off'; stage: Stage; startedAt: number }>(`${k}:job`, { status: 'idle', stage: 'draw', startedAt: 0 });
+  const [result, setResult] = usePersist<AiReview | null>(`${k}:result`, null);
+  const [, tick] = useState(0);
+  const state: 'idle' | 'busy' | 'off' | AiReview = result ?? job.status;
+  const secs = job.status === 'busy' ? Math.floor((Date.now() - job.startedAt) / 1000) : 0;
+  // The first two steps are real; the last two follow the usual wait.
+  const stage: Stage = job.stage === 'send' && secs >= 14 ? 'clean' : job.stage === 'send' && secs >= 3 ? 'check' : job.stage;
 
-  // While waiting for Gemini, move through the steps by time. The first two are real; the last two are the usual wait.
+  // Redraw once a second while waiting, so the seconds and steps move.
   useEffect(() => {
-    if (state !== 'busy') return;
-    const started = Date.now();
-    const id = window.setInterval(() => {
-      const s = Math.floor((Date.now() - started) / 1000);
-      setSecs(s);
-      setStage((cur) => (cur === 'send' && s >= 3 ? 'check' : cur === 'check' && s >= 14 ? 'clean' : cur));
-    }, 500);
+    if (job.status !== 'busy') return;
+    const id = window.setInterval(() => tick((n) => n + 1), 1000);
     return () => window.clearInterval(id);
-  }, [state]);
+  }, [job.status]);
 
   const run = async () => {
-    setState('busy');
-    setSecs(0);
-    onReview(null);
-    const review = await requestAiReview(project, audit, (s) => setStage(s));
-    setState(review ?? 'off');
-    onReview(review);
+    setResult(null);
+    setJob({ status: 'busy', stage: 'draw', startedAt: Date.now() });
+    const review = await requestAiReview(project, audit, (s) => setJob((j) => ({ ...j, stage: s })));
+    setResult(review);
+    setJob((j) => ({ ...j, status: review ? 'idle' : 'off' }));
   };
 
   const review = typeof state === 'object' ? state : null;
@@ -61,15 +60,15 @@ export function AiReviewPanel({
         <button
           type="button"
           onClick={() => void run()}
-          disabled={state === 'busy'}
+          disabled={job.status === 'busy'}
           className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-violet-700 hover:bg-violet-800 rounded-lg cursor-pointer disabled:opacity-50"
         >
           <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-          {state === 'busy' ? t('aiReview.busy') : t('aiReview.button')}
+          {job.status === 'busy' ? t('aiReview.busy') : t('aiReview.button')}
         </button>
       </div>
 
-      {state === 'busy' && (
+      {job.status === 'busy' && (
         <div className="grid gap-4 md:grid-cols-2" role="status" aria-live="polite">
           <ol className="space-y-1.5 text-sm">
             {STAGES.map((s, i) => {
@@ -104,7 +103,7 @@ export function AiReviewPanel({
         </div>
       )}
 
-      {state === 'off' && <p role="status" className="text-xs text-amber-800">{t('aiReview.off')}</p>}
+      {job.status === 'off' && !result && <p role="status" className="text-xs text-amber-800">{t('aiReview.off')}</p>}
 
       {review && (
         <div className="space-y-2 text-sm text-slate-800" role="status">

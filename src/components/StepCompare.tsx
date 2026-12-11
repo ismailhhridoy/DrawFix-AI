@@ -200,11 +200,11 @@ export function StepCompare({
               <div className="text-xs font-semibold text-slate-700">{t(which === 'before' ? 'compare.before' : 'compare.after')}</div>
               <Suspense fallback={<div role="status" className="h-[320px] flex items-center justify-center text-xs text-slate-500">{t('preview3d.loading')}</div>}>
                 <PlanPreview3D
-                  floors={[proj.floors[Math.min(selectedFloorIndex, proj.floors.length - 1)]]}
-                  activeIndex={0}
+                  floors={proj.floors}
+                  activeIndex={Math.min(selectedFloorIndex, proj.floors.length - 1)}
                   storyHeightM={proj.storyHeightM}
                   selectedRoomId={null}
-                  heightClass="h-[320px]"
+                  heightClass={proj.floors.length > 1 ? 'h-[420px]' : 'h-[320px]'}
                   changedIds={changedIds}
                   changedColor={which === 'after' ? 0x2563eb : 0xdc2626}
                   changedLabels={labels[which]}

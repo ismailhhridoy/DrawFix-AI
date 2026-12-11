@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { PrintReport } from './PrintReport';
 import { buildMarkupPdf } from '../engine/markup';
@@ -284,174 +284,141 @@ export function StepExport({
     URL.revokeObjectURL(url);
   };
 
-  return (
-    <main className="w-full max-w-[1080px] mx-auto px-4 sm:px-6 py-10 space-y-8">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200/90 pb-5">
-        <div className="space-y-1.5">
-          <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">
-            {t('export.title')}
-          </h1>
-          <p className="text-sm text-slate-600">
-            {roleLocked && reviewerRole === 'government' ? t('export.lead.officer') : t('export.lead')}
-          </p>
-        </div>
-
-        <div className="flex flex-col items-start sm:items-end gap-1.5 shrink-0 self-start sm:self-auto">
-        <div className={`${roleLocked ? 'hidden' : 'inline-flex'} items-center gap-1 p-1 bg-slate-200/70 rounded-lg text-xs`}>
-          <button
-            type="button"
-            onClick={() => onChangeReviewerRole('architect')}
-            className={`px-2.5 py-1.5 font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-              reviewerRole === 'architect'
-                ? 'bg-white text-slate-900 shadow-2xs font-semibold'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            {t('export.role.arch')}
-          </button>
-          <button
-            type="button"
-            onClick={() => onChangeReviewerRole('government')}
-            className={`px-2.5 py-1.5 font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-              reviewerRole === 'government'
-                ? 'bg-slate-900 text-white shadow-2xs font-semibold'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            {t('export.role.gov')}
-          </button>
-        </div>
-        <p className="text-[11px] text-slate-500 max-w-[16rem] sm:text-right">{t('export.role.note')}</p>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* PDF Export Card */}
-        <div className="bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-6 flex flex-col justify-between space-y-6">
-          <div className="space-y-3">
-            <h2 className="font-display text-lg font-semibold text-slate-900">
-              {t('export.pdf.title')}
-            </h2>
-            <p className="text-sm text-slate-600 leading-relaxed">
-              {t('export.pdf.lead')}
-            </p>
-            <div className="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-slate-800 tabular-nums">
-              <div className="rounded-xl bg-slate-50 border border-slate-200/70 px-3.5 py-2.5">
-                {t('export.floorsAudited', { n: project.floors.length, h: num(totalHeightM) })}
-              </div>
-              <div className="rounded-xl bg-slate-50 border border-slate-200/70 px-3.5 py-2.5">
-                {t('export.findings', { f: beforeAudit.failCount, w: beforeAudit.warnCount })}
-              </div>
-              <div className="rounded-xl bg-slate-50 border border-slate-200/70 px-3.5 py-2.5">{t('export.notChecked', { n: (beforeAudit.notChecked || []).length })}</div>
-              <div className="rounded-xl bg-slate-50 border border-slate-200/70 px-3.5 py-2.5">{t('export.withChanges', { f: afterAudit.failCount })}</div>
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            {(
-              [
-                {
-                  key: 'pdf',
-                  onClick: handleDownloadPdf,
-                  label: t('export.pdf.download'),
-                  note: t('export.pdf.note'),
-                  cls: 'text-white bg-blue-700 hover:bg-blue-800 shadow-xs',
-                  icon: <FileDown className="w-4 h-4" />,
-                },
-                {
-                  key: 'markup',
-                  onClick: handleDownloadMarkup,
-                  label: t('export.markup.download'),
-                  note: t('export.markup.note'),
-                  cls: 'text-red-800 bg-red-50 border border-red-200 hover:bg-red-100',
-                  icon: <FileDown className="w-4 h-4" />,
-                },
-                {
-                  key: 'print',
-                  onClick: () => setPrintAt(new Date()),
-                  label: t('print.button'),
-                  note: t('print.hint'),
-                  cls: 'text-blue-800 bg-blue-50 border border-blue-200 hover:bg-blue-100',
-                  icon: <FileText className="w-4 h-4" />,
-                },
-                {
-                  key: 'txt',
-                  onClick: handleDownloadWorksheet,
-                  label: reviewerRole === 'government' ? t('export.sheet.gov') : t('export.sheet.arch'),
-                  note: reviewerRole === 'government' ? t('export.sheet.govNote') : t('export.sheet.archNote'),
-                  cls: 'text-slate-900 bg-white border border-slate-300 hover:bg-slate-50',
-                  icon: <FileText className="w-4 h-4 text-slate-600" />,
-                },
-              ] as const
-            ).map((row) => (
-              <div key={row.key} className="grid grid-cols-1 sm:grid-cols-[minmax(0,15rem)_1fr] gap-2 sm:gap-4 items-center">
+  const isOfficer = roleLocked && reviewerRole === 'government';
+  const facts = [
+    t('export.floorsAudited', { n: project.floors.length, h: num(totalHeightM) }),
+    t('export.findings', { f: beforeAudit.failCount, w: beforeAudit.warnCount }),
+    t('export.notChecked', { n: (beforeAudit.notChecked || []).length }),
+    t('export.withChanges', { f: afterAudit.failCount }),
+  ];
+  const BTN = 'w-full inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold rounded-xl transition-colors cursor-pointer';
+  // One card per thing you can take away: what it is, who it is for, and a button that says what it does.
+  const cards: { key: string; icon: ReactNode; title: string; forWhom: string; body: string; actions: ReactNode }[] = [
+    {
+      key: 'pdf',
+      icon: <FileDown className="w-5 h-5" />,
+      title: t('export.pdf.title'),
+      forWhom: t('export.for.report'),
+      body: t('export.pdf.note'),
+      actions: (
+        <button type="button" onClick={handleDownloadPdf} className={`${BTN} text-white bg-blue-700 hover:bg-blue-800`}>
+          <FileDown className="w-4 h-4" /> {t('export.btn.report')}
+        </button>
+      ),
+    },
+    {
+      key: 'markup',
+      icon: <FileDown className="w-5 h-5" />,
+      title: t('export.markup.title'),
+      forWhom: t('export.for.markup'),
+      body: t('export.markup.note'),
+      actions: (
+        <button type="button" onClick={handleDownloadMarkup} className={`${BTN} text-red-800 bg-red-50 border border-red-200 hover:bg-red-100`}>
+          <FileDown className="w-4 h-4" /> {t('export.btn.markup')}
+        </button>
+      ),
+    },
+    {
+      key: 'print',
+      icon: <FileText className="w-5 h-5" />,
+      title: t('export.print.title'),
+      forWhom: t('export.for.print'),
+      body: t('print.hint'),
+      actions: (
+        <button type="button" onClick={() => setPrintAt(new Date())} className={`${BTN} text-blue-800 bg-blue-50 border border-blue-200 hover:bg-blue-100`}>
+          <FileText className="w-4 h-4" /> {t('export.btn.print')}
+        </button>
+      ),
+    },
+    {
+      key: 'txt',
+      icon: <FileText className="w-5 h-5" />,
+      title: isOfficer || reviewerRole === 'government' ? t('export.sheet.gov') : t('export.sheet.arch'),
+      forWhom: reviewerRole === 'government' ? t('export.for.sheetGov') : t('export.for.sheetArch'),
+      body: reviewerRole === 'government' ? t('export.sheet.govNote') : t('export.sheet.archNote'),
+      actions: (
+        <button type="button" onClick={handleDownloadWorksheet} className={`${BTN} text-slate-900 bg-white border border-slate-300 hover:bg-slate-50`}>
+          <FileDown className="w-4 h-4" /> {reviewerRole === 'government' ? t('export.btn.sheetGov') : t('export.btn.sheetArch')}
+        </button>
+      ),
+    },
+    ...(isOfficer
+      ? []
+      : [
+          {
+            key: 'link',
+            icon: <ExternalLink className="w-5 h-5" />,
+            title: t('export.link.titleClient'),
+            forWhom: t('export.for.client'),
+            body: t('export.link.lead'),
+            actions: (
+              <div className="space-y-2">
+                {linkUrl && <div className="bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-mono text-[11px] text-slate-700 break-all text-left">{linkUrl}</div>}
+                {shareError && <p role="alert" className="text-xs text-red-700">{shareError}</p>}
                 <button
                   type="button"
-                  onClick={row.onClick}
-                  className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${row.cls}`}
+                  onClick={sharedUrl ? handleCopyLink : handleCreateLink}
+                  disabled={sharing}
+                  className={`${BTN} text-white bg-slate-900 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed`}
                 >
-                  {row.icon}
-                  {row.label}
+                  {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                  {copied ? t('common.copied') : sharing ? t('export.link.creating') : sharedUrl ? t('export.copyLink') : t('export.link.create')}
                 </button>
-                <p className="text-xs text-slate-600 leading-snug">{row.note}</p>
+                <button type="button" onClick={onOpen3DView} className={`${BTN} text-slate-800 bg-white border border-slate-300 hover:bg-slate-50`}>
+                  <ExternalLink className="w-4 h-4" /> {t('export.open3d')}
+                </button>
               </div>
-            ))}
-          </div>
-          {printAt &&
-            createPortal(
-              <div className="print-report">
-                <PrintReport
-                  project={project}
-                  beforeAudit={beforeAudit}
-                  afterAudit={afterAudit}
-                  deltas={deltas}
-                  generatedAt={printAt}
-                />
-              </div>,
-              document.body
-            )}
-        </div>
+            ),
+          },
+        ]),
+  ];
 
-        {/* Shareable 3D Simulation URL (architects send this; officers send the objection sheet) */}
-        {!(roleLocked && reviewerRole === 'government') && (
-        <div className="bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-6 flex flex-col justify-between space-y-6">
-          <div className="space-y-3">
-            <h2 className="font-display text-lg font-semibold text-slate-900">
-              {t('export.link.titleClient')}
-            </h2>
-            <p className="text-sm text-slate-600 leading-relaxed">
-              {t('export.link.lead')}
-            </p>
-            {linkUrl && (
-              <div className="bg-slate-50 border border-slate-200 rounded-lg p-3 font-mono text-[11px] text-slate-700 break-all">
-                {linkUrl}
-              </div>
-            )}
-            {shareError && <p role="alert" className="text-xs text-red-700">{shareError}</p>}
-          </div>
-
-          <div className="flex items-center gap-2.5">
+  return (
+    <main className="w-full max-w-[1080px] mx-auto px-4 sm:px-6 py-10 space-y-8">
+      <div className="text-center space-y-3 max-w-2xl mx-auto">
+        <h1 className="font-display text-3xl font-bold tracking-tight text-slate-900">{t('export.title')}</h1>
+        <p className="text-sm text-slate-600">{isOfficer ? t('export.lead.officer') : t('export.lead')}</p>
+        <div className={`${roleLocked ? 'hidden' : 'inline-flex'} items-center gap-1 p-1 bg-slate-200/70 rounded-lg text-xs`}>
+          {(['architect', 'government'] as const).map((r) => (
             <button
+              key={r}
               type="button"
-              onClick={sharedUrl ? handleCopyLink : handleCreateLink}
-              disabled={sharing}
-              className="disabled:opacity-40 disabled:cursor-not-allowed flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-slate-900 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition-colors cursor-pointer"
+              onClick={() => onChangeReviewerRole(r)}
+              className={`px-3 py-1.5 font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                reviewerRole === r ? 'bg-white text-slate-900 shadow-2xs font-semibold' : 'text-slate-600 hover:text-slate-900'
+              }`}
             >
-              {copied ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
-              {copied ? t('common.copied') : sharing ? t('export.link.creating') : sharedUrl ? t('export.copyLink') : t('export.link.create')}
+              {t(r === 'architect' ? 'export.role.arch' : 'export.role.gov')}
             </button>
-            <button
-              type="button"
-              onClick={onOpen3DView}
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
-            >
-              <ExternalLink className="w-3.5 h-3.5" />
-              {t('export.open3d')}
-            </button>
-          </div>
+          ))}
         </div>
-        )}
       </div>
+
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 text-center text-sm text-slate-800 tabular-nums">
+        {facts.map((f) => (
+          <div key={f} className="rounded-xl bg-white border border-slate-200/80 px-3 py-3">{f}</div>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 justify-center">
+        {cards.map((c) => (
+          <div key={c.key} className="bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-6 flex flex-col items-center text-center gap-3">
+            <span className="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">{c.icon}</span>
+            <h2 className="font-display text-lg font-semibold text-slate-900">{c.title}</h2>
+            <span className="text-[11px] font-semibold text-blue-800 bg-blue-50 border border-blue-100 rounded-full px-2.5 py-0.5">{c.forWhom}</span>
+            <p className="text-sm text-slate-600 leading-relaxed flex-1">{c.body}</p>
+            <div className="w-full">{c.actions}</div>
+          </div>
+        ))}
+      </div>
+
+      {printAt &&
+        createPortal(
+          <div className="print-report">
+            <PrintReport project={project} beforeAudit={beforeAudit} afterAudit={afterAudit} deltas={deltas} generatedAt={printAt} />
+          </div>,
+          document.body
+        )}
 
       {/* One-Click RAJUK / FSCD Scrutiny Deficiency Memo */}
       <div className="bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-6 space-y-4">

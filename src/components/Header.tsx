@@ -13,7 +13,8 @@ interface HeaderProps {
   visitedSteps?: AppStep[];
   onSelectStep: (step: AppStep) => void;
   onPrimaryAction: () => void;
-  primaryActionLabel: string;
+  /** Null hides the button (the last step has no next step). */
+  primaryActionLabel: string | null;
   /** Opens the account dialog. Left out when the server has no accounts. */
   onOpenAccount?: () => void;
   accountLabel?: string;
@@ -285,6 +286,7 @@ export function Header({
             {accountLabel}
           </button>
         )}
+        {primaryActionLabel && (
         <button
           type="button"
           onClick={onPrimaryAction}
@@ -292,6 +294,7 @@ export function Header({
         >
           {primaryActionLabel}
         </button>
+        )}
       </div>
     </header>
   );
