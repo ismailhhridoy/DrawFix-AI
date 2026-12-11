@@ -89,7 +89,12 @@ function renderFloor(plan: ParsedFloorPlan, marks: { n: number; x: number; y: nu
 }
 
 /** Returns the review, or null if the AI is unavailable. */
-export async function requestAiReview(project: BuildingProject, audit: ComplianceAudit): Promise<AiReview | null> {
+export async function requestAiReview(
+  project: BuildingProject,
+  audit: ComplianceAudit,
+  onStage?: (stage: 'draw' | 'send') => void
+): Promise<AiReview | null> {
+  onStage?.('draw');
   const floors = project.floors.slice(0, MAX_FLOORS);
   const list = audit.violations.slice(0, MAX_FINDINGS).map((v, i) => ({
     n: i + 1,
@@ -111,6 +116,7 @@ export async function requestAiReview(project: BuildingProject, audit: Complianc
       )
     ),
   }));
+  onStage?.('send');
   const res = await postJson<{ source: string; review?: unknown }>('/api/ai/review-plan', {
     occupancy: project.occupancyClass,
     images,

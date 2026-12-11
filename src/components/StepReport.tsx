@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Bi, useLang } from '../i18n';
 import type { MsgKey } from '../i18n/en';
 import { ruleName } from '../engine/rules';
@@ -15,9 +15,11 @@ import {
   Send,
   ShieldAlert,
   Timer,
+  Flame,
 } from 'lucide-react';
 import { requestRagQuery } from '../engine/aiFallback';
 import { AiReviewPanel } from './AiReviewPanel';
+import type { AiReview } from '../engine/aiReview';
 import {
   buildScrutinyObjectionSheetText,
   buildScrutinyTriage,
@@ -38,6 +40,8 @@ interface StepReportProps {
   selectedFloorIndex: number;
   onSelectFloor: (floorIdx: number) => void;
   audit: ComplianceAudit;
+  /** The same plan after the proposed fixes, re-checked. Shown next to the numbers as before to after. */
+  fixedAudit?: ComplianceAudit | null;
   reviewerRole: ReviewerRole;
   onChangeReviewerRole: (role: ReviewerRole) => void;
   /** The role was chosen on the landing page, so the switch is hidden. */
@@ -81,6 +85,7 @@ export function StepReport({
   selectedFloorIndex,
   onSelectFloor,
   audit,
+  fixedAudit = null,
   reviewerRole,
   onChangeReviewerRole,
   roleLocked = false,
@@ -92,11 +97,15 @@ export function StepReport({
   onSaveVersion,
   onClearVersion,
 }: StepReportProps) {
-  const { t, num, uiLang } = useLang();
+  const { t, num, uiLang, showEn, showBn } = useLang();
   const [selectedViolationId, setSelectedViolationId] = useState<string | null>(
     audit.violations[0]?.id || null
   );
   const [clickedRoomId, setClickedRoomId] = useState<string | null>(null);
+  // The AI second opinion, shown on each finding. Dropped when the findings change.
+  const [aiReview, setAiReview] = useState<AiReview | null>(null);
+  const findingKey = audit.violations.map((v) => v.id).join();
+  useEffect(() => setAiReview(null), [findingKey]);
   const [filterSeverity, setFilterSeverity] = useState<'all' | 'FAIL' | 'WARN'>('all');
   const [filterCategory, setFilterCategory] = useState<CategoryFilter>('all');
   const [filterFloor, setFilterFloor] = useState<number | 'all'>('all');
@@ -253,51 +262,100 @@ export function StepReport({
             <div>
               <div className="font-display text-xl sm:text-2xl font-extrabold tracking-tight">{headline}</div>
               <div className="text-sm opacity-90 mt-0.5">{sub}</div>
+              {bad && fixedAudit && fixedAudit.failCount === 0 && (
+                <div className="text-sm font-semibold mt-1 text-emerald-800">
+                  {t('report.verdict.fixable', { n: num(audit.failCount) })}
+                </div>
+              )}
             </div>
           </div>
         );
       })()}
 
       {/* Keyed on the findings, so an old review is dropped when the results change. */}
-      <AiReviewPanel key={audit.violations.map((v) => v.id).join()} project={project} audit={audit} />
+      <AiReviewPanel key={findingKey} project={project} audit={audit} onReview={setAiReview} />
 
       <div className="space-y-4">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 tabular-nums">
-          {[
-            { value: num(audit.failCount), label: t('report.sum.fail'), chip: 'bg-red-600', Icon: AlertOctagon, text: 'text-red-700' },
-            { value: num(audit.warnCount), label: t('report.sum.warn'), chip: 'bg-amber-500', Icon: AlertTriangle, text: 'text-amber-700' },
-            { value: num(audit.passedCount), label: t('report.sum.pass'), chip: 'bg-emerald-600', Icon: CheckCircle2, text: 'text-emerald-700' },
-          ].map(({ value, label, chip, Icon, text }) => (
-            <div
-              key={label}
-              className="bg-white border border-slate-200/70 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-5 flex flex-col justify-between gap-5 min-h-[132px]"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <span className="text-sm text-slate-600 leading-snug">{label}</span>
-                <span className={`shrink-0 w-10 h-10 rounded-xl ${chip} text-white flex items-center justify-center`}>
-                  <Icon className="w-5 h-5" aria-hidden="true" />
-                </span>
-              </div>
-              <span className={`font-display text-4xl font-extrabold tracking-tight ${text}`}>{value}</span>
-            </div>
-          ))}
-          <div className="rounded-2xl p-5 flex flex-col justify-between gap-5 min-h-[132px] text-white bg-gradient-to-br from-[#2563EB] to-[#1E3A8A] shadow-[0_14px_34px_-16px_rgba(37,99,235,0.7)]">
-            <div className="flex items-start justify-between gap-3">
-              <span className="text-sm text-blue-100 leading-snug">{t('report.sum.escape')}</span>
-              <span className="shrink-0 w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
-                <Timer className="w-5 h-5" aria-hidden="true" />
-              </span>
-            </div>
-            <div>
-              <span className="font-display text-4xl font-extrabold tracking-tight">
-                {audit.worstEscapeSec > 0 ? t('common.seconds', { n: num(audit.worstEscapeSec, 1) }) : '—'}
-              </span>
-              {audit.trappedRoomCount > 0 && (
-                <div className="mt-1 text-sm font-semibold text-red-200">{t('report.trapped', { n: audit.trappedRoomCount })}</div>
+        {(() => {
+          // Before to after, so the numbers show what the proposed fixes do. Without fixes it is the plain count.
+          const after = fixedAudit && audit.failCount + audit.warnCount > 0 ? fixedAudit : null;
+          const escBefore = audit.worstEscapeSec;
+          const escAfter = after?.worstEscapeSec ?? 0;
+          const faster = after && escBefore > 0 && escAfter > 0 ? escBefore - escAfter : 0;
+          const Num = ({ from, to, tone }: { from: number; to?: number; tone: string }) => (
+            <span className="flex items-baseline gap-2 flex-wrap">
+              <span className={`font-display text-4xl font-extrabold tracking-tight ${to === undefined ? tone : 'text-slate-400 line-through decoration-2'}`}>{num(from)}</span>
+              {to !== undefined && (
+                <>
+                  <ArrowRight className="w-5 h-5 text-slate-400 self-center" aria-hidden="true" />
+                  <span className={`font-display text-4xl font-extrabold tracking-tight ${tone}`}>{num(to)}</span>
+                </>
               )}
+            </span>
+          );
+          const cards = [
+            { from: audit.failCount, to: after?.failCount, label: t('report.sum.fail'), chip: 'bg-red-600', Icon: AlertOctagon, tone: after ? 'text-emerald-700' : 'text-red-700', note: after ? (audit.failCount - after.failCount > 0 ? t('report.sum.fixedN', { n: num(audit.failCount - after.failCount) }) : '') + (after.failCount > 0 ? ` ${t('report.sum.stillN', { n: num(after.failCount) })}` : '') : '' },
+            { from: audit.warnCount, to: after?.warnCount, label: t('report.sum.warn'), chip: 'bg-amber-500', Icon: AlertTriangle, tone: after ? 'text-emerald-700' : 'text-amber-700', note: after && audit.warnCount - after.warnCount > 0 ? t('report.sum.fixedN', { n: num(audit.warnCount - after.warnCount) }) : '' },
+            { from: audit.passedCount, to: after?.passedCount, label: t('report.sum.pass'), chip: 'bg-emerald-600', Icon: CheckCircle2, tone: 'text-emerald-700', note: '' },
+          ];
+          return (
+            <div className="space-y-2">
+              {after && (
+                <p className="text-xs text-slate-500">
+                  <span className="font-semibold text-slate-700">{t('report.sum.after')}.</span> {t('report.sum.notApplied')}
+                </p>
+              )}
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 tabular-nums">
+                {cards.map(({ from, to, label, chip, Icon, tone, note }) => (
+                  <div
+                    key={label}
+                    className="bg-white border border-slate-200/70 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-5 flex flex-col justify-between gap-4 min-h-[132px]"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <span className="text-sm text-slate-600 leading-snug">{label}</span>
+                      <span className={`shrink-0 w-10 h-10 rounded-xl ${chip} text-white flex items-center justify-center`}>
+                        <Icon className="w-5 h-5" aria-hidden="true" />
+                      </span>
+                    </div>
+                    <div className="space-y-1">
+                      <Num from={from} to={to} tone={tone} />
+                      {note && <div className="text-xs font-semibold text-emerald-700">{note}</div>}
+                    </div>
+                  </div>
+                ))}
+                <div className="rounded-2xl p-5 flex flex-col justify-between gap-4 min-h-[132px] text-white bg-gradient-to-br from-[#2563EB] to-[#1E3A8A] shadow-[0_14px_34px_-16px_rgba(37,99,235,0.7)]">
+                  <div className="flex items-start justify-between gap-3">
+                    <span className="text-sm text-blue-100 leading-snug">{after ? t('report.sum.fireTime') : t('report.sum.escape')}</span>
+                    <span className="shrink-0 w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
+                      <Flame className="w-5 h-5" aria-hidden="true" />
+                    </span>
+                  </div>
+                  <div className="space-y-1">
+                    <span className="font-display text-3xl xl:text-4xl font-extrabold tracking-tight flex items-baseline gap-2 flex-wrap">
+                      {escBefore > 0 ? (
+                        <>
+                          <span className={after && escAfter > 0 ? 'text-blue-200/80 line-through decoration-2' : ''}>{t('common.seconds', { n: num(escBefore, 1) })}</span>
+                          {after && escAfter > 0 && (
+                            <>
+                              <ArrowRight className="w-5 h-5 self-center text-blue-200" aria-hidden="true" />
+                              <span>{t('common.seconds', { n: num(escAfter, 1) })}</span>
+                            </>
+                          )}
+                        </>
+                      ) : (
+                        '—'
+                      )}
+                    </span>
+                    {faster > 0.05 && <div className="text-xs font-semibold text-emerald-200">{t('report.sum.faster', { n: num(faster, 1) })}</div>}
+                    {audit.trappedRoomCount > 0 && (
+                      <div className="text-sm font-semibold text-red-200">{t('report.trapped', { n: audit.trappedRoomCount })}</div>
+                    )}
+                  </div>
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
+          );
+        })()}
         <div className="bg-white border border-slate-200/70 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] px-5 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <p className="text-sm text-slate-600 max-w-3xl">
             {audit.failCount + audit.warnCount > 0 ? t('report.sum.help') : t('report.sum.helpClean')}
@@ -517,6 +575,20 @@ export function StepReport({
                       <BasisBadge basis={v.basis} />
                       <span>{v.citation}</span>
                     </div>
+                    {(() => {
+                      const ai = aiReview?.findings.find((f) => f.n === audit.violations.indexOf(v) + 1);
+                      if (!ai) return null;
+                      const chip = ai.verdict === 'real' ? 'bg-red-100 text-red-800' : ai.verdict === 'doubtful' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700';
+                      return (
+                        <div className="mt-2 flex items-start gap-2 text-xs rounded-lg bg-violet-50 border border-violet-100 px-2.5 py-1.5">
+                          <span className={`shrink-0 rounded-md px-1.5 py-0.5 font-semibold ${chip}`}>{t('aiReview.row')}: {t(`aiReview.${ai.verdict}`)}</span>
+                          <span className="text-slate-700">
+                            {showEn && <span className="block">{ai.reasonEn}</span>}
+                            {showBn && ai.reasonBn && <span className="block">{ai.reasonBn}</span>}
+                          </span>
+                        </div>
+                      );
+                    })()}
                   </button>
                 );
               })}

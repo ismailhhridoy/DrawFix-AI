@@ -859,6 +859,7 @@ export default function App() {
           selectedFloorIndex={safeFloorIdx}
           onSelectFloor={setSelectedFloorIndex}
           audit={enrichedAudit}
+          fixedAudit={remediation?.fixedAudit ?? null}
           reviewerRole={reviewerRole}
           onChangeReviewerRole={setReviewerRole}
           roleLocked={audience !== null}

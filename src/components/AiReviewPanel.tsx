@@ -1,29 +1,55 @@
-import { useState } from 'react';
-import { Sparkles } from 'lucide-react';
-import { requestAiReview, type AiReview, type AiVerdict } from '../engine/aiReview';
+import { useEffect, useState } from 'react';
+import { Check, Loader2, Sparkles } from 'lucide-react';
+import { requestAiReview, type AiReview } from '../engine/aiReview';
+import { measuredText } from './shared';
 import { useLang } from '../i18n';
 import type { BuildingProject, ComplianceAudit } from '../types/plan';
 
-const CHIP: Record<AiVerdict, string> = {
-  real: 'bg-red-100 text-red-800',
-  doubtful: 'bg-amber-100 text-amber-800',
-  unsure: 'bg-slate-100 text-slate-700',
-};
+type Stage = 'draw' | 'send' | 'check' | 'clean';
+const STAGES: Stage[] = ['draw', 'send', 'check', 'clean'];
 
-export function AiReviewPanel({ project, audit }: { project: BuildingProject; audit: ComplianceAudit }) {
-  const { t, num, showEn, showBn } = useLang();
+/**
+ * The AI second opinion. While it works, the panel lists the findings it is checking and the steps it goes
+ * through, so the person can read instead of wait. The answer itself is shown on each finding below, not here.
+ */
+export function AiReviewPanel({
+  project,
+  audit,
+  onReview,
+}: {
+  project: BuildingProject;
+  audit: ComplianceAudit;
+  onReview: (review: AiReview | null) => void;
+}) {
+  const { t, num, uiLang, showEn, showBn } = useLang();
   const [state, setState] = useState<'idle' | 'busy' | 'off' | AiReview>('idle');
+  const [stage, setStage] = useState<Stage>('draw');
+  const [secs, setSecs] = useState(0);
+
+  // While waiting for Gemini, move through the steps by time. The first two are real; the last two are the usual wait.
+  useEffect(() => {
+    if (state !== 'busy') return;
+    const started = Date.now();
+    const id = window.setInterval(() => {
+      const s = Math.floor((Date.now() - started) / 1000);
+      setSecs(s);
+      setStage((cur) => (cur === 'send' && s >= 3 ? 'check' : cur === 'check' && s >= 14 ? 'clean' : cur));
+    }, 500);
+    return () => window.clearInterval(id);
+  }, [state]);
+
   const run = async () => {
     setState('busy');
-    setState((await requestAiReview(project, audit)) ?? 'off');
+    setSecs(0);
+    onReview(null);
+    const review = await requestAiReview(project, audit, (s) => setStage(s));
+    setState(review ?? 'off');
+    onReview(review);
   };
-  const both = (en: string, bn: string) => (
-    <>
-      {showEn && <span className="block">{en}</span>}
-      {showBn && bn && <span className="block">{bn}</span>}
-    </>
-  );
+
   const review = typeof state === 'object' ? state : null;
+  const count = (v: 'real' | 'doubtful' | 'unsure') => review?.findings.filter((f) => f.verdict === v).length ?? 0;
+  const shown = audit.violations.slice(0, 30);
 
   return (
     <section className="bg-white border border-violet-200 rounded-2xl px-5 py-4 space-y-3">
@@ -42,31 +68,65 @@ export function AiReviewPanel({ project, audit }: { project: BuildingProject; au
           {state === 'busy' ? t('aiReview.busy') : t('aiReview.button')}
         </button>
       </div>
-      {state === 'off' && (
-        <p role="status" className="text-xs text-amber-800">{t('aiReview.off')}</p>
-      )}
-      {review && (
-        <div className="space-y-3 text-sm text-slate-800" role="status">
-          <p>{both(review.summaryEn, review.summaryBn)}</p>
-          <ul className="space-y-2">
-            {review.findings.map((f) => (
-              <li key={f.n} className="flex items-start gap-2 text-xs">
-                <span className={`shrink-0 rounded-md px-2 py-0.5 font-semibold ${CHIP[f.verdict]}`}>
-                  {num(f.n)}. {t(`aiReview.${f.verdict}`)}
-                </span>
+
+      {state === 'busy' && (
+        <div className="grid gap-4 md:grid-cols-2" role="status" aria-live="polite">
+          <ol className="space-y-1.5 text-sm">
+            {STAGES.map((s, i) => {
+              const at = STAGES.indexOf(stage);
+              const done = i < at;
+              return (
+                <li key={s} className={`flex items-start gap-2 ${i > at ? 'text-slate-400' : 'text-slate-800'}`}>
+                  {done ? (
+                    <Check className="w-4 h-4 mt-0.5 text-emerald-600 shrink-0" aria-hidden="true" />
+                  ) : i === at ? (
+                    <Loader2 className="w-4 h-4 mt-0.5 text-violet-700 animate-spin shrink-0" aria-hidden="true" />
+                  ) : (
+                    <span className="w-4 h-4 mt-0.5 shrink-0" />
+                  )}
+                  <span>{t(`aiReview.step.${s}` as 'aiReview.step.draw', { n: num(shown.length), f: num(project.floors.length) })}</span>
+                </li>
+              );
+            })}
+            <li className="pt-1 text-xs text-slate-500 tabular-nums">{t('aiReview.wait', { s: num(secs) })}</li>
+          </ol>
+          <ul className="space-y-1 max-h-44 overflow-y-auto text-xs border-l border-slate-200 pl-4">
+            {shown.map((v, i) => (
+              <li key={v.id} className="flex gap-2">
+                <span className="font-mono text-slate-400 w-5 shrink-0">{num(i + 1)}</span>
                 <span>
-                  <span className="font-semibold">{audit.violations[f.n - 1]?.roomName}: </span>
-                  {both(f.reasonEn, f.reasonBn)}
+                  <span className="font-semibold text-slate-800">{v.roomName}</span> · {v.ruleName}{' '}
+                  <span className="font-mono text-slate-500">{measuredText(v, uiLang)}</span>
                 </span>
               </li>
             ))}
           </ul>
+        </div>
+      )}
+
+      {state === 'off' && <p role="status" className="text-xs text-amber-800">{t('aiReview.off')}</p>}
+
+      {review && (
+        <div className="space-y-2 text-sm text-slate-800" role="status">
+          <div className="flex flex-wrap gap-2 text-xs font-semibold">
+            <span className="rounded-md px-2 py-0.5 bg-red-100 text-red-800">{t('aiReview.real')}: {num(count('real'))}</span>
+            <span className="rounded-md px-2 py-0.5 bg-amber-100 text-amber-800">{t('aiReview.doubtful')}: {num(count('doubtful'))}</span>
+            <span className="rounded-md px-2 py-0.5 bg-slate-100 text-slate-700">{t('aiReview.unsure')}: {num(count('unsure'))}</span>
+          </div>
+          <p>
+            {showEn && <span className="block">{review.summaryEn}</span>}
+            {showBn && review.summaryBn && <span className="block">{review.summaryBn}</span>}
+          </p>
+          <p className="text-xs text-slate-500">{t('aiReview.onRows')}</p>
           {review.observations.length > 0 && (
             <div className="text-xs">
               <div className="font-semibold">{t('aiReview.also')}</div>
               <ul className="list-disc pl-5 space-y-1">
                 {review.observations.map((o) => (
-                  <li key={o.en}>{both(o.en, o.bn)}</li>
+                  <li key={o.en}>
+                    {showEn && <span className="block">{o.en}</span>}
+                    {showBn && o.bn && <span className="block">{o.bn}</span>}
+                  </li>
                 ))}
               </ul>
             </div>
