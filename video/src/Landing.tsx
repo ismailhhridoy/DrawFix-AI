@@ -3,7 +3,7 @@ import { AbsoluteFill, Sequence, interpolate, spring, useCurrentFrame, useVideoC
 import { Backdrop, Chip, SceneFrame, Shot, Tag, Words, useIn } from './parts';
 import { BANGLA, C, DISPLAY, EASE } from './theme';
 
-const INTRO = 150;
+const INTRO = 120;
 const FEATURE = 140;
 const OUTRO = 100;
 const N_FEATURES = 7;
@@ -64,23 +64,23 @@ const LogoMark: React.FC<{ size: number; delay: number }> = ({ size, delay }) =>
     const k = interpolate(f, [from, from + dur], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: EASE.out });
     return { strokeDasharray: len, strokeDashoffset: len * (1 - k) };
   };
-  const frame = interpolate(f, [0, 14], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: EASE.out });
+  const frame = interpolate(f, [0, 8], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: EASE.out });
   // Scan bar sweeps down the plan, repeating.
-  const cyc = (((f - 40) % 70) + 70) % 70;
-  const scanY = interpolate(cyc, [0, 35, 70], [10.5, 29.5, 10.5], { easing: EASE.inOut });
-  const scanOn = f > 40 ? 0.7 : 0;
-  const pop = spring({ frame: f - 52, fps: 30, config: { damping: 8, stiffness: 160, mass: 0.6 } });
-  const pulse = 1 + 0.12 * Math.sin(Math.max(0, f - 70) / 8);
+  const cyc = (((f - 20) % 46) + 46) % 46;
+  const scanY = interpolate(cyc, [0, 23, 46], [10.5, 29.5, 10.5], { easing: EASE.inOut });
+  const scanOn = f > 20 ? 0.7 : 0;
+  const pop = spring({ frame: f - 26, fps: 30, config: { damping: 8, stiffness: 160, mass: 0.6 } });
+  const pulse = 1 + 0.12 * Math.sin(Math.max(0, f - 40) / 8);
   return (
     <svg width={size} height={size} viewBox="0 0 40 40" fill="none" style={{ overflow: 'visible' }}>
       <rect x="1.25" y="1.25" width="37.5" height="37.5" rx="9.5" fill="#F4F7FC" fillOpacity={frame} stroke="#12111A" strokeOpacity={0.16 * frame} strokeWidth="1.4" />
       <line x1="20" y1="5" x2="20" y2="35" stroke="#2563EB" strokeOpacity={0.08 * frame} strokeWidth="1" />
       <line x1="5" y1="20" x2="35" y2="20" stroke="#2563EB" strokeOpacity={0.08 * frame} strokeWidth="1" />
-      <path d="M8 10H28V19M8 10V30H28" stroke="#12111A" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" style={draw(8, 70, 26)} />
-      <path d="M17.5 10V20.5" stroke="#12111A" strokeOpacity="0.65" strokeWidth="2.1" strokeLinecap="round" style={draw(24, 11, 14)} />
-      <path d="M28 20.5C24.5 20.5 22 23 22 26.5" stroke="#2563EB" strokeOpacity="0.55" strokeWidth="1.4" strokeDasharray="2.2 2.2" strokeLinecap="round" opacity={interpolate(f, [30, 40], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })} />
+      <path d="M8 10H28V19M8 10V30H28" stroke="#12111A" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" style={draw(2, 70, 14)} />
+      <path d="M17.5 10V20.5" stroke="#12111A" strokeOpacity="0.65" strokeWidth="2.1" strokeLinecap="round" style={draw(10, 11, 8)} />
+      <path d="M28 20.5C24.5 20.5 22 23 22 26.5" stroke="#2563EB" strokeOpacity="0.55" strokeWidth="1.4" strokeDasharray="2.2 2.2" strokeLinecap="round" opacity={interpolate(f, [14, 20], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })} />
       <line x1="7" y1={scanY} x2="29" y2={scanY} stroke="#2563EB" strokeOpacity={scanOn} strokeWidth="1.5" strokeLinecap="round" />
-      <path d="M12.5 15V26.5H32.5" stroke="#2563EB" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" style={draw(34, 32, 24)} />
+      <path d="M12.5 15V26.5H32.5" stroke="#2563EB" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" style={draw(14, 32, 14)} />
       <circle cx="32.5" cy="26.5" r={3.2 * Math.min(pop, 1.25) * pulse} fill="#10B981" />
     </svg>
   );
@@ -91,7 +91,7 @@ const AnimatedLogo: React.FC<{ size: number; delay?: number }> = ({ size, delay 
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const p = spring({ frame: f - delay, fps, config: { damping: 11, stiffness: 120, mass: 0.8 } });
-  const word = useIn(delay + 50);
+  const word = useIn(delay + 18);
   const glow = 0.5 + 0.5 * Math.sin((f - delay) / 14);
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: size * 0.28, fontFamily: DISPLAY }}>
@@ -167,11 +167,11 @@ const Intro: React.FC = () => (
     <Backdrop />
     <div style={{ position: 'absolute', left: 0, right: 0, top: 130, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 36 }}>
       <AnimatedLogo size={150} />
-      <Languages delay={78} />
+      <Languages delay={30} />
     </div>
     <div style={{ position: 'absolute', left: 0, right: 0, top: 520, display: 'flex', justifyContent: 'center', gap: 44 }}>
-      <RoleCard icon="shield" title="Plan reviewer" line="Decide faster" points={['See every problem with its rule', 'Findings sheet in one click']} delay={60} />
-      <RoleCard icon="building" title="Architect" line="Fix before you file" points={['Auto-fix and re-check', 'See the fix in 3D']} delay={74} />
+      <RoleCard icon="shield" title="Plan reviewer" line="Decide faster" points={['See every problem with its rule', 'Findings sheet in one click']} delay={36} />
+      <RoleCard icon="building" title="Architect" line="Fix before you file" points={['Auto-fix and re-check', 'See the fix in 3D']} delay={46} />
     </div>
   </SceneFrame>
 );
@@ -180,8 +180,8 @@ const Outro: React.FC = () => (
   <AbsoluteFill>
     <Backdrop />
     <div style={{ position: 'absolute', left: 0, right: 0, top: 250, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 70 }}>
-      <AnimatedLogo size={190} delay={6} />
-      <Words text="Get permits sooner." start={36} size={84} align="center" />
+      <AnimatedLogo size={190} delay={2} />
+      <Words text="Get permits sooner." start={22} size={84} align="center" />
     </div>
   </AbsoluteFill>
 );
