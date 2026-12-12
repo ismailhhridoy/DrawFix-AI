@@ -73,7 +73,7 @@ function inferFloorSortRank(fileName: string, fallbackIndex: number): {
 /** `/?landing=v2` (or v2a to v2d) opens a film-first landing page; anything else is the original. */
 function landingVariant() {
   const v = new URLSearchParams(window.location.search).get('landing');
-  return v === 'v2' || v === 'v2a' || v === 'v2b' || v === 'v2c' || v === 'v2d' ? v : 'v1';
+  return v === 'v2' || v === 'v2a' || v === 'v2b' || v === 'v2c' || v === 'v2d' || v === 'v1' ? v : 'v2b';
 }
 
 export default function App() {
