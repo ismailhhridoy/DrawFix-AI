@@ -18,7 +18,7 @@ rule and the measured number, proposes fixes, re-checks them, and shows before a
 ```mermaid
 flowchart LR
   A[DXF plan] --> B[Parser: walls, rooms, doors]
-  B --> C[Rule engine: 22 rules, plain TypeScript]
+  B --> C[Rule engine: 28 rules, plain TypeScript]
   C --> D[Findings with clause and measured value]
   D --> E[Gemini proposes fixes / reads labels / second opinion]
   E --> F[Rule engine re-measures every proposal]
@@ -38,13 +38,13 @@ flowchart LR
 | 3D views and fix labels | `src/components/PlanPreview3D.tsx`, `src/components/StepCompare.tsx` |
 | Client share link | `src/server/shareRoutes.ts` |
 | Accounts, officer decisions, audit log (backend; screens hidden) | `src/server/accountRoutes.ts`, `src/server/audit.ts` |
-| Evidence | `npm run eval` writes `eval/engine-latest.md`; `npm test` runs 176 tests |
+| Evidence | `npm run eval` writes `eval/engine-latest.md`; `npm test` runs 182 tests |
 
 **How it compares with other plan-review tools** (from their public pages; their claims are self-reported)
 
 | | Others (Archistar, UpCodes, CodeComply.Ai, AutoReview.AI, Permitify) | DrawFix |
 |---|---|---|
-| Country and code | US and Australia, thousands of local code sections | Bangladesh, BNBC 2020 (22 rules), Bangla and English |
+| Country and code | US and Australia, thousands of local code sections | Bangladesh, BNBC 2020 (28 rules), Bangla and English |
 | Output | Flagged issues with code reference | Issues with clause and measured number, plus proposed fixes that are re-checked, and 3D before/after |
 | Who decides | Reviewer or licensed professional | Same: a person approves; AI never states a measurement |
 | Privacy | Cloud services | Measuring runs in the browser; a plan is saved only if a client link is made |
@@ -62,9 +62,11 @@ Some numbers and names further down were written earlier. This section is the cu
   numbers. Architects can save each view as a PNG.
 - **Client link.** An architect creates a link on Export; the client opens it with no sign-in and sees the fixes
   with before/after 3D. The server stores only walls, doors and rooms (not the DXF text), under a random code.
-- **Rules.** 22 rules: 12 read from BNBC 2020 (Part 3 and Part 4, from the HBRI PDF), 9 screening estimates
-  (zoning, capacity, exit count) and 1 drawing-consistency check. Estimates are marked and need an officer.
-  Zoning still uses the Dhaka 2008 rules. Imported clauses are marked "not yet checked by a reviewer".
+- **Rules.** 28 rules: 16 read from BNBC 2020 (Part 3 and Part 4, from the HBRI PDF), 10 screening estimates
+  (zoning, capacity, exit count) and 2 drawing-consistency checks. Estimates are marked and need an officer.
+  Front, rear and side open space for detached residential are verified (Sec 1.8.8.1, Table 3.1.5); ground
+  coverage and FAR still use the Dhaka 2008 rules. The searchable corpus holds 402 clauses (Part 3 Ch 1 plots,
+  open spaces, parking, rooms; Part 4 Ch 2 to Ch 5). Imported clauses are marked "not yet checked by a reviewer".
 - **AI.** Gemini with a pool of backup keys. It proposes (fixes, door finding, room labels, second opinion,
   plan images); the rule engine re-measures everything; a person approves. No custom-trained model.
 - **Accounts (built, hidden).** The sign-in screen is not shown in the app; build with `VITE_SHOW_ACCOUNTS=1` to show it. Applicant, officer and admin roles, saved projects, officer decisions and a hash-chained
@@ -74,7 +76,7 @@ Some numbers and names further down were written earlier. This section is the cu
   defect detection on a drawn demo building, fix search over 40 benchmark cases, removed-exit detection, reading
   of foreign-CAD fixtures, and determinism. `npm run eval:ai` measures the Gemini features (needs a key). The
   eval drawings are ones we generated, so they show consistency, not accuracy on real plans.
-- **Tests.** `npm test` runs 176 tests. `npm run lint` type-checks.
+- **Tests.** `npm test` runs 182 tests. `npm run lint` type-checks.
 - **Not supported.** DWG (save as DXF first), double-line or curved walls, loose furniture. Windows and doors are
   read only when the drawing marks them. This is a pre-check, not an approval.
 
@@ -124,7 +126,7 @@ Sources and open questions: [`RESEARCH.md`](RESEARCH.md).
   server during the run). Results go to `eval/`.
 - Each finding has a trust level: `verified` (limit read in the BNBC 2020 text), `screening`
   (prototype value, not checked against the gazette) or `drawing` (consistency check on the drawing).
-  Today: 12 verified, 9 screening, 1 drawing rule (22 in all).
+  Today: 16 verified, 10 screening, 2 drawing rules (28 in all).
 
 ## Bangla
 
@@ -148,7 +150,7 @@ npm install
 cp .env.example .env     # optional: add GEMINI_API_KEY (https://aistudio.google.com/apikey)
 npm run dev              # http://localhost:3000
 npm run lint             # type-check
-npm test                 # 176 tests (engine, hand-checked plan, permits, server, share links, Bangla, AI verifier, versions)
+npm test                 # 182 tests (engine, hand-checked plan, permits, server, share links, Bangla, AI verifier, versions)
 npm run eval             # deterministic eval, writes eval/engine-latest.md
 ```
 

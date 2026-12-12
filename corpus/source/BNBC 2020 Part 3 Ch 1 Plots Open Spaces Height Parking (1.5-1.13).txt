@@ -1,0 +1,771 @@
+1.5 Requirements of Plots
+1.5.1 General Requirements
+1.5.1.1 No building shall be constructed on any site which is water logged, or on any
+part of which is deposited refuse, excreta or other objectionable material, until such site
+has been effectively drained and cleared to the satisfaction of the Authority.
+1.5.1.2 Provision shall be kept for any space within the plot left vacant after the
+erection of the building to be effectively drained by means of surface or underground
+drainage system.
+1.5.1.3 Basic minimum sanitary waste and excreta disposal facility shall be created on
+the premises, whether or not the plot is served by a disposal system provided by any
+utility service authority or agency.
+1.5.1.4 Written approval of the Authority or the appropriate drainage and sanitation
+authority shall be obtained for connecting any soil or surface water drain to the sewer
+line.
+1.5.2 Clearance from Overhead Electric Lines
+A building or any part thereof shall not be erected within, nor any auxiliary part of the
+building be allowed to come closer to the distance shown in Table 3.1.3 from any
+overhead electric line.
+Table 3.1.3: Minimum Distances from Overhead Electric Lines
+Line Voltage
+Vertically (m)
+Horizontally (m)
+Low to medium voltage
+lines and Service lines
+2.5
+1.25 High voltage lines up to
+33 kV
+3.5
+1.75 High voltage lines
+beyond 33 kV
+3.5 plus 0.3  for each
+additional 33 kV or part
+thereof.
+1.75 plus 0.3 for each
+additional 33 kV or part
+thereof.
+1.5.3 Road Level, Formation Level and Plinth Levels
+1.5.3.1 Road level shall be lower than the habitable formation level of an area, except
+that of a hilly region. When a road is designed and designated as a part of national
+disaster management system, formation levels shall be determined by the authorities
+having jurisdiction.
+1.5.3.2 The formation level of a plot shall not be lower than the adjacent road levels,
+except that of a hilly region. For hilly region, the elevation of the formation level shall be
+determined by the authority having jurisdiction. Where areas are not susceptible to flood
+or water logging, the formation level shall not be more than 450 mm high from the
+surface level of the center line of the adjacent roads.
+1.5.3.3 The plinth level of a building shall be at least 450 mm above the surface level
+of the center line of the adjacent road. In Flood or Surge prone area plinth level shall be
+determined by the development authority having jurisdiction.
+1.5.4 Boundary Wall
+1.5.4.1 Solid boundary walls of a plot or in between plots shall not be higher than 1.5
+m or a boundary made of grill, screen, balustrade etc. with a maximum height of 2.75 m
+shall not require the permission of the Authority. For boundary walls made of a
+combination of solid wall and grill or screen, the solid wall portion shall not be higher
+than 1.5 m. The Authority may, on specific application, permit the use of higher
+boundary walls.
+1.5.4.2 Construction of a boundary wall shall be capable to resist collapsing as per
+provision of this Code.
+1.6 Plot Sizes
+Plot divisions and plot sizes are part of integrated planning decision of detail area plan
+and shall be determined by the Area Development Authority having jurisdiction. Where
+no such guideline exists or yet to be undertaken, the criteria mentioned in Sec A.5 of
+Appendix A regarding plot size shall be applicable.
+1.7 Means of Access
+The provision of means of access is implied on an area or a plot when more than one
+plots are intended to be created or when more than one buildings are intended to be
+erected respectively, where such plots or buildings do not have frontage to or not
+approachable by a public or a private road or street. All buildings within such area or a
+plot shall have access facilities which shall be connected with national road transportation
+system. The components of means of access shall comply with the followings:
+(a)
+The access facilities shall meet the requirements of fire service vehicles and
+engines movement for rescue and fire extinguishment operation.
+(b)
+Where required for fire apparatus access roads shall have an unobstructed
+carriageway width of 4.8 m and the minimum vertical clearance shall be 5m.
+The width and vertical clearance of fire apparatus access roads may be
+increased as per requirement of the fire authority, if the clearances are not
+adequate to provide fire apparatus access.
+(c)
+Access roads longer than 30 m having a dead end shall be provided with
+appropriate provisions for turning around of the fire apparatus at the dead
+end.
+(d)
+The provision of fire apparatus stall be marked by approved sign.
+(e)
+For large Assembly Occupancy of I1, I3 and I5, width of the approach road
+shall not be less than 15 m.
+(f)
+The minimum width of the approach road for all plots other than residential
+and assembly occupancies mentioned in Sec 1.7(e) and Sec 1.7(g) shall be
+10.8 m.
+(g)
+For area fully covered by private hydrant system with street side hydrant
+points and/or hydrants within the building equivalent to fire service and civil
+defense department’s specification and the buildings have fire stairs as per
+provisions of this Code, the requirements of Sections 1.7(a), (b) and (c) may
+be exempted. This provision shall not be applicable for planning new
+developments. The minimum width of access roads for plot divisions in new
+developments shall follow guidelines of Table 3.F.1 of Appendix F.
+1.7.1 Internal Access Road
+Internal access road is legally restricted for thoroughfare to the citizens and/or reserved
+for a group of people of a plot or an area that shall have access provisions for the
+department of fire service and civil defense.
+1.7.1.1 The width of access roads and drive ways in a plot or an area shall be decided
+by the number and height of the buildings served thereby.
+Table 3.1.4: Maximum Permissible Length of Internal Access Roads  in Non-
+Residential Plots
+Width (m)
+Maximum Permissible Length (m)
+6
+80
+7
+150
+8
+300
+10.8 or more
+Unlimited
+1.7.2 Pedestrian Path or Walkway or Footpath
+Any path including over bridge or bridge which is open to the outer air and may or may
+not be covered or roofed or an underpass design and designated for walkers only shall be
+designated as pedestrian path or walkway or footpath.
+1.7.2.1 An uncovered paved pedestrian path that links buildings and the approach road
+shall not be included as a floor area of a building.
+1.7.2.2 The walkways shall not be used for any other purpose than pedestrian
+movement and as accessibility route.
+1.7.2.3 The minimum width of the pedestrian path shall not be less than the calculated
+width of connected corridor or passage or walking ramp of a building for entry or exit
+provided it is not enclosed by adjacent walls on both sides; for pedestrian paths enclosed
+by adjacent walls on both sides the minimum width shall be 1.25 m. For public buildings
+and places where high pedestrian movement is expected, Table 3.F.1 of Appendix F may
+be followed.
+1.7.2.4 Pedestrian walkways as accessibility route in public buildings shall comply with
+the provisions of this Code. Any changes in elevation in accessibility route shall comply
+with the provisions of Appendix D (Universal Accessibility).
+1.8 Open Spaces Within a Plot
+1.8.1 Minimum open space requirements for the sides, rear and frontages of a plot
+shall be as per the provisions of this Code or the authority having jurisdiction. In absence
+of such guideline, provisions of Sec 1.8.2 to Sec 1.8.11 shall decide the provisions of
+open space for any building or buildings within a site. All such open spaces shall ensure
+access of the users.
+1.8.2 At least 50 percent of the minimum open space in a plot shall remain unpaved
+with or without vegetation to allow water penetration.
+1.8.3 The total open area in a plot on which a building of educational, institutional,
+health care occupancy is constructed shall not be less than 50 percent of the plot area.
+1.8.4 The total open area in a plot on which a building of any occupancy, except those
+mentioned in Sec 1.8.3, is constructed shall not be less than 33 percent of the plot area.
+1.8.5 For the purpose of Sec 1.8.2, Sec 1.8.3 and Sec 1.8.4, the total open area shall
+include all exterior open spaces and interior courtyards, but exclude the area of any
+lighting and ventilation shaft.
+1.8.6 For approved row type or cluster type housing or site and service schemes, the
+requirement of Sec 1.8.3 shall be applicable.
+1.8.7 Separation of Buildings in the Same Plot
+1.8.7.1 More than one building in a plot shall comply with the requirements of means
+of access and setback distances in relation with the corresponding building height and the
+occupancy classification as per provisions of this Code and laws of the land.
+1.8.7.2 To determine the separation distance between buildings of same height and
+same occupancy an equidistant imaginary line shall be drawn between the buildings
+where each building shall comply with requirement of setback and fire separation
+distance from that imaginary line.
+1.8.7.3 Exception: Utilities under Occupancy L is incidental to operation in all type of
+occupancy except Occupancy J and shall not require the separation distance from the
+main occupancy. This exception shall not be applicable for Occupancy J.
+1.8.7.4 When variation in either height or occupancy occurs, the imaginary line
+shall satisfy the setback distances for each individual building separately as shown in
+Figure 3.1.1.
+1.8.7.5 Due to the common walls, row or semi-detached houses shall be treated
+as one building. For semi-detached houses separation distance in the detached
+sides shall comply with Sec 1.8.7.2 and Sec 1.8.7.3.
+Figure 3.1.1 Separation distance for variation in occupancies and heights
+1.8.8 Front Open Space for All Buildings
+1.8.8.1 Irrespective of the height of building frontage open space, as defined in Figure
+3.1.2, shall be constructed at a distance of at least 4.5 m from the center of the street or at
+least 1.5 m from the street-front property line whichever is larger.
+1.8.8.2 In a corner situation where two frontages of a plot intersects each other and
+form a sharp corner a turning clearance with a minimum radius of 2 m shall be required
+as per guidelines of Figure 3.1.3. No construction or visual obstruction shall be allowed
+within such turning clearance space.
+1.8.9 Side and Rear Separation Distances
+1.8.9.1 The minimum side and rear open space, as defined as Figure 3.1.2,
+requirements of a plot for buildings of various occupancy classes shall be as specified in
+Table 3.1.5.
+1.8.9.2 For approved row type residential, mercantile or office as may be permitted by
+the respective city or development authority and for approved affordable row type,
+cluster or site and service schemes, the requirement of side separation distance may be
+waived as per provisions of this Code.
+Figure 3.1.2 Definition of front, side and rear of a plot
+Figure 3.1.3 Restrictions for corner-plots
+1.8.9.3 For semi-detached buildings approved by the city or development authority,
+which are permitted to be constructed with one side on the property line or with
+pounding gap, the minimum requirements of open space, specified in Sections 1.8.9.1
+and 1.8.9.2,  for the side opposite to that property line shall be increased as per Table
+3.1.5. The requirement of separation distance for the remaining sides shall remain
+unchanged.
+Table 3.1.5: Minimum Rear and Side Open Space Requirements of a Plot
+Occupancy
+Plot Size*
+(m²)
+Rear Separation
+Distance  (m)
+Side Separation
+Distance a(m)
+Residential (Row type,
+not higher than 15m or 4
+stories)
+Not over 67
+1.25 Nil b
+Over 67 to below
+134
+1.5 Nil b
+Residential (Semi-
+detached, not higher than
+10 stories or 33 m)
+134 to 268
+2.5 PGc, 2.5
+Over 268
+3.0 PGc, 2.5
+Residential (Detached,
+Not higher than 10 stories
+or 33 m)
+134 to 268
+2.5
+1.25 Residential (Detached,
+Not higher than 10 stories
+or 33 m)
+Over 268
+3.0
+1.25 Residential(Detached,
+Higher than 10 stories or
+33 m)
+Over 268
+3.0
+3.0 Institution for care
+As permitted for this
+occupancy
+3.0
+3.0 Educational
+As permitted for this
+occupancy
+3.0
+3.0 Assembly
+Any
+3.0
+3.0 Business and Mercantiled
+(Not higher than 10
+stories or 33 m) semi-
+detached
+Any
+1.5 PGc, 3.0
+Business and Mercantile
+(Not higher than 10
+stories or 33 m) Detached
+Any
+1.5
+1.25, 2.5
+Occupancy
+Plot Size*
+(m²)
+Rear Separation
+Distance  (m)
+Side Separation
+Distance a(m)
+Business and Mercantiled
+(Higher than 10 stories or
+33 m) semi-detached
+Over 536
+3.0 PGc, 6.0
+Business and Mercantile
+(Higher than 10 stories or
+33 m) Detached
+Over 536
+3.0
+3.0 Industrial
+As permitted for this
+occupancy
+As per provisions of
+this Code
+As per
+provisions of
+this Code
+Storage
+As permitted for this
+occupancy
+As per provisions of
+this Code
+As per
+provisions of
+this Code
+Hazardous
+As permitted for this
+occupancy
+As per provisions of
+this Code
+As per
+provisions of
+this Code
+Notes:
+a   The two dimensions separated by comma stands for each of side separation
+distances of a semi-detached development.
+b     No side separation distance is required between buildings up to 15 m or 4 stories
+even for independent plots.
+c   PG stands for ‘Pounding Gap’, which is a calculated gap for safe distance to avoid
+pounding due to lateral loads as per provisions of  Part 6 of this Code. This gap is
+not required if the adjoining plots are consolidated and built monolithically. Where
+pounding gap do not comply with the minimum separation distance, all walls
+within the separation distance shall be barrier walls.
+d   Mercantile occupancies shared walls between adjacent  plots shall only be allowed
+in accordance to the detail area plan (DAP) administered by the development
+authority.
+*  For narrow plots (with site frontage below 12 m) of size 268 m² or above in
+unplanned areas, the local regulatory authority  may allow semi-detached typology
+with a minimum side separation distance of 3m on the unattached side.
+1.8.10 Courtyard and  Interior Courtyard
+An area having proper dimensions as per provision of this Code and open to the sky from
+the formation level and surrounded by a building or a group of buildings or walls or
+combination thereof shall be designated as Courtyard. The minimum size of such
+courtyard shall be derived from Table 3.1.6 depending on the height of the highest
+building or highest wall abutting the courtyard. The shorter side dimension of such
+courtyard shall not be less than one-third of the longer side dimension. All such
+courtyards shall remain open to sky over its entire cross section.
+When the sum of exposure area of a courtyard to outer air through its adjacent walls
+exceed more than thirty percent area of its total peripheral enclosure, it shall be
+designated as Open courtyard. All other courtyards shall be designated as Interior or
+Closed courtyard.
+1.8.10.1 If any room depends entirely on an interior open space for its natural light and
+ventilation, such interior open space shall be in the form of an interior courtyard open to
+the sky over its entire cross-section. The interior courtyard shall have the minimum
+dimensions depending on the height of the building as specified in Table 3.1.6. The
+shorter side dimension of such interior courtyard shall not be less than one-third of the
+longer side dimension.
+Table 3.1.6: Minimum Area of Interior Courtyard
+No. of Stories
+Maximum Height (m)
+Minimum Net Area of the
+Interior Courtyard, m2
+Up to 3
+4
+5
+6
+7
+8
+9
+10
+11
+12-13
+14-15
+16-17
+18-20
+11
+14
+17
+20
+23
+26
+29
+32
+36
+42
+48
+54
+63
+9
+16
+25
+36
+49
+64
+81
+100
+121
+144
+196
+256
+361
+Notes:
+1.
+For buildings above 20 storeys height, the size of the interior courtyard shall not
+be less than the square of one-third the height of the tallest wall abutting the
+courtyard.
+2.
+Enclosed open to sky spaces used to provide ventilation as inlet/outlet or
+daylight to adjacent interiors having dimensions less than that stipulated for
+internal courts of corresponding storey height given in this Table will be
+considered ventilation or lighting shafts and not interior courtyards and will
+follow minimum requirements stipulated in Table 3.1.11
+1.8.10.2 The courtyard shall not be interrupted by any form of construction at the
+courtyard level, except landscaping, sculpture, walkways and water bodies.
+1.8.10.3 If the courtyard is to serve as a component of the means of egress, it shall be
+accessible from all exit points at ground level.
+1.8.11 Permitted Construction in the Mandatory Open Space
+1.8.11.1 Landscaping, sculpture, walkways, water body shall be permitted in the open
+space. Any such construction shall comply with Sec 1.8.2 of this Chapter.
+1.8.11.2 A maximum of  50 percent of the open space in a plot required by the
+provisions of Sec 1.8.8 and Sec 1.8.9 may be used for construction of garage, ramps,
+caretaker or guards quarter and other services auxiliary to and required for the main
+occupancy of the building, provided that the requirement of community open space in
+Occupancy A3 is attained, and building is not higher than 10 storey or 33 m, and
+provided further that conditions (a) to (g) below are satisfied:
+(a)
+No such construction permitted in the open space shall be higher than 2.75 m
+from the formation level of the plot, except for the tops of inverted beams or
+intermittent parapets, which may rise up to 3.25 m.
+(b)
+No window, door or ventilator shall be placed on any wall adjacent to the
+abutting plot or street.
+(c)
+Entrance to the garage or sloping drive way shall not be directly from a
+public road or street.  Distance between the plot line adjoining the road and
+the entrance to a garage or a sloping drive way shall be kept at least 1.5 m or
+4.8 m respectively.
+(d)
+Drainage from the roof or any other part of such construction shall not be
+allowed to discharge into the adjacent property. Drainage from any part shall
+not discharge directly into the street through spouts.
+(e)
+No structure or room shall be constructed over the garage or any other
+permitted service structure within the limits of the mandatory open space.
+(f)
+The roof of any such construction permitted in the mandatory open space
+shall not be used as a balcony or a terrace or in any such manner that would
+interfere with the privacy of the occupants of the adjacent property.
+(g)
+No toilet, generator room or electrical substation shall be constructed
+adjoining the abutting property or street.
+1.8.11.3 Edges of slope roof or cornice of the building may be projected into the
+mandatory open space for a maximum distance of 750 mm. Such extensions shall not be
+accessible from the building at any level. The construction of a roof or a cornice shall be
+as such that rain or other water shall not fall from there into the adjacent plot or street.
+1.8.11.4 Sunshades over exterior doors or windows of the building may extend into the
+mandatory open space for a maximum distance of 750 mm, provided that such sunshades
+are at least 2.5 m above the formation level of the ground.
+1.8.11.5 Cantilever canopy at a clear height of at least 2.5 m above the formation level
+may project into the mandatory open space provided that a horizontal clearance of at
+least 1.5 m is maintained between the edge of the canopy and the property line. The top
+surface of such canopy shall not be used as a balcony and shall not be accessible from the
+building.
+1.8.11.6 Balconies at levels higher than 6 m may project into the mandatory open space
+by not more than 0.9 m provided that a clearance complying the separation distances
+required in Sec. 1.8.8 and Sec. 1.8.9 are maintained between the edge of the balcony and
+the property line. Balcony shall be constructed as per provisions of this Code.
+1.8.11.7 Water reservoirs, septic tanks, inspection pits, sewer and other underground or
+above ground service lines shall be permitted in the open space provided that no part of
+such construction is elevated more than 150 mm above the formation level and the 50
+percent mandatory open space shall be unpaved green area.
+1.9 General Height and Area Limitations
+1.9.1 Authorities having jurisdiction shall permit the built area and building height for
+an area in accordance to the proposed density of the detail area plan (DAP). Where no
+such guideline is available, the height of the building shall be determined by the
+guidelines of Sections 1.9.2.1 to 1.9.2.9 and the built area will be a resultant of open
+space requirement and permitted height.
+1.9.2 Height Limitations Based on Road Width
+1.9.2.1 The maximum height of any building of Type I-A and Type I-B construction
+shall not exceed the nominal value of two times the sum of the width of the front road
+and the front open space (distance between the front property line and the building).For
+the purpose of fulfilling this requirement, the height limitations specified in Table 3.1.7
+shall apply.
+1.9.2.2 For plots having front road width not less than 23 m in an approved residential
+or business and/or mercantile area, there shall be no restriction on height for residential,
+business and mercantile buildings of Type I-A and I-B construction provided the
+minimum open space requirements specified in Table 3.1.8 are satisfied.
+1.9.2.3 For Type I-C construction, the maximum permissible height of the building
+shall be 4 storeys or 14 m for values of two times the sum of the width of the front road
+and the front open space not less than 13.6 m.
+Table 3.1.7: Height Limitations Based on Road Width  and Front Open Space
+2 × (Front Road Width
+Plus Front Open
+Space)
+Maximum Permissible Height in Terms of Construction
+Classification
+Group- I*
+Group-II*
+Type I-A and
+Type I-B
+Type I-C
+Type I-D
+Type II-A, II-
+B, II-D
+No. of
+storeys
+Height
+(m)
+No. of
+storeys
+Height
+(m)
+No. of
+storeys
+Height
+(m)
+No. of
+storeys
+Height
+(m)
+Below 10.6 m
+10.6 m to below 13.6 m
+13.6 m to below 16.6 m
+16.6 m to below 19.6 m
+19.6 m to below 22.6 m
+22.6 m to below 25.6 m
+25.6 m to below 28.6 m
+28.6 m to below 31.6 m
+31.6 m to below 34.6 m
+34.6 m to below 37.6 m
+37.6 m to below 40.6 m
+40.6 m to below 43.6 m
+43.6 m to below 46.6 m
+and so on in increments
+of 3 m
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+11
+14
+17
+20
+23
+26
+29
+32
+36
+39
+42
+45
+48
+2
+3
+4
+4
+4
+4
+4
+4
+4
+4
+4
+4
+4
+8
+11
+14
+14
+14
+14
+14
+14
+14
+14
+14
+14
+14
+2
+2
+3
+3
+3
+3
+3
+3
+3
+3
+3
+3
+3
+8
+8
+11
+11
+11
+11
+11
+11
+11
+11
+11
+11
+11
+2
+2
+3
+3
+3
+3
+3
+3
+3
+3
+3
+3
+3
+8
+8
+11
+11
+11
+11
+11
+11
+11
+11
+11
+11
+11
+Notes:
+1.
+For plots with front road width (Sec 1.9.2.5) not less than 23 m, residential and business
+and mercantile buildings of Type I-A and I-B construction shall have no height restriction
+subject to additional open space requirements (Sec 1.9.2.2).
+2.
+The maximum permissible height for Type I-C construction is 4 storeys or 14 m (Sec
+1.9.2.3).
+3.
+The maximum permissible height for Type I-D and I-E of Group I construction and all
+types of Group II construction is 3 storeys or 11 m  (Sec 1.9.2.4).
+* For all Unprotected Construction Types I-E of Group I, Type II-C and Type II-E of Group II
+the maximum allowable storey and height shall be one storey and 8 m respectively.
+1.9.2.4 For Type I-D and I-E of Group I construction and all types of Group II
+construction, the maximum permissible height of the building shall be 3 storeys or 11 m
+for values of two times the sum of the width of the front road and the front open space
+not less than 13.6 m.
+1.9.2.5 For applying the provisions of Sections 1.9.2.1 to 1.9.2.4, the width of the
+front road for the layouts shown in Figures 3.1.2(b), (c), (d), (e) and (f) where the plot
+abuts more than one road, shall be taken as the average of the widths of the abutting
+roads.
+1.9.2.6 For buildings more than six storeys or 20 m high, the following arrangements
+shall be provided:
+(a)
+Lifts of adequate size, capacity and number as per provisions of this Code.
+(b)
+Adequate fire protection and firefighting arrangements shall be as per
+provisions of this Code.
+(c)
+Adequate emergency fire escape stair depending upon the type of occupancy
+and occupancy load as per provisions of this Code.
+(d)
+For buildings with unlimited height (UL) provisions of Table 3.1.8 shall be
+mandatory.
+Table 3.1.8: Minimum Separation Distance for Buildings of Unlimited Height
+Occupancy
+Minimum Separation Distance from Plot
+Frontage
+Rear
+Side
+(m)
+(m)
+(m)
+Residential
+4.0
+6.0
+4.0 Business, Mercantile.
+6.0
+6.0
+6.0 Educational, Institutional
+for care, Medical facilities.
+6.0
+6.0
+6.0 Others
+As per provision of this Code
+1.9.2.7 For buildings in the vicinity of airports or aerodromes, the height shall be
+limited by the requirements of the civil aviation authority, city or area development
+authority or other concerned agencies of the Government.
+1.9.2.8 Where more than one construction type is permitted within a building as per
+provision of this Code among them the lowest fire resistance rated construction type shall
+be applicable for FAR allotment, and lowest fire resistance rating shall be applicable for
+the whole structure.
+1.9.2.9 For road width above 8.8 m, the building form shall be contained within the
+pyramid formed by the sky exposure planes on all four sides or as many sides it has,
+following the guidelines of Figure 3.1.4.
+1.9.3 Area Limitations based on FAR
+1.9.3.1 Fire separation distance in terms of building setback and building occupancy
+type and construction type shall govern the FAR to restrict fire hazard volume. FAR shall
+be decided by the development authorities having jurisdiction.
+1.9.3.2 For Occupancy in which unlimited FAR is permitted, the minimum open
+space requirements specified in Table 3.1.8 shall be applicable.
+1.9.3.3 For the purpose of calculating FAR, the area of any floor including basement,
+of which at least two-third is used exclusively for car parking and the remaining one-
+third is used for purposes such as mechanical plant room, electrical substation, security
+cabin, reception booth, water tank, pump house, stairs, lifts and which are accessory to
+the main occupancy, shall be excluded from the calculation of the total floor area of the
+building.
+1.9.3.4 For area with high public transport accessibility and high FAR the requirement
+for residential private parking should not be more than one car for every four dwellings
+or as per guidelines of the authority having jurisdiction.
+1.9.3.5 In specifying FAR for a zone or an area, the city or area development
+authority shall follow the guidelines of Appendix-A (Development Control) and shall
+take into consideration the following:
+(a)
+Proximity to Public/Mass Transport network
+(b)
+Availability of Urban social infrastructure including urban open spaces
+(c)
+Environmental balance
+(d)
+Adequacy of present and proposed Utility services
+(e)
+Occupancy group and land-use permitted by master plan
+(f)
+Type of construction
+(g)
+Population density of the area
+(h)
+Width of approach roads
+(i)
+Traffic density in the approach roads
+(j)
+Local fire-fighting facilities
+(k)
+Parking facilities
+(l)
+(m)
+(n)
+(o)
+(p)
+(q)
+(r)
+(s)
+Figure 3.1.4 Limiting envelope for stepped tower structures
+1.10 Off Street Parking Spaces
+1.10.1 Off street parking requirement for a building or an area shall be decided by the
+development authority having jurisdiction. A suggestive guideline for off-street parking
+given in Appendix F might be followed.
+1.10.2 Sloping drive way steeper than 1 vertical to 8 horizontal shall not be credited as
+a walking ramp. When a sloping surface used for both driveway and walking ramp shall
+be demarcated and the minimum width and sloping ratio of walkways shall be as per
+provisions of this Code. Sloping driveway entering below grade level shall be protected
+to prevent water flow into any level that they lead to.
+1.11 Street Encroachment
+No part of any building shall project beyond the property line or building line established
+by the provisions of this Code into the street, except the following:
+(a)
+Below Grade: The footing of the boundary wall adjacent to the street may
+encroach on to the street land not more than 0.3 m and shall rest at least at a
+depth of 1.5 m below grade.
+(b)
+Above Grade: Marquee, canopy or other temporary cantilever type projection
+from buildings of business and mercantile occupancy may project on the
+footpath of a road, provided that no part of such projection is below a height
+of 3 m from the footpath level and that the outer edge of the canopy is at a
+minimum clear horizontal distance of 0.25 m from the road side edge of the
+footpath. The canopy shall be so constructed as to be readily removable
+without endangering the building structure. No canopy shall project into a
+street without a footpath. Such canopies shall not project over Mandatory
+Open Space (MOS). Under no circumstances shall the top of the canopy be
+used by any floor of the building.
+1.12 Community Open Space And Amenities
+Community open space for an area or a building shall be decided by the development
+authority having jurisdiction. Where no such guide line exists or yet to be developed, the
+guidelines of Sections A.4 and A.5 of Appendix A and Sec B.3.2 of Appendix B shall be
+applicable.
+1.13 Minimum Standard Of A Dwelling
+Minimum standard of a dwelling shall be decided by the development authority having
+jurisdiction.
+
+
+1.20 Air-Conditioning and Heating
+When air-conditioning and heating system are installed, an indoor air quality shall be
+maintained as per provisions of Chapter 3 Part 8.
+1.21 Provision of Lifts and Escalators
+Wherever required by this Code or desired by the owner for comfort, lifts and escalator
+facilities shall be planned, designed and installed in accordance with the provisions of
+Part 4 and Part 8 of this Code. The minimum size of a lift lobby shall be 1.5 m x 1.5 m.
+For accessible lift guidelines of Appendix D shall be applicable.

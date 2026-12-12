@@ -176,3 +176,14 @@ should still confirm.
 Still screening, text now available: number of exits (Sec 3.14.2: 2 exits from 50 occupants), occupant load
 (Table 4.3.1), width per person (Table 4.3.2), single-door rooms (Table 4.3.4), stair width (Table 4.3.6).
 Zoning still uses the 2008 rules; the status of the 2025 rules is unconfirmed.
+
+## 12. More of BNBC 2020 read: open space and fire chapters (2026-12-12)
+
+Source: the BNBC 2020 gazette PDF (HBRI copy, `corpus/pdf/bnbc2020.pdf`, 2,499 pages). Confidence: high for the numbers below (read from the page image), medium for the searchable text (the PDF text of tables is flattened and scrambled).
+
+- BNBC 2020 has 8 parts: I Scope and Definitions, II Administration and Enforcement, III General Building Requirements, IV Fire Protection, V Building Materials, VI Structural Design, VII Construction Practices and Safety, VIII Building Services. Only Parts III and IV carry limits a floor plan can show.
+- Imported into `corpus/source/` (now 402 clauses): Part 3 Ch 1 Sec 1.5-1.13 and 1.20-1.21; Part 4 Ch 2, Ch 4, Ch 5. Earlier: Part 3 Ch 1 Sec 1.14-1.19, Part 4 Ch 3.
+- Sec 1.8.8.1: front open space at least 4.5 m from the street centre or 1.5 m from the street-front property line, whichever is larger.
+- Table 3.1.5 (detached residential): rear 2.5 m on 134 to 268 m2 plots, 3.0 m over 268 m2; side 1.25 m, or 3.0 m for buildings over 10 stories or 33 m on plots over 268 m2.
+- Sec 1.8.4: total open area at least 33% of the plot (50% for educational, institutional, health care).
+- Not used yet, and why: Table 3.1.7 height by road width depends on construction type (the app has no such input); window area (Sec 1.19.6) needs windows the parser does not read; parking (Sec 1.10) and ceiling height (Sec 1.14.2.1) need data the plan model lacks; Part 4 Ch 4 and 5 equipment is not drawn on a floor plan.

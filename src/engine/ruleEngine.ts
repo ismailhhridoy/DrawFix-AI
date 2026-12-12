@@ -757,6 +757,28 @@ export function runBuildingAudit(project: BuildingProject): ComplianceAudit {
       });
     } else totalPassed++;
 
+    // BNBC 2020 Sec 1.8.4: open area at least 33% of the plot (50% for educational, institutional and
+    // health care use, which this app does not model). Interior courtyards count as open (Sec 1.8.5), but
+    // the ground footprint here is the room area, so courtyards are counted as built: the figure errs low.
+    const openAreaPercent = Number((100 - mgcPercent).toFixed(1));
+    if (openAreaPercent < 33) {
+      violations.push({
+        ...whole,
+        id: 'viol-open-area',
+        ruleId: 'bnbc_1.8.4_open_area',
+        category: 'zoning_far',
+        roomName: 'Open area of the plot',
+        measuredValue: openAreaPercent,
+        limitValue: 33,
+        unit: '%',
+        comparator: '>=',
+        status: 'WARN',
+        severity: 'high',
+        location: centre,
+        description: `About ${openAreaPercent.toFixed(1)}% of the ${site.plotAreaSqM} m² plot is left open, below the 33% BNBC 2020 minimum. Courtyards inside the footprint are not counted as open here.`,
+      });
+    } else totalPassed++;
+
     if (achievedFar > maxAllowedFar) {
       violations.push({
         ...whole,
@@ -775,27 +797,38 @@ export function runBuildingAudit(project: BuildingProject): ComplianceAudit {
       });
     } else totalPassed++;
 
-    const setbacks: [string, number, number, Point2D][] = [
-      ['Front setback', site.frontSetbackM, 1.5, { x: centre.x, y: gf.bounds.minY + 0.4 }],
-      ['Rear setback', site.rearSetbackM, totalHeightM > 10 ? 2.0 : 1.5, { x: centre.x, y: gf.bounds.maxY - 0.4 }],
-      ['Side setback', site.sideSetbackM, project.occupancyClass === 'industrial_rmg' ? 1.25 : 1.0, { x: gf.bounds.minX + 0.4, y: centre.y }],
+    // Front: BNBC 2020 Sec 1.8.8.1 (verified): at least 4.5 m from the street centre or 1.5 m from the
+    // street-front property line, whichever is larger. Rear and side: Table 3.1.5, detached residential
+    // on plots over 134 m² (verified); other cases keep the Dhaka 2008 screening values.
+    const frontNeed = Math.max(1.5, 4.5 - site.abuttingRoadWidthM / 2);
+    const tallResidential = project.floors.length > 10 || totalHeightM > 33;
+    const table315 = project.occupancyClass === 'residential' && site.plotAreaSqM > 134 && (!tallResidential || site.plotAreaSqM > 268);
+    const rearNeed = table315
+      ? tallResidential || site.plotAreaSqM > 268 ? 3.0 : 2.5
+      : totalHeightM > 10 ? 2.0 : 1.5;
+    const sideNeed = table315 ? (tallResidential ? 3.0 : 1.25) : project.occupancyClass === 'industrial_rmg' ? 1.25 : 1.0;
+    const setbacks: [string, string, number, number, Point2D][] = [
+      ['Front setback', 'bnbc_1.8.8_front_setback', site.frontSetbackM, frontNeed, { x: centre.x, y: gf.bounds.minY + 0.4 }],
+      ['Rear setback', table315 ? 'bnbc_1.8.9_rear_setback' : 'imarat_rule17_setback', site.rearSetbackM, rearNeed, { x: centre.x, y: gf.bounds.maxY - 0.4 }],
+      ['Side setback', table315 ? 'bnbc_1.8.9_side_setback' : 'imarat_rule17_setback', site.sideSetbackM, sideNeed, { x: gf.bounds.minX + 0.4, y: centre.y }],
     ];
-    for (const [name, got, need, loc] of setbacks) {
+    for (const [name, ruleId, got, need, loc] of setbacks) {
       if (got < need) {
+        const verified = ruleId.startsWith('bnbc_');
         violations.push({
           ...whole,
           id: `viol-setback-${name.split(' ')[0].toLowerCase()}`,
-          ruleId: 'imarat_rule17_setback',
+          ruleId,
           category: 'zoning_far',
           roomName: name,
           measuredValue: got,
           limitValue: need,
           unit: 'm',
           comparator: '>=',
-          status: 'WARN',
+          status: verified ? 'FAIL' : 'WARN',
           severity: 'high',
           location: loc,
-          description: `The declared ${name.toLowerCase()} (${got.toFixed(2)} m) is below the ${need.toFixed(2)} m screening minimum.`,
+          description: `The declared ${name.toLowerCase()} (${got.toFixed(2)} m) is below the ${need.toFixed(2)} m ${verified ? 'BNBC 2020 minimum' : 'screening minimum'}.`,
         });
       } else totalPassed++;
     }

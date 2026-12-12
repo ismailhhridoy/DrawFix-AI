@@ -1019,7 +1019,7 @@ export const SAMPLE_BUILDINGS: SampleBuildingMeta[] = [
               plotAreaSqM: 490,
               abuttingRoadWidthM: 7.5,
               frontSetbackM: 1.8,
-              rearSetbackM: 1.8,
+              rearSetbackM: 3.0,
               sideSetbackM: 1.25,
               sprinklered: false,
               zoneLabel: 'Dhanmondi Residential Zone (R2)',
