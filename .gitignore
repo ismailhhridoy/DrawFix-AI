@@ -10,3 +10,6 @@ data/
 !.env.example
 # downloaded source documents (large; do not commit)
 corpus/pdf/
+
+# Remotion render output (the web video is copied to public/landing-demo.mp4)
+video/out/

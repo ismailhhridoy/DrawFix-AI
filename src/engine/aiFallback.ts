@@ -469,8 +469,8 @@ function localLexicalRagSearch(question: string): RagClauseCitation[] {
 
 export async function requestRagQuery(
   question: string,
-  project: BuildingProject,
-  audit: ComplianceAudit
+  project?: BuildingProject | null,
+  audit?: ComplianceAudit | null
 ): Promise<RagQueryResponse> {
   const localCitations = localLexicalRagSearch(question);
   const fallback = queryLocalCorpus(question, project, audit);
@@ -481,8 +481,9 @@ export async function requestRagQuery(
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         question,
-        occupancyClass: project.occupancyClass,
-        projectContext: {
+        occupancyClass: project?.occupancyClass,
+        // No plan loaded (for example on the home page): the answer comes from the code notes alone.
+        projectContext: !project || !audit ? null : {
           name: project.name,
           floorCount: project.floors.length,
           totalHeightM: Number((project.floors.length * project.storyHeightM).toFixed(1)),
@@ -506,15 +507,12 @@ export async function requestRagQuery(
       const sources = [
         ...REFERENCE_NAMES,
         question,
-        project.name,
-        project.floors.length,
-        project.floors.length * project.storyHeightM,
+        ...(project ? [project.name, project.floors.length, project.floors.length * project.storyHeightM] : []),
         ...cites.flatMap((c) => [c.clause, c.title, c.excerpt]),
         ...REGULATORY_CORPUS.filter((c) => cites.some((x) => x.id === c.id)).map((c) => c.textBn),
-        ...audit.violations.slice(0, 6).flatMap((v) => violationNumberSources(v)),
-        ...(audit.metrics ? Object.values(audit.metrics).filter((x): x is number => typeof x === 'number') : []),
-        audit.failCount,
-        audit.warnCount,
+        ...(audit ? audit.violations.slice(0, 6).flatMap((v) => violationNumberSources(v)) : []),
+        ...(audit?.metrics ? Object.values(audit.metrics).filter((x): x is number => typeof x === 'number') : []),
+        ...(audit ? [audit.failCount, audit.warnCount] : []),
       ];
       return {
         answerEn: guardText(data.answerEn, fallback.answerEn, sources),

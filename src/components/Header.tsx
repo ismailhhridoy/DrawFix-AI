@@ -121,17 +121,23 @@ export function Header({
   const scrollToSection = (sectionId: string) => {
     const el = document.getElementById(sectionId);
     if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      // Put the section's top edge right under the sticky header.
+      const bar = document.querySelector('header')?.getBoundingClientRect().height ?? 0;
+      window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - bar, behavior: 'smooth' });
     }
   };
 
   return (
-    <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-xl border-b border-[#12111A]/[0.08] px-4 sm:px-6 h-[80px] flex items-center justify-between gap-3 lg:gap-4 overflow-hidden">
+    <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-xl border-b border-[#12111A]/[0.08] px-4 sm:px-6 py-[5px] flex items-center justify-between gap-3 lg:gap-4 overflow-hidden">
       {/* Zone 1: Prominent Animated Brand Mark + Single-Line Wordmark */}
       <button
         type="button"
-        onClick={() => onSelectStep('landing')}
-        className="inline-flex items-center gap-3 sm:gap-3.5 font-display text-xl xl:text-[1.65rem] font-extrabold tracking-tight text-[#12111A] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2563EB]"
+        onClick={() => {
+          // The logo always returns to the very top of the landing page.
+          if (!isLanding) onSelectStep('landing');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        className="inline-flex items-center gap-3 sm:gap-3.5 font-display text-lg xl:text-[1.25rem] font-extrabold tracking-tight text-[#12111A] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2563EB]"
       >
         <DrawFixLogo size={44} />
         <span>DrawFix AI</span>
@@ -141,7 +147,7 @@ export function Header({
       {isLanding ? (
         <nav
           aria-label="Overview sections"
-          className="hidden md:flex items-center gap-7 text-base font-medium text-[#12111A]/70"
+          className="hidden md:flex items-center gap-0.5 px-1 py-0.5 rounded-full bg-[#F1F4FB] border border-[#12111A]/[0.06] text-[14px] font-semibold text-[#12111A]/70"
         >
           <a
             href="#process"
@@ -149,7 +155,7 @@ export function Header({
               e.preventDefault();
               scrollToSection('process');
             }}
-            className="hover:text-[#12111A] transition-colors whitespace-nowrap shrink-0"
+            className="px-4 py-1 rounded-full hover:bg-white hover:text-[#2563EB] hover:shadow-sm transition-all whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#2563EB]"
           >
             {t('nav.process')}
           </a>
@@ -159,14 +165,14 @@ export function Header({
               e.preventDefault();
               scrollToSection('workflows');
             }}
-            className="hover:text-[#12111A] transition-colors whitespace-nowrap shrink-0"
+            className="px-4 py-1 rounded-full hover:bg-white hover:text-[#2563EB] hover:shadow-sm transition-all whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#2563EB]"
           >
             {t('nav.workflows')}
           </a>
           <button
             type="button"
             onClick={() => onSelectStep('permits')}
-            className="hover:text-[#12111A] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="px-4 py-1 rounded-full hover:bg-white hover:text-[#2563EB] hover:shadow-sm transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#2563EB]"
           >
             {t('nav.permits')}
           </button>
@@ -176,7 +182,7 @@ export function Header({
               e.preventDefault();
               scrollToSection('rules');
             }}
-            className="hover:text-[#12111A] transition-colors whitespace-nowrap shrink-0"
+            className="px-4 py-1 rounded-full hover:bg-white hover:text-[#2563EB] hover:shadow-sm transition-all whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#2563EB]"
           >
             {t('nav.rules')}
           </a>
@@ -186,7 +192,7 @@ export function Header({
               e.preventDefault();
               scrollToSection('faq');
             }}
-            className="hover:text-[#12111A] transition-colors whitespace-nowrap shrink-0"
+            className="px-4 py-1 rounded-full hover:bg-white hover:text-[#2563EB] hover:shadow-sm transition-all whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#2563EB]"
           >
             {t('nav.faq')}
           </a>
@@ -290,7 +296,7 @@ export function Header({
         <button
           type="button"
           onClick={onPrimaryAction}
-          className={`${isLanding ? "" : "hidden sm:inline-flex "}px-5 py-2.5 text-sm font-semibold text-white bg-[#12111A] hover:bg-[#2563EB] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]`}
+          className={`${isLanding ? "" : "hidden sm:inline-flex "}px-5 py-2 text-sm font-semibold text-white bg-[#12111A] hover:bg-[#2563EB] rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]`}
         >
           {primaryActionLabel}
         </button>

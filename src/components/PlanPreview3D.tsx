@@ -59,6 +59,7 @@ export function PlanPreview3D({
   autoRotate = true,
   hint,
   hideFurniture = false,
+  bare = false,
 }: {
   floors: ParsedFloorPlan[];
   activeIndex: number;
@@ -74,6 +75,8 @@ export function PlanPreview3D({
   hint?: string;
   /** Leave out the illustrative furniture. */
   hideFurniture?: boolean;
+  /** Only the 3D view: no hint line and no save button. */
+  bare?: boolean;
   /** Name of the saved picture, without .png. */
   fileName?: string;
 }) {
@@ -324,8 +327,9 @@ export function PlanPreview3D({
 
   return (
     <div className="relative">
-      <div ref={mount} className={`w-full ${heightClass} rounded-xl overflow-hidden border border-slate-200 bg-slate-100`} />
+      <div ref={mount} className={`w-full ${heightClass} ${bare ? '' : 'rounded-xl border border-slate-200'} overflow-hidden bg-slate-100`} />
       {error && <p role="status" className="absolute inset-0 flex items-center justify-center p-4 text-xs text-slate-600 text-center">{error}</p>}
+      {!bare && (
       <div className="flex items-start justify-between gap-3 px-1 pt-1.5">
         <p className="text-[11px] text-slate-500">{hint ?? t('preview3d.hint')}{hasFurniture ? ` ${t('preview3d.furniture')}` : ''}</p>
         <button
@@ -343,6 +347,7 @@ export function PlanPreview3D({
           {t('preview3d.save')}
         </button>
       </div>
+      )}
     </div>
   );
 }

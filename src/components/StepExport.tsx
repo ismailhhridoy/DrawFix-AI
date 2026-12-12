@@ -1,6 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { PrintReport } from './PrintReport';
+import { AuditRecordCard } from './AuditRecordCard';
+import { buildAuditRecord } from '../engine/auditRecord';
+import { divisionById } from '../engine/jurisdiction';
 import { buildMarkupPdf } from '../engine/markup';
 import { Bi, useLang } from '../i18n';
 import { jsPDF } from 'jspdf';
@@ -195,6 +198,16 @@ export function StepExport({
     doc.line(L, y + 1, L + W, y + 1);
     y += 5;
     doc.setTextColor(15, 23, 42);
+
+    const rec = buildAuditRecord(project, afterAudit, deltas);
+    const office = divisionById(localStorage.getItem('drawfix.division'));
+    para(
+      `Audit record: checked ${rec.checkedAt} | ${rec.engine} | rule set ${rec.ruleSet} | plan fingerprint ${rec.fingerprint} | approving office ${office.office} (${office.en}) | fixes approved by a person: ${rec.approvedFixes}`,
+      8,
+      0,
+      false,
+      3
+    );
 
     para('What this report is', 10, 0, true);
     para(
@@ -419,6 +432,8 @@ export function StepExport({
           </div>,
           document.body
         )}
+
+      <AuditRecordCard project={project} audit={afterAudit} deltas={deltas} />
 
       {/* One-Click RAJUK / FSCD Scrutiny Deficiency Memo */}
       <div className="bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-6 space-y-4">

@@ -17,9 +17,9 @@ import {
   Timer,
   Flame,
 } from 'lucide-react';
-import { requestRagQuery } from '../engine/aiFallback';
 import { AiReviewPanel } from './AiReviewPanel';
 import { usePersist } from '../ai/persist';
+import { AuditRecordCard } from './AuditRecordCard';
 import type { AiReview } from '../engine/aiReview';
 import {
   buildScrutinyObjectionSheetText,
@@ -29,7 +29,6 @@ import {
 import type {
   BuildingProject,
   ComplianceAudit,
-  RagQueryResponse,
   Violation,
 } from '../types/plan';
 import { Blueprint2D } from './Blueprint2D';
@@ -72,13 +71,6 @@ function matchesCategoryFilter(v: Violation, filter: CategoryFilter): boolean {
   );
 }
 
-const PRESET_QUESTIONS: MsgKey[] = [
-  'report.q1',
-  'report.q2',
-  'report.q3',
-  'report.q4',
-];
-
 export function StepReport({
   project,
   selectedFloorIndex,
@@ -107,9 +99,7 @@ export function StepReport({
   const [filterCategory, setFilterCategory] = useState<CategoryFilter>('all');
   const [filterFloor, setFilterFloor] = useState<number | 'all'>('all');
 
-  const [ragQuestion, setRagQuestion] = useState('');
-  const [ragLoading, setRagLoading] = useState(false);
-  const [ragResponse, setRagResponse] = useState<RagQueryResponse | null>(null);
+  const [, setAssistantOpen] = usePersist(`assistant:${project.id}:open`, false);
 
   const isMultiFloor = project.floors.length > 1;
   const activeFloor = project.floors[selectedFloorIndex] || project.floors[0];
@@ -143,16 +133,6 @@ export function StepReport({
     if (vf !== selectedFloorIndex) {
       onSelectFloor(vf);
     }
-  };
-
-  const handleAskRag = async (qText?: string) => {
-    const q = (qText ?? ragQuestion).trim();
-    if (!q || ragLoading) return;
-    if (qText) setRagQuestion(qText);
-    setRagLoading(true);
-    const res = await requestRagQuery(q, project, audit);
-    setRagResponse(res);
-    setRagLoading(false);
   };
 
   const m = audit.metrics;
@@ -665,101 +645,18 @@ export function StepReport({
             </div>
           </div>
 
-          {/* Question box over the reference notes */}
-          <div className="bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
-              <div className="flex items-center gap-2.5">
-                <BookOpen className="w-4 h-4 text-slate-600 shrink-0" />
-                <div>
-                  <h2 className="font-display text-sm font-bold text-slate-900">
-                    {t('report.lookup.title')}
-                  </h2>
-                  <p className="text-xs text-slate-500">
-                    {t('report.lookup.lead')}
-                  </p>
-                </div>
+          {/* Rule help is a chat on the right of every screen; this just opens it */}
+          <div className="bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-5 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <BookOpen className="w-4 h-4 text-slate-600 shrink-0" />
+              <div>
+                <h2 className="font-display text-sm font-bold text-slate-900">{t('report.lookup.title')}</h2>
+                <p className="text-xs text-slate-500">{t('report.lookup.lead')}</p>
               </div>
-              {ragResponse && (
-                <span className="text-[11px] font-mono text-slate-500">
-                  {t('report.lookup.matched')}
-                </span>
-              )}
             </div>
-
-            <div className="flex flex-wrap gap-1.5">
-              {PRESET_QUESTIONS.map((q) => (
-                <button
-                  key={q}
-                  type="button"
-                  disabled={ragLoading}
-                  onClick={() => void handleAskRag(t(q))}
-                  className="text-left text-[11px] px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-300 text-slate-700 cursor-pointer transition-colors disabled:opacity-50"
-                >
-                  {t(q)}
-                </button>
-              ))}
-            </div>
-
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                void handleAskRag();
-              }}
-              className="flex gap-2"
-            >
-              <input
-                type="text"
-                value={ragQuestion}
-                onChange={(e) => setRagQuestion(e.target.value)}
-                aria-label={t('report.lookup.placeholder')}
-                className="flex-1 bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 focus-visible:outline-2 focus-visible:outline-blue-700"
-              />
-              <button
-                type="submit"
-                disabled={ragLoading || !ragQuestion.trim()}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg cursor-pointer disabled:opacity-50 whitespace-nowrap"
-              >
-                <Send className="w-3.5 h-3.5" />
-                {ragLoading ? t('report.lookup.loading') : t('report.lookup.ask')}
-              </button>
-            </form>
-
-            {ragResponse && (
-              <div className="space-y-3 pt-1">
-                <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 space-y-2.5">
-                  <Bi
-                    className="text-xs sm:text-sm text-slate-900 leading-relaxed"
-                    en={ragResponse.answerEn}
-                    bn={ragResponse.answerBn}
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <div className="text-[11px] font-mono font-semibold text-slate-600">
-                    {t('report.notesUsed', { n: ragResponse.citations.length })}
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    {ragResponse.citations.map((c) => (
-                      <div
-                        key={c.id}
-                        className="rounded-lg border border-slate-200 bg-white p-3 space-y-1"
-                      >
-                        <div className="flex items-center justify-between gap-2 text-[11px] font-mono">
-                          <span className="font-bold text-blue-800 truncate">{c.clause}</span>
-                          <BasisBadge basis={c.basis} />
-                        </div>
-                        <div className="text-xs font-semibold text-slate-900">
-                          {uiLang === 'bn' ? REGULATORY_CORPUS.find((x) => x.id === c.id)?.titleBn || c.title : c.title}
-                        </div>
-                        <p className="text-[11px] text-slate-600 leading-snug line-clamp-3">
-                          {uiLang === 'bn' ? REGULATORY_CORPUS.find((x) => x.id === c.id)?.textBn || c.excerpt : c.excerpt}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
+            <button type="button" onClick={() => setAssistantOpen(true)} className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg cursor-pointer">
+              {t('assistant.button')}
+            </button>
           </div>
         </div>
       </div>
@@ -769,6 +666,7 @@ export function StepReport({
           <h2 id="report-more" className="font-display text-lg font-bold text-slate-900">{t('report.more.title')}</h2>
           <p className="text-sm text-slate-600">{t('report.more.lead')}</p>
         </div>
+        <AuditRecordCard project={project} audit={audit} deltas={[]} />
         <VersionCompare
           projectName={project.name}
           audit={audit}

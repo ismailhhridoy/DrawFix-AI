@@ -28,6 +28,7 @@ import {
 } from './engine/aiFallback';
 import type { ReviewerRole } from './engine/localIntelligence';
 import type { SavedVersion } from './components/VersionCompare';
+import { RuleAssistant } from './components/RuleAssistant';
 import type { ApprovedAiChanges } from './components/AiFixAgentPanel';
 import type {
   AppStep,
@@ -67,6 +68,12 @@ function inferFloorSortRank(fileName: string, fallbackIndex: number): {
     label: fallbackIndex === 0 ? 'GF' : `L${fallbackIndex + 1}`,
     name: fallbackIndex === 0 ? 'Ground Floor (0.0 m)' : `Level ${fallbackIndex + 1}`,
   };
+}
+
+/** `/?landing=v2` (or v2a to v2d) opens a film-first landing page; anything else is the original. */
+function landingVariant() {
+  const v = new URLSearchParams(window.location.search).get('landing');
+  return v === 'v2' || v === 'v2a' || v === 'v2b' || v === 'v2c' || v === 'v2d' ? v : 'v1';
 }
 
 export default function App() {
@@ -792,6 +799,7 @@ export default function App() {
             setActiveStep('permits');
           }}
           onChooseAudience={chooseAudience}
+          variant={landingVariant()}
         />
       )}
 
@@ -955,6 +963,7 @@ export default function App() {
         />
       )}
       </Suspense>
+      <RuleAssistant project={project} audit={enrichedAudit} />
     </div>
     </LangScope>
   );
