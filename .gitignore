@@ -11,4 +11,3 @@ data/
 __pycache__/
 *.pyc
 ml_service/artifacts/*.joblib
-ml_service/data/*.csv
