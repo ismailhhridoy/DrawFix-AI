@@ -1,0 +1,28 @@
+{
+  "rows": 2400,
+  "risk_rf_accuracy": 0.8,
+  "risk_rf_f1": 0.7967,
+  "viability_lr_accuracy": 0.755,
+  "top_risk_features": [
+    {
+      "feature": "safety_compliance_score",
+      "importance": 0.2049
+    },
+    {
+      "feature": "far_ratio_to_cap",
+      "importance": 0.137
+    },
+    {
+      "feature": "weekly_overtime_hrs",
+      "importance": 0.1295
+    },
+    {
+      "feature": "bim_clash_index",
+      "importance": 0.1284
+    },
+    {
+      "feature": "caab_ratio_to_cap",
+      "importance": 0.1258
+    }
+  ]
+}

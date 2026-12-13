@@ -3,8 +3,6 @@ import { useLang } from '../i18n';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { buildFurniture } from './furniture3d';
-import { floorTexture, soften } from './floors3d';
 import {
   ChevronDown,
   ChevronUp,
@@ -979,16 +977,13 @@ export function Viewport3D({
               ? 0xfde68a
               : 0xf8fafc;
 
-        // Rooms with no status colour get a wood, tile or concrete floor; selected and blocked rooms keep their colour.
-        const plainFloor = !isSelected && !ep?.blocked && room.taxonomy !== 'stair';
         const roomMesh = new THREE.Mesh(
           new THREE.ShapeGeometry(shape),
           new THREE.MeshStandardMaterial({
-            color: plainFloor ? soften(0xffffff) : baseColor,
-            map: plainFloor ? floorTexture(room.taxonomy) : null,
+            color: baseColor,
             roughness: 0.8,
             transparent: true,
-            opacity: isDimmed ? 0.25 : isSelected ? 0.88 : fIdx > 0 ? 0.56 : plainFloor ? 0.92 : 0.72,
+            opacity: isDimmed ? 0.25 : isSelected ? 0.88 : fIdx > 0 ? 0.56 : 0.72,
             polygonOffset: true,
             polygonOffsetFactor: -2,
             depthWrite: fIdx === 0,
@@ -1001,11 +996,6 @@ export function Viewport3D({
         roomMesh.userData.floorIndex = fIdx;
         floorGroup.add(roomMesh);
         refs.clickableRooms.push(roomMesh);
-      }
-
-      // Illustrative furniture on the floor being looked at (not in the drawing).
-      if (!isDimmed && fIdx === (floorFocus === 'all' ? 0 : floorFocus)) {
-        floorGroup.add(buildFurniture(floor, (x, y) => new THREE.Vector3(x - cx, 0, -(y - cz)), 0).group);
       }
 
       // Extruded Architectural Walls
@@ -1207,10 +1197,8 @@ export function Viewport3D({
         </div>
       )}
 
-      <p className="absolute bottom-3 left-4 z-10 text-[11px] text-slate-500 bg-white/80 px-2 py-1 rounded">{t('preview3d.furniture')}</p>
-
       {/* Minimal Top-Left Simulation Readout (solid backing, zero backdrop-blur) */}
-      <div className="absolute top-4 left-4 z-10 bg-white border border-slate-200/90 rounded-2xl px-4 py-3.5 space-y-1.5 max-w-sm shadow-[0_14px_34px_-18px_rgba(15,23,42,0.4)]">
+      <div className="absolute top-4 left-4 z-10 bg-white border border-slate-200/90 rounded-xl px-4 py-3.5 space-y-1.5 max-w-sm shadow-sm">
         <div className="flex items-center justify-between gap-4 text-[11px] font-mono text-slate-500">
           <span>
             {mode === 'before' ? t('v3d.asDrawn') : t('v3d.remediated')}
@@ -1271,6 +1259,11 @@ export function Viewport3D({
         )}
       </div>
 
+      {/* Top-Right Simulation Illustration Disclaimer */}
+      <div className="hidden md:block absolute top-4 right-4 z-10 bg-white border border-slate-200/90 rounded-lg shadow-xs px-3 py-1.5 text-[11px] font-mono text-slate-600 pointer-events-none">
+        {t('v3d.disclaimer')}
+      </div>
+
       {/* Collapsible Unified Bottom Control Dock */}
       <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center w-[min(980px,95vw)]">
         <button
@@ -1290,7 +1283,7 @@ export function Viewport3D({
         </button>
 
         {dockOpen && (
-          <div className="w-full bg-white border border-slate-200/90 rounded-2xl px-4 py-3 shadow-[0_14px_34px_-18px_rgba(15,23,42,0.4)] space-y-2.5">
+          <div className="w-full bg-white border border-slate-200/90 rounded-xl px-4 py-3 shadow-md space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               {/* Before / After Mode Segmented Switch */}
               <div className="flex items-center rounded-lg bg-slate-100 border border-slate-200 p-0.5 text-xs">

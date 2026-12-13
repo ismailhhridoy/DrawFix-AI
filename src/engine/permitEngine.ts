@@ -45,7 +45,7 @@ Ref: PLAN-2026-4182 / Scrutiny Round 1
 1. Bedroom / Sleeping Room Minimum Size: Verify that all sleeping rooms meet the 9.5 m2 minimum net floor area and 2.9 m minimum width requirement under BNBC Part 3.
 2. Natural Daylight & Ventilation: Confirm habitable rooms have exterior window openings for daylight and cross-ventilation.
 3. Egress & Passage Clear Width: East wing corridor pinch below 0.75 m clear width and stale dimension annotation must be corrected on the revised sheet.
-4. Locked or Narrow Exit Doors: One secondary fire exit door is marked locked/obstructed and exit width falls below 1.00 m; restore unobstructed exit discharge.
+4. Locked or Narrow Exit Doors: One secondary fire exit door is marked locked/obstructed and exit width falls below 0.90 m; restore unobstructed exit discharge.
 5. Plot Coverage & FAR Schedule: Submit signed FAR, MGC, and setback computation table matched to abutting road width before backcheck.`,
   },
   {
@@ -69,7 +69,7 @@ export function generatePermitChecklist(
   audit?: ComplianceAudit | null
 ): PermitChecklistItem[] {
   const totalHeightM = Number((input.floorsCount * input.storyHeightM).toFixed(1));
-  const isHighRise = totalHeightM > 33;
+  const isHighRise = totalHeightM > 20;
   const m = audit?.metrics;
 
   const findFail = (cat: Violation['category']) =>
@@ -135,7 +135,7 @@ export function generatePermitChecklist(
       title: 'Sleeping Room Minimum Area (9.5 m²) & Width (2.9 m)',
       requirement:
         'Every residential sleeping room must measure at least 9.5 m² net floor area with minimum width 2.9 m.',
-      citation: 'BNBC 2020, Part 3, Ch. 1, Sec 1.14.2.2',
+      citation: 'BNBC 2012, Part 3, Ch. 1, Sec 1.13.2.2',
       basis: 'verified',
       status: habViolation?.status === 'FAIL' ? 'action_needed' : passIfRan(ranNothing(/area, width and windows/i)),
       measuredNote: habViolation ? `${habViolation.roomName}: ${habViolation.measuredValue} ${habViolation.unit}` : undefined,
@@ -147,7 +147,7 @@ export function generatePermitChecklist(
       title: 'Habitable Room Daylight & Ventilation Openings (15%)',
       requirement:
         'Provide external window openings totaling at least 15% of net floor area (18% for kitchens).',
-      citation: 'BNBC 2020, Part 3, Ch. 1, Sec 1.19.6 / Table 3.1.12',
+      citation: 'BNBC 2012, Part 3, Ch. 1, Sec 1.17.6 / Table 3.1.12',
       basis: 'verified',
       // The engine only checks that a window touches each room. It does not measure the 15% opening area,
       // so this item can flag a problem but can never be marked ready by the tool.
@@ -180,7 +180,7 @@ export function generatePermitChecklist(
   items.push({
     id: 'chk-egress-doors',
     category: 'Fire & Life Safety',
-    title: 'Dual Unobstructed Exits & Minimum 1.00 m Exit Width',
+    title: 'Dual Unobstructed Exits & Minimum 0.90 m Exit Width',
     requirement:
       'Maintain at least two remote unlocked exits per floor and unobstructed clear exit door width.',
     citation: 'BNBC Part 4, Ch. 3 (Means of Escape — Advisory screening)',
@@ -192,10 +192,12 @@ export function generatePermitChecklist(
   items.push({
     id: 'chk-travel-passage',
     category: 'Fire & Life Safety',
-    title: `Travel Distance (${input.sprinklered ? 'Sprinklered limit' : '16 m Cabin Limit'}) & >= 0.75 m Passages`,
+    title: `Travel Distance (${input.sprinklered ? '<= 22.5 m Sprinklered' : '<= 16.0 m Cabin Limit'}) & >= 0.75 m Passages`,
     requirement:
       'Keep clear passages >= 0.75 m wide and walking travel paths within occupancy distance limits.',
-    citation: 'BNBC 2020, Part 3, Ch. 1, Sec 1.14.8.2; Part 4, Ch. 3, Table 4.3.8',
+    citation: input.sprinklered
+      ? 'BNBC 2012, Part 3, Ch. 1, Sec 1.13.8.2 (16 m cabin / 0.75 m passage); 22.5 m sprinklered value is a screening threshold'
+      : 'BNBC 2012, Part 3, Ch. 1, Sec 1.13.8.2',
     // 16 m (cabins) and 0.75 m are read in the BNBC text. The 22.5 m sprinklered figure is not.
     basis: input.sprinklered ? 'screening' : 'verified',
     status:
@@ -216,7 +218,7 @@ export function generatePermitChecklist(
     title: 'Staircase Headroom (>= 2.15 m), Handrail (>= 0.90 m) & 2R+T (610–648 mm)',
     requirement:
       'Annotate stair riser/tread schedule, minimum 2.15 m headroom, and >= 0.90 m handrail height on section drawings.',
-    citation: 'BNBC 2020, Part 3, Ch. 1, Sec 1.14.5',
+    citation: 'BNBC 2012, Part 3, Ch. 1, Sec 1.13.5',
     basis: 'verified',
     status: stairWarn ? 'action_needed' : 'verify',
     measuredNote: stairWarn ? stairWarn.description : 'Confirm if not explicitly labeled in DXF stair notes.',
@@ -227,10 +229,10 @@ export function generatePermitChecklist(
     items.push({
       id: 'chk-highrise-noc',
       category: 'Authority NOCs & Filing',
-      title: `High-Rise Special Clearances (${totalHeightM} m > 33 m threshold)`,
+      title: `High-Rise Special Clearances (${totalHeightM} m > 20 m threshold)`,
       requirement:
-        'A building with an occupied floor more than 33 m above ground is a high-rise under BNBC and brings in the additional fire provisions of Part 4.',
-      citation: 'BNBC 2020, Part 3, Ch. 2, Sec 2.4.4',
+        'A building more than 20 m above the adjacent road level is a high-rise under BNBC and brings in the additional fire provisions of Part 4.',
+      citation: 'BNBC 2012, Part 3, Ch. 1, Sec 1.2 (definition of high-rise)',
       basis: 'verified',
       status: 'action_needed',
       measuredNote: 'Height here is floors x declared storey height, not surveyed height above the road.',
@@ -357,8 +359,8 @@ export function buildDeterministicCorrectionPackage(params: {
     } else if (wordRe.habitability.test(lower)) {
       category = 'Habitability & Space';
       citedClause = /\b(windows?|daylight|ventilation)\b/.test(lower)
-        ? 'BNBC 2020, Part 3, Ch. 1, Sec 1.19.6'
-        : 'BNBC 2020, Part 3, Ch. 1, Sec 1.14.2.2';
+        ? 'BNBC 2012, Part 3, Ch. 1, Sec 1.17.6'
+        : 'BNBC 2012, Part 3, Ch. 1, Sec 1.13.2.2';
       if (matchedViolation) {
         cadEvidence = `Flagged in ${matchedViolation.roomName}: ${matchedViolation.measuredValue} ${matchedViolation.unit} vs. ${matchedViolation.comparator} ${matchedViolation.limitValue} ${matchedViolation.unit}.`;
         resolutionStatus = 'linked_to_cad_finding';
@@ -366,7 +368,7 @@ export function buildDeterministicCorrectionPackage(params: {
       }
     } else if (wordRe.stairGeometry.test(lower)) {
       category = 'Stair Safety';
-      citedClause = 'BNBC 2020, Part 3, Ch. 1, Sec 1.14.5';
+      citedClause = 'BNBC 2012, Part 3, Ch. 1, Sec 1.13.5';
       if (matchedViolation) {
         cadEvidence = `${matchedViolation.roomName}: ${matchedViolation.description}`;
         resolutionStatus = 'linked_to_cad_finding';

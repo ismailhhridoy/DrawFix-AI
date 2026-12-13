@@ -25,19 +25,12 @@ import { BasisBadge } from './shared';
 import { useLang } from '../i18n';
 import type { MsgKey } from '../i18n/en';
 
-import { SilentVideo } from './SilentVideo';
-import { HeroA, HeroB, HeroC, HeroD, Highlights } from './HeroVariants';
-import { FindMistakes } from './FindMistakes';
-
 interface LandingPageProps {
-  /** Opens a built-in sample as the given role. */
-  onOpenSample: (sample: SampleBuildingMeta, step: AppStep, role: 'architect' | 'officer') => void;
+  reviewerRole: ReviewerRole;
+  onChangeReviewerRole: (role: ReviewerRole) => void;
+  onOpenSample: (sample: SampleBuildingMeta, step: AppStep) => void;
   onGoToUpload: () => void;
   onGoToPermits: () => void;
-  /** Picks a role and opens the app. No sign-in. */
-  onChooseAudience: (a: 'architect' | 'officer') => void;
-  /** v2 opens with the product film as the first section; the live plan follows below it. */
-  variant?: 'v1' | 'v2' | 'v2a' | 'v2b' | 'v2c' | 'v2d';
 }
 
 const PROCESS_STEPS = [
@@ -72,7 +65,7 @@ function getRuleDomain(ruleId: string): MsgKey {
   ) {
     return 'landing.domain.zoning';
   }
-  if (ruleId.includes('bedroom') || ruleId.includes('habitable') || ruleId.includes('ventilation')) {
+  if (ruleId.includes('bedroom') || ruleId.includes('ventilation')) {
     return 'landing.domain.habitability';
   }
   if (ruleId.includes('stair')) {
@@ -108,17 +101,13 @@ const FAQ_ITEMS = [
 ];
 
 export function LandingPage({
+  reviewerRole,
+  onChangeReviewerRole,
   onOpenSample,
   onGoToUpload,
   onGoToPermits,
-  onChooseAudience,
-  variant = 'v1',
 }: LandingPageProps) {
   const { t, num, uiLang } = useLang();
-  // Only changes the live example on this page. The role for the app is chosen with the two big buttons.
-  const [heroRole, setHeroRole] = useState<ReviewerRole>('government');
-  // The live example opens on the product video (autoplay, muted); the interactive plan is one tap away.
-  const [heroView, setHeroView] = useState<'video' | 'plan'>(variant === 'v1' ? 'video' : 'plan');
   const [heroMode, setHeroMode] = useState<'before' | 'after'>('before');
   const [heroFloorIdx, setHeroFloorIdx] = useState(0);
   const [ruleFilter, setRuleFilter] = useState<'all' | RuleBasis>('all');
@@ -205,8 +194,67 @@ export function LandingPage({
   const filteredRules =
     ruleFilter === 'all' ? ruleList : ruleList.filter(([, r]) => r.basis === ruleFilter);
 
-  const liveCard = (
-    <>
+  return (
+    <div className="bg-white text-[#12111A]">
+      {/* 1. Hero Section with Interactive Architectural CAD Backdrop */}
+      <section className="relative bg-white pb-16 sm:pb-20 lg:pb-24">
+        <div className="relative overflow-hidden bg-[#0A1324] text-white pt-14 pb-36 sm:pt-20 sm:pb-44 lg:pt-24 lg:pb-52">
+          <HeroCadBackdrop />
+
+          <div className="relative z-10 max-w-[1180px] mx-auto px-4 sm:px-8">
+            <div className="max-w-4xl mx-auto text-center space-y-6">
+              <div className="flex flex-wrap items-center justify-center gap-2.5 text-sm font-medium text-blue-200/90">
+                <span>{t('landing.hero.tag1')}</span>
+                <span aria-hidden="true">·</span>
+                <span>{t('landing.hero.tag2')}</span>
+                <span aria-hidden="true">·</span>
+                <span>{t('landing.hero.tag3')}</span>
+              </div>
+
+              <h1 className="font-display text-[clamp(2.1rem,8.5vw,4.5rem)] sm:text-[clamp(2.65rem,5vw,4.5rem)] font-bold tracking-[-0.035em] leading-[1.05] text-white text-balance break-words">
+                {t('landing.hero.title1')}{' '}
+                <span className="text-[#60A5FA]">{t('landing.hero.title2')}</span>
+              </h1>
+
+              <p className="max-w-2xl mx-auto text-lg sm:text-xl text-slate-200/90 leading-relaxed">
+                {t('landing.hero.lead')}
+              </p>
+
+              <div className="pt-2 flex flex-wrap items-center justify-center gap-4">
+                {primaryBenchmark ? (
+                  <button
+                    type="button"
+                    onClick={() => onOpenSample(primaryBenchmark.sample, 'review')}
+                    className="inline-flex items-center gap-2 px-6 py-3.5 text-base font-semibold text-[#0A1324] bg-white hover:bg-blue-50 rounded-lg transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white whitespace-nowrap shrink-0 shadow-sm"
+                  >
+                    <FileCheck2 className="w-4 h-4 text-[#2563EB]" />
+                    {t('landing.hero.upload')}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={onGoToUpload}
+                    className="inline-flex items-center gap-2 px-6 py-3.5 text-base font-semibold text-[#0A1324] bg-white hover:bg-blue-50 rounded-lg transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white whitespace-nowrap shrink-0 shadow-sm"
+                  >
+                    <Upload className="w-4 h-4 text-[#2563EB]" />
+                    {t('landing.hero.upload')}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={onGoToUpload}
+                  className="inline-flex items-center gap-2 px-5 py-3.5 text-base font-semibold text-white bg-white/10 border border-white/20 hover:bg-white/15 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0 backdrop-blur-xs"
+                >
+                  <Upload className="w-4 h-4 text-white/70" />
+                  {t('nav.upload')}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="relative z-20 max-w-[1180px] mx-auto px-4 sm:px-8 -mt-24 sm:-mt-32 lg:-mt-36">
+          {/* Interactive CAD Inspection Viewport */}
           {primaryBenchmark && heroFloor && displayedHeroAudit && heroTriage && (
             <div className="rounded-[1.75rem] border border-[#12111A]/[0.10] bg-[#F4F5F7] p-3 sm:p-5 shadow-xl shadow-slate-900/10 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-3 px-2">
@@ -216,7 +264,7 @@ export function LandingPage({
                   </span>
                   <span aria-hidden="true">·</span>
                   <span className="font-mono tabular-nums">
-                    {heroRole === 'government'
+                    {reviewerRole === 'government'
                       ? t('landing.inspector.gov', { d: t(`triage.${heroTriage.disposition}` as MsgKey) })
                       : t('landing.inspector.arch', { f: displayedHeroAudit.failCount, w: displayedHeroAudit.warnCount })}
                   </span>
@@ -232,25 +280,12 @@ export function LandingPage({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <div className={`${variant !== 'v1' ? 'hidden' : 'inline-flex'} items-center gap-1 p-1 bg-white border border-[#12111A]/[0.08] rounded-lg`}>
-                    {(['video', 'plan'] as const).map((v) => (
-                      <button
-                        key={v}
-                        type="button"
-                        onClick={() => setHeroView(v)}
-                        className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${heroView === v ? 'bg-[#2563EB] text-white' : 'text-[#12111A]/65 hover:text-[#12111A]'}`}
-                      >
-                        {t(v === 'video' ? 'landing.view.video' : 'landing.view.plan')}
-                      </button>
-                    ))}
-                  </div>
-                  <div className={heroView === 'video' ? 'hidden' : 'contents'}>
                   <div className="inline-flex items-center gap-1 p-1 bg-white border border-[#12111A]/[0.08] rounded-lg">
                     <button
                       type="button"
-                      onClick={() => setHeroRole('architect')}
+                      onClick={() => onChangeReviewerRole('architect')}
                       className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                        heroRole === 'architect'
+                        reviewerRole === 'architect'
                           ? 'bg-[#12111A] text-white'
                           : 'text-[#12111A]/65 hover:text-[#12111A]'
                       }`}
@@ -259,9 +294,9 @@ export function LandingPage({
                     </button>
                     <button
                       type="button"
-                      onClick={() => setHeroRole('government')}
+                      onClick={() => onChangeReviewerRole('government')}
                       className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                        heroRole === 'government'
+                        reviewerRole === 'government'
                           ? 'bg-[#12111A] text-white'
                           : 'text-[#12111A]/65 hover:text-[#12111A]'
                       }`}
@@ -311,107 +346,23 @@ export function LandingPage({
                       {t('landing.mode.after')}
                     </button>
                   </div>
-                  </div>
                 </div>
               </div>
 
-              {heroView === 'video' ? (
-                <SilentVideo label={t('landing.video.title')} />
-              ) : (
               <Blueprint2D
                 plan={heroFloor}
                 violations={heroFindings}
                 escapePaths={displayedHeroAudit.escapePaths}
                 title={
-                  heroRole === 'government'
+                  reviewerRole === 'government'
                     ? t('landing.bp.gov', { floor: heroFloor.floorName || t('common.groundFloor'), d: heroTriage.dimensionTamperAlerts, n: heroFindings.length })
                     : `${heroFloor.floorName || t('common.groundFloor')} — ${heroMode === 'before' ? t('landing.bp.submitted') : t('landing.bp.validated')}`
                 }
                 mode={heroMode}
                 compact
               />
-              )}
             </div>
           )}
-    </>
-  );
-
-  return (
-    <div className="bg-white text-[#12111A]">
-      {variant === 'v2a' && <HeroA onChooseAudience={onChooseAudience} />}
-      {variant === 'v2b' && <HeroB onChooseAudience={onChooseAudience} backdrop={<HeroCadBackdrop />} />}
-      {variant === 'v2b' && <Highlights rules={ruleList.length} />}
-      {variant === 'v2b' && primaryBenchmark && <FindMistakes project={primaryBenchmark.project} audit={primaryBenchmark.before} fixedProject={primaryBenchmark.fixedProject} after={primaryBenchmark.after} deltas={primaryBenchmark.deltas} />}
-      {variant === 'v2c' && <HeroC onChooseAudience={onChooseAudience} />}
-      {variant === 'v2d' && <HeroD onChooseAudience={onChooseAudience} />}
-
-      {/* 1. Hero Section with Interactive Architectural CAD Backdrop */}
-      <section className={`relative bg-white pb-16 sm:pb-20 lg:pb-24 ${['v2a', 'v2b', 'v2c', 'v2d'].includes(variant) ? 'hidden' : ''}`}>
-        <div className={`relative overflow-hidden bg-[#0A1324] text-white ${variant === 'v2' ? 'pt-8 pb-24 sm:pt-12 sm:pb-28 lg:pb-32' : 'pt-14 pb-36 sm:pt-20 sm:pb-44 lg:pt-24 lg:pb-52'}`}>
-          <HeroCadBackdrop />
-
-          <div className={`relative z-10 mx-auto px-4 sm:px-8 ${variant === 'v2' ? 'max-w-[1480px] lg:px-12' : 'max-w-[1180px]'}`}>
-            <div className={variant === 'v2' ? 'grid lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.5fr)] gap-8 lg:gap-12 items-center text-center lg:text-left' : 'max-w-4xl mx-auto text-center'}>
-              <div className={variant === 'v2' ? 'space-y-4' : 'space-y-6'}>
-              <div className={`${variant === 'v2' ? 'hidden' : 'flex'} flex-wrap items-center justify-center gap-2.5 text-sm font-medium text-blue-200/90`}>
-                <span>{t('landing.hero.tag1')}</span>
-                <span aria-hidden="true">·</span>
-                <span>{t('landing.hero.tag2')}</span>
-                <span aria-hidden="true">·</span>
-                <span>{t('landing.hero.tag3')}</span>
-              </div>
-
-              <h1 className={`font-display ${variant === 'v2' ? 'text-[clamp(1.7rem,6vw,2.5rem)] sm:text-[clamp(2rem,3.4vw,3rem)]' : 'text-[clamp(2.1rem,8.5vw,4.5rem)] sm:text-[clamp(2.65rem,5vw,4.5rem)]'} font-bold tracking-[-0.035em] leading-[1.05] text-white text-balance break-words`}>
-                {t('landing.hero.title1')}{' '}
-                <span className="block text-[#60A5FA]">{t('landing.hero.title2')}</span>
-              </h1>
-
-              <p className={`max-w-2xl mx-auto ${variant === 'v2' ? 'lg:mx-0' : ''} text-slate-200/90 leading-relaxed ${variant === 'v2' ? 'text-base' : 'text-lg sm:text-xl'}`}>
-                {t('landing.hero.lead')}
-              </p>
-
-              <div className={`pt-1 grid grid-cols-1 sm:grid-cols-2 gap-3 mx-auto ${variant === 'v2' ? 'lg:mx-0' : ''} w-full ${variant === 'v2' ? 'max-w-[34rem]' : 'max-w-2xl gap-4'}`}>
-                <button
-                  type="button"
-                  onClick={() => onChooseAudience('officer')}
-                  className={`text-left rounded-2xl bg-white hover:bg-blue-50 text-[#0A1324] ${variant === 'v2' ? 'p-3' : 'p-5'} shadow-sm transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white`}
-                >
-                  <span className={`flex items-center gap-2 font-bold whitespace-nowrap ${variant === 'v2' ? 'text-[15px]' : 'text-lg'}`}>
-                    <ShieldAlert className="w-5 h-5 text-[#2563EB]" aria-hidden="true" />
-                    {t('audience.officer.btn')}
-                  </span>
-                  <span className={`mt-1 text-sm text-[#0A1324]/70 ${variant === 'v2' ? 'hidden' : 'block'}`}>{t('audience.officer.desc')}</span>
-                  <span className={`mt-3 items-center gap-1.5 text-sm font-semibold text-[#2563EB] ${variant === 'v2' ? 'hidden' : 'inline-flex'}`}>
-                    {t('audience.open')} <ArrowRight className="w-4 h-4" />
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onChooseAudience('architect')}
-                  className={`text-left rounded-2xl bg-white/10 hover:bg-white/15 border border-white/25 text-white ${variant === 'v2' ? 'p-3' : 'p-5'} backdrop-blur-xs transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white`}
-                >
-                  <span className={`flex items-center gap-2 font-bold whitespace-nowrap ${variant === 'v2' ? 'text-[15px]' : 'text-lg'}`}>
-                    <Building2 className="w-5 h-5 text-[#60A5FA]" aria-hidden="true" />
-                    {t('audience.architect.btn')}
-                  </span>
-                  <span className={`mt-1 text-sm text-white/75 ${variant === 'v2' ? 'hidden' : 'block'}`}>{t('audience.architect.desc')}</span>
-                  <span className={`mt-3 items-center gap-1.5 text-sm font-semibold text-[#93C5FD] ${variant === 'v2' ? 'hidden' : 'inline-flex'}`}>
-                    {t('audience.open')} <ArrowRight className="w-4 h-4" />
-                  </span>
-                </button>
-              </div>
-              </div>
-              {variant === 'v2' && (
-                <div className="rounded-2xl overflow-hidden border border-white/15 bg-[#12111A] p-1.5 shadow-2xl shadow-black/50">
-                  <SilentVideo label={t('landing.video.title')} />
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-
-        <div className={`relative z-20 max-w-[1180px] mx-auto px-4 sm:px-8 ${variant === 'v2' ? '-mt-14 sm:-mt-16' : '-mt-24 sm:-mt-32 lg:-mt-36'}`}>
-          {variant === 'v2' ? null : liveCard}
 
           {/* Quantitative Proof Bar */}
           <div className="mt-6 grid grid-cols-2 lg:grid-cols-4 border border-[#12111A]/[0.08] rounded-2xl bg-white/95 backdrop-blur-xs divide-y lg:divide-y-0 lg:divide-x divide-[#12111A]/[0.08]">
@@ -457,9 +408,8 @@ export function LandingPage({
         </div>
       </section>
 
-
       {/* 1b. Showcase: Three things to try */}
-      <section className={`bg-white py-16 sm:py-20 lg:py-24 px-4 sm:px-8 border-t border-[#12111A]/[0.06] ${variant === 'v1' ? '' : 'hidden'}`}>
+      <section className="bg-white py-16 sm:py-20 lg:py-24 px-4 sm:px-8 border-t border-[#12111A]/[0.06]">
         <div className="max-w-[1180px] mx-auto space-y-10">
           <div className="max-w-2xl space-y-2">
             <div className="text-sm font-mono font-semibold text-[#2563EB]">
@@ -508,7 +458,7 @@ export function LandingPage({
               {primaryBenchmark && (
                 <button
                   type="button"
-                  onClick={() => onOpenSample(primaryBenchmark.sample, 'report', heroRole === 'government' ? 'officer' : 'architect')}
+                  onClick={() => onOpenSample(primaryBenchmark.sample, 'report')}
                   className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-[#0A1324] bg-white hover:bg-blue-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap self-start"
                 >
                   Open demo in report view
@@ -713,6 +663,7 @@ export function LandingPage({
                 <button
                   type="button"
                   onClick={() => {
+                    onChangeReviewerRole('architect');
                     onGoToUpload();
                   }}
                   className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-[#12111A] hover:bg-[#2563EB] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
@@ -757,7 +708,8 @@ export function LandingPage({
                 <button
                   type="button"
                   onClick={() => {
-                    onOpenSample(primaryBenchmark.sample, 'report', 'officer');
+                    onChangeReviewerRole('government');
+                    onOpenSample(primaryBenchmark.sample, 'report');
                   }}
                   className="inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-[#12111A] bg-white hover:bg-[#60A5FA] hover:text-white rounded-lg transition-colors cursor-pointer self-start whitespace-nowrap"
                 >
@@ -785,14 +737,14 @@ export function LandingPage({
                 <p className="text-base text-[#12111A]/70 leading-relaxed">
                   <strong className="text-[#12111A]">যাচাই করা</strong> চিহ্নিত সীমাগুলো{' '}
                   <a href={BNBC_P3_SOURCE_URL} target="_blank" rel="noreferrer" className="text-[#2563EB] underline underline-offset-2">
-                    বিএনবিসি ২০২০ (খণ্ড ৩ ও ৪)-এর মূল পাঠ
+                    বিএনবিসি ২০১২ খণ্ড ৩, অধ্যায় ১-এর মূল পাঠ
                   </a>{' '}
                   থেকে হুবহু নেওয়া। <strong className="text-[#12111A]">স্ক্রিনিং</strong> চিহ্নিত সীমাগুলো প্রোটোটাইপ মান,
                   এখনও গেজেটের সঙ্গে মেলানো হয়নি; একজন লাইসেন্সধারী পর্যালোচককে এগুলো নিশ্চিত করতে হবে।
                 </p>
               ) : (
               <p className="text-base text-[#12111A]/70 leading-relaxed">
-                  Limits tagged <strong className="text-[#12111A]">Checked against the law</strong> are taken
+                  Limits tagged <strong className="text-[#12111A]">Verified</strong> are taken verbatim
                   from the{' '}
                   <a
                     href={BNBC_P3_SOURCE_URL}
@@ -800,10 +752,10 @@ export function LandingPage({
                     rel="noreferrer"
                     className="text-[#2563EB] underline underline-offset-2"
                   >
-                    BNBC 2020 gazette text (Part 3 and Part 4)
+                    BNBC 2012 Part 3, Chapter 1 source text
                   </a>
-                  . Limits tagged <strong className="text-[#12111A]">Estimate</strong> are not yet checked
-                  against the official gazette; a licensed reviewer must confirm them.
+                  . Limits tagged <strong className="text-[#12111A]">Screening</strong> are screening
+                  values not yet checked against the gazette; a licensed reviewer must confirm them.
                 </p>
               )}
             </div>

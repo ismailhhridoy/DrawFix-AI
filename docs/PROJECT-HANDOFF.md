@@ -459,10 +459,3 @@ Elevator pitch (current):
 - Say clearly: a screening aid, not an approval; which limits are verified; padlocks after approval are outside
   a drawing check.
 - Have one spare DXF tested end to end in case a judge asks "what if I upload mine".
-
-## Update 2026-12-12 (added; the text above is the 2026-11-19 state)
-
-- The rules now follow BNBC 2020, not 2012. `src/engine/rules.ts` holds 28 rules: 16 verified, 10 screening, 2 drawing checks. The "23 rules" and "12 of 23 are screening" lines above are out of date.
-- New verified rules: front open space (Sec 1.8.8.1), rear and side open space (Table 3.1.5, detached residential, plots over 134 m2), open area of at least 33% of the plot (Sec 1.8.4).
-- The searchable corpus (`corpus/imported.json`) holds 402 BNBC 2020 clauses from Part 3 Ch 1 and Part 4 Ch 2 to Ch 5. They are marked "not yet checked by a reviewer".
-- 182 tests pass. See `CLAUDE.md` update log and `RESEARCH.md` section 12 for detail.

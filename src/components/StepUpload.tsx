@@ -19,10 +19,7 @@ import type {
   OccupancyClass,
   ParsedFloorPlan,
 } from '../types/plan';
-import { DIVISIONS, useDivision, type DivisionId } from '../engine/jurisdiction';
-import { requestPlanImageReading } from '../engine/aiApi';
-import { buildPlanFromVision } from '../engine/visionPlan';
-import { useAiStatus } from './shared';
+import { VisionUpload } from './VisionUpload';
 
 interface StepUploadProps {
   activeProject: BuildingProject | null;
@@ -44,9 +41,6 @@ interface StepUploadProps {
   onLoadVisionPlan?: (plan: ParsedFloorPlan, occupancyClass: OccupancyClass) => void;
 }
 
-/** Lets the browser draw the status text before a long, blocking step starts. */
-const paint = () => new Promise<void>((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
-
 export function StepUpload({
   activeProject,
   onLoadDxfFiles,
@@ -56,21 +50,13 @@ export function StepUpload({
   onContinueToReview,
   onLoadVisionPlan,
 }: StepUploadProps) {
-  const { t, num, uiLang } = useLang();
+  const { t, num } = useLang();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const appendFloorInputRef = useRef<HTMLInputElement>(null);
   const [dragOver, setDragOver] = useState(false);
-  const [loadStatus, setLoadStatus] = useState<string | null>(null);
   const [showConventions, setShowConventions] = useState(false);
   const [occupancyClass, setOccupancyClass] = useState<OccupancyClass>('industrial_rmg');
-  // Typed as text and clamped when you leave the field: clamping on every key made 2.8 impossible to type.
-  const [storyText, setStoryText] = useState('3.2');
-  const storyHeightM = Math.min(6, Math.max(2.4, Number(storyText) || 3.2));
-  const [widthM, setWidthM] = useState('');
-  const [visionBusy, setVisionBusy] = useState(false);
-  const [visionError, setVisionError] = useState<string | null>(null);
-  const ai = useAiStatus();
-  const [division, setDivision] = useDivision();
+  const [storyHeightM, setStoryHeightM] = useState<number>(3.2);
   const [wallLayersInput, setWallLayersInput] = useState(
     DEFAULT_CONVENTIONS.wallLayers.join(', ')
   );
@@ -94,85 +80,35 @@ export function StepUpload({
     unitMode,
   });
 
-  /** A picture or PDF of one floor: the AI traces it, code scales it with the width you give. */
-  const handleImage = async (file: File) => {
-    const w = Number(widthM);
-    if (!Number.isFinite(w) || w <= 0) {
-      setVisionError(t('vision.needWidth'));
-      return;
-    }
-    setVisionBusy(true);
-    setVisionError(null);
-    try {
-      const reading = await requestPlanImageReading(file);
-      const plan = buildPlanFromVision(reading, {
-        realWidthM: w,
-        name: file.name.replace(/\.(png|jpe?g|webp|pdf)$/i, ''),
-        fileName: file.name,
-        occupancyClass,
-        floorIndex: 0,
-        floorLabel: 'GF',
-      });
-      onLoadVisionPlan?.(plan, occupancyClass);
-    } catch (err) {
-      setVisionError(err instanceof Error ? err.message : String(err));
-    } finally {
-      setVisionBusy(false);
-    }
-  };
-
   const handleFiles = async (fileList: FileList | File[]) => {
-    const all = Array.from(fileList);
-    const image = all.find((f) => /\.(png|jpe?g|webp|pdf)$/i.test(f.name));
-    if (image && !all.some((f) => f.name.toLowerCase().endsWith('.dxf'))) {
-      setVisionError(null);
-      await handleImage(image);
-      return;
-    }
     const dxfFiles = Array.from(fileList).filter((f) =>
       f.name.toLowerCase().endsWith('.dxf')
     );
     const targets = dxfFiles.length > 0 ? dxfFiles : Array.from(fileList);
     if (targets.length === 0) return;
 
-    try {
-      const mb = targets.reduce((s, f) => s + f.size, 0) / 1e6;
-      setLoadStatus(t('upload.reading', { mb: num(mb.toFixed(1)) }));
-      await paint();
-      const loaded = await Promise.all(
-        targets.map(async (f) => ({
-          dxfText: await f.text(),
-          fileName: f.name,
-        }))
-      );
-      setLoadStatus(t('upload.analysing'));
-      await paint();
-      onLoadDxfFiles({
-        files: loaded,
-        occupancyClass,
-        conventions: getConventions(),
-        storyHeightM,
-      });
-    } finally {
-      setLoadStatus(null);
-    }
+    const loaded = await Promise.all(
+      targets.map(async (f) => ({
+        dxfText: await f.text(),
+        fileName: f.name,
+      }))
+    );
+
+    onLoadDxfFiles({
+      files: loaded,
+      occupancyClass,
+      conventions: getConventions(),
+      storyHeightM,
+    });
   };
 
   const handleAppendFloorFile = async (file: File) => {
-    try {
-      setLoadStatus(t('upload.reading', { mb: num((file.size / 1e6).toFixed(1)) }));
-      await paint();
-      const text = await file.text();
-      setLoadStatus(t('upload.analysing'));
-      await paint();
-      onAddFloorDxf({
-        dxfText: text,
-        fileName: file.name,
-        conventions: getConventions(),
-      });
-    } finally {
-      setLoadStatus(null);
-    }
+    const text = await file.text();
+    onAddFloorDxf({
+      dxfText: text,
+      fileName: file.name,
+      conventions: getConventions(),
+    });
   };
 
   const handleAutoMapActiveLayers = async () => {
@@ -215,6 +151,7 @@ export function StepUpload({
       {/* Clean Step Header */}
       <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-slate-200/90 pb-6">
         <div className="space-y-1.5 max-w-2xl">
+          <p className="text-xs font-mono text-slate-500">{t('upload.kicker')}</p>
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 text-balance">
             {t('upload.title')}
           </h1>
@@ -232,7 +169,7 @@ export function StepUpload({
       {/* Main Action Grid: Multi-Floor Upload Dropzone + Sample Buildings */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
         {/* Upload Dropzone */}
-        <div className="lg:col-span-5 min-w-0 flex flex-col justify-between bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-4 sm:p-6 space-y-5">
+        <div className="lg:col-span-5 min-w-0 flex flex-col justify-between bg-white border border-slate-200/90 rounded-xl shadow-xs p-4 sm:p-6 space-y-5">
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
               <h2 className="font-display text-lg font-semibold text-slate-900">
@@ -248,19 +185,6 @@ export function StepUpload({
               </button>
             </div>
 
-            <label className="block text-xs">
-              <span className="text-slate-600 font-medium">{t('upload.division')}</span>
-              <select
-                value={division.id}
-                onChange={(e) => setDivision(e.target.value as DivisionId)}
-                className="mt-1 w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-900"
-              >
-                {DIVISIONS.map((d) => (
-                  <option key={d.id} value={d.id}>{uiLang === 'bn' ? d.bn : d.en} · {uiLang === 'bn' ? d.officeBn : d.office}</option>
-                ))}
-              </select>
-            </label>
-
             {/* Always-visible quick building profile */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
               <label className="block sm:col-span-2">
@@ -273,6 +197,9 @@ export function StepUpload({
                   <option value="industrial_rmg">{t('upload.occ.rmg')}</option>
                   <option value="residential">{t('upload.occ.res')}</option>
                   <option value="mixed">{t('upload.occ.mixed')}</option>
+                  <option value="mall">Shopping Mall (RAJUK Uttara Commercial F2)</option>
+                  <option value="market">Market / Super-Market (Mercantile F1)</option>
+                  <option value="school">School / Educational Campus (Occupancy B)</option>
                 </select>
               </label>
               <label className="block">
@@ -282,9 +209,10 @@ export function StepUpload({
                   step="0.1"
                   min="2.4"
                   max="6.0"
-                  value={storyText}
-                  onChange={(e) => setStoryText(e.target.value)}
-                  onBlur={() => setStoryText(String(storyHeightM))}
+                  value={storyHeightM}
+                  onChange={(e) =>
+                    setStoryHeightM(Math.max(2.4, Number(e.target.value) || 3.2))
+                  }
                   className="mt-1 w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 font-mono text-slate-900 tabular-nums"
                 />
               </label>
@@ -322,7 +250,7 @@ export function StepUpload({
               <input
                 ref={fileInputRef}
                 type="file"
-                accept=".dxf,image/png,image/jpeg,image/webp,application/pdf"
+                accept=".dxf"
                 multiple
                 className="hidden"
                 onChange={(e) => {
@@ -332,37 +260,6 @@ export function StepUpload({
                 }}
               />
             </div>
-
-            {onLoadVisionPlan && (
-              <label className="block text-xs">
-                <span className="text-slate-600 font-medium">{t('upload.imageWidth')}</span>
-                <input
-                  type="number"
-                  min={3}
-                  max={500}
-                  step={0.1}
-                  value={widthM}
-                  onChange={(e) => setWidthM(e.target.value)}
-                  placeholder="e.g. 24"
-                  className="mt-1 w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 font-mono text-slate-900 tabular-nums"
-                />
-                {!ai.aiConfigured && ai.checked && <span className="block mt-1 text-amber-700">{t('vision.needsAi')}</span>}
-              </label>
-            )}
-            {visionBusy && (
-              <div role="status" className="rounded-lg border border-blue-200 bg-blue-50 px-3.5 py-2.5 text-xs text-blue-900 flex items-center gap-2">
-                <span className="inline-block w-3.5 h-3.5 rounded-full border-2 border-blue-700 border-t-transparent animate-spin" aria-hidden="true" />
-                {t('vision.reading')}
-              </div>
-            )}
-            {visionError && <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-800">{visionError}</div>}
-
-            {loadStatus && (
-              <div role="status" className="rounded-lg border border-blue-200 bg-blue-50 px-3.5 py-2.5 text-xs text-blue-900 flex items-center gap-2">
-                <span className="inline-block w-3.5 h-3.5 rounded-full border-2 border-blue-700 border-t-transparent animate-spin" aria-hidden="true" />
-                {loadStatus}
-              </div>
-            )}
 
             {activeProject && (
               <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -480,7 +377,7 @@ export function StepUpload({
         </div>
 
         {/* Standard CAD Templates */}
-        <div className="lg:col-span-7 min-w-0 flex flex-col justify-between bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-4 sm:p-6 space-y-5">
+        <div className="lg:col-span-7 min-w-0 flex flex-col justify-between bg-white border border-slate-200/90 rounded-xl shadow-xs p-4 sm:p-6 space-y-5">
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
               <h2 className="font-display text-lg font-semibold text-slate-900">
@@ -546,6 +443,12 @@ export function StepUpload({
           </div>
         </div>
       </section>
+      {onLoadVisionPlan && (
+        <VisionUpload
+          occupancyClass={occupancyClass}
+          onPlanRead={(plan) => onLoadVisionPlan(plan, occupancyClass)}
+        />
+      )}
     </main>
   );
 }

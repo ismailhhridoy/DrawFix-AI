@@ -304,7 +304,7 @@ export function buildScrutinyTriage(
   audit: ComplianceAudit
 ): ScrutinyTriage {
   const totalHeightM = Number((project.floors.length * project.storyHeightM).toFixed(1));
-  const isHighRise = totalHeightM > 33;
+  const isHighRise = totalHeightM > 20;
   const dimensionTamperAlerts = audit.violations.filter(
     (v) => v.category === 'dimension_integrity'
   ).length;
@@ -345,7 +345,7 @@ export function buildScrutinyTriage(
   }
   if (isHighRise) {
     summaryPoints.push(
-      `High-rise statutory trigger: ${totalHeightM} m building height exceeds 33 m — requires FSCD high-rise clearance and protected fire lift / stair core.`
+      `High-rise statutory trigger: ${totalHeightM} m building height exceeds 20 m — requires FSCD high-rise clearance and protected fire lift / stair core.`
     );
   }
   if (zoningFlagCount > 0) {

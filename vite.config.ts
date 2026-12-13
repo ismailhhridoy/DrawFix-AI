@@ -13,17 +13,6 @@ export default defineConfig(() => {
         '@': path.resolve(root, '.'),
       },
     },
-    // Lazy screens import these; listing them stops the dev server from re-optimizing mid-session
-    // (which showed as "504 Outdated Optimize Dep" and a crashed screen).
-    optimizeDeps: {
-      include: [
-        'jspdf',
-        'three',
-        'three/addons/controls/OrbitControls.js',
-        'three/addons/environments/RoomEnvironment.js',
-        'dompurify',
-      ],
-    },
     server: {
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
-import { Header, SubSteps, stepsFor, type Audience } from './components/Header';
+import { Header, WORKSPACE_STEPS } from './components/Header';
 import { LangScope, useLang } from './i18n';
 import { LandingPage } from './components/LandingPage';
 import { StepUpload } from './components/StepUpload';
@@ -10,9 +10,11 @@ const Viewport3D = lazy(() => import('./components/Viewport3D').then((m) => ({ d
 const StepPermits = lazy(() => import('./components/StepPermits').then((m) => ({ default: m.StepPermits })));
 const AiFixAgentPanel = lazy(() => import('./components/AiFixAgentPanel').then((m) => ({ default: m.AiFixAgentPanel })));
 const StepExport = lazy(() => import('./components/StepExport').then((m) => ({ default: m.StepExport })));
+const CadStudioWorkspace = lazy(() => import('./components/CadStudioWorkspace').then((m) => ({ default: m.CadStudioWorkspace })));
+const MapDropWorkspace = lazy(() => import('./components/MapDropWorkspace').then((m) => ({ default: m.MapDropWorkspace })));
+const RajukPolicyDesk = lazy(() => import('./components/RajukPolicyDesk').then((m) => ({ default: m.RajukPolicyDesk })));
+const FireSafetyDesk = lazy(() => import('./components/FireSafetyDesk').then((m) => ({ default: m.FireSafetyDesk })));
 import { DEFAULT_CONVENTIONS, parseDxfString } from './engine/dxfParser';
-import { accountApi, type AccountUser } from './engine/accountApi';
-import { AccountDialog } from './components/AccountDialog';
 import { SAMPLE_BUILDINGS, type SampleBuildingMeta } from './engine/sampleDxf';
 import {
   applyBuildingRemediationFixes,
@@ -28,7 +30,6 @@ import {
 } from './engine/aiFallback';
 import type { ReviewerRole } from './engine/localIntelligence';
 import type { SavedVersion } from './components/VersionCompare';
-import { RuleAssistant } from './components/RuleAssistant';
 import type { ApprovedAiChanges } from './components/AiFixAgentPanel';
 import type {
   AppStep,
@@ -41,7 +42,6 @@ import type {
   RoomTaxonomy,
   SiteContext,
   ViolationExplanation,
-  DoorEntity,
 } from './types/plan';
 
 function inferFloorSortRank(fileName: string, fallbackIndex: number): {
@@ -70,12 +70,6 @@ function inferFloorSortRank(fileName: string, fallbackIndex: number): {
   };
 }
 
-/** `/?landing=v2` (or v2a to v2d) opens a film-first landing page; anything else is the original. */
-function landingVariant() {
-  const v = new URLSearchParams(window.location.search).get('landing');
-  return v === 'v2' || v === 'v2a' || v === 'v2b' || v === 'v2c' || v === 'v2d' || v === 'v1' ? v : 'v2b';
-}
-
 export default function App() {
   const { t, num } = useLang();
   const [activeStep, setActiveStep] = useState<AppStep>('landing');
@@ -83,26 +77,8 @@ export default function App() {
   useEffect(() => {
     setVisitedSteps((prev) => (prev.includes(activeStep) ? prev : [...prev, activeStep]));
   }, [activeStep]);
-  const [reviewerRole, setReviewerRole] = useState<ReviewerRole>('government');
-  // Picked on the landing page. No sign-in: it only decides which pages and switches are shown.
-  const [audience, setAudience] = useState<Audience | null>(null);
-  const [startupNotice, setStartupNotice] = useState<string | null>(null);
-  const roleSteps = stepsFor(audience);
+  const [reviewerRole, setReviewerRole] = useState<ReviewerRole>('architect');
   const [project, setProject] = useState<BuildingProject | null>(null);
-  // Accounts: null accountsOn means the server has none (header button hidden).
-  const [accountsOn, setAccountsOn] = useState(false);
-  const [accountUser, setAccountUser] = useState<AccountUser | null>(null);
-  const [accountOpen, setAccountOpen] = useState(false);
-  const [demoLogin, setDemoLogin] = useState(false);
-  const [cloudId, setCloudId] = useState<number | null>(null);
-  useEffect(() => {
-    void accountApi.me().then((r) => {
-      // The sign-in screens are built but hidden. Set VITE_SHOW_ACCOUNTS=1 at build time to show them.
-      setAccountsOn(import.meta.env.VITE_SHOW_ACCOUNTS === '1' && Boolean(r.data?.accounts));
-      setDemoLogin(Boolean(r.data?.demoLogin));
-      setAccountUser(r.data?.user ?? null);
-    });
-  }, []);
   const [selectedFloorIndex, setSelectedFloorIndex] = useState<number>(0);
   const [parseError, setParseError] = useState<string | null>(null);
 
@@ -453,25 +429,6 @@ export default function App() {
     const modeParam = params.get('mode') as 'before' | 'after' | null;
     const roomParam = params.get('room');
     const floorParam = params.get('floor');
-    const shareToken = params.get('share');
-
-    // A link an architect sent to a client: load the saved plan and open the Fixes page.
-    if (shareToken) {
-      void (async () => {
-        try {
-          const res = await fetch(`/api/share/${encodeURIComponent(shareToken)}`);
-          const body = (await res.json()) as { project?: BuildingProject };
-          if (!res.ok || !body.project) throw new Error('gone');
-          setAudience('architect');
-          setReviewerRole('architect');
-          activateProject(body.project, 'compare');
-        } catch {
-          setStartupNotice(t('share.invalid'));
-          handleLoadSampleBuilding(SAMPLE_BUILDINGS[0], 'landing');
-        }
-      })();
-      return;
-    }
 
     if (sampleId) {
       const sample = SAMPLE_BUILDINGS.find((s) => s.id === sampleId);
@@ -493,7 +450,7 @@ export default function App() {
     if (defaultBuilding) {
       handleLoadSampleBuilding(defaultBuilding, 'landing');
     }
-  }, [handleLoadSampleBuilding, activateProject]);
+  }, [handleLoadSampleBuilding]);
 
   const handleUpdateRoomTaxonomy = (roomId: string, taxonomy: RoomTaxonomy) => {
     setProject((prev) => {
@@ -565,19 +522,6 @@ export default function App() {
     setAiNarration(null);
   };
 
-  const handleAddDoors = (floorIdx: number, doors: DoorEntity[]) => {
-    setProject((prev) =>
-      prev
-        ? {
-            ...prev,
-            floors: prev.floors.map((fl, i) => (i === floorIdx ? { ...fl, doors: [...fl.doors, ...doors] } : fl)),
-          }
-        : prev
-    );
-    setExplanations({});
-    setAiNarration(null);
-  };
-
   const handleAutoMapLayers = useCallback(async () => {
     if (!project) return null;
     const allLayers = Array.from(new Set(project.floors.flatMap((f) => f.layersFound)));
@@ -645,33 +589,17 @@ export default function App() {
   };
 
   // The header button always offers the next step of the flow.
-  const chooseAudience = (a: Audience) => {
-    setAudience(a);
-    setReviewerRole(a === 'officer' ? 'government' : 'architect');
-    setActiveStep('upload');
-  };
-
-  // Switch role in place. Keeps the plan; if the page is not part of the other role's pages, go to the report.
-  const switchAudience = (a: Audience) => {
-    if (a === audience) return;
-    const next = stepsFor(a);
-    setAudience(a);
-    setReviewerRole(a === 'officer' ? 'government' : 'architect');
-    const allowed = next.steps.some((s) => s.id === activeStep) || (activeStep === 'permits' && next.showPermits);
-    if (!allowed) goToStep(project ? 'report' : 'upload');
-  };
-
-  const flowIndex = roleSteps.steps.findIndex((s) => s.id === activeStep);
+  const flowIndex = WORKSPACE_STEPS.findIndex((s) => s.id === activeStep);
   const nextStep: AppStep | null =
     activeStep === 'permits'
       ? 'report'
-      : flowIndex >= 0 && flowIndex < roleSteps.steps.length - 1
-        ? roleSteps.steps[flowIndex + 1].id
+      : flowIndex >= 0 && flowIndex < WORKSPACE_STEPS.length - 1
+        ? WORKSPACE_STEPS[flowIndex + 1].id
         : null;
 
   const handleHeaderPrimary = () => {
     if (activeStep === 'landing') {
-      chooseAudience('officer');
+      setActiveStep('upload');
       return;
     }
     if (!project) {
@@ -702,7 +630,7 @@ export default function App() {
   }, [project, simMode, simRoomId, simFloorFocus]);
 
   const nextLabel = nextStep
-    ? t(roleSteps.steps.find((s) => s.id === nextStep)?.label ?? 'nav.report')
+    ? t(WORKSPACE_STEPS.find((s) => s.id === nextStep)?.label ?? 'nav.report')
     : null;
   const primaryLabel =
     activeStep === 'landing'
@@ -711,7 +639,7 @@ export default function App() {
         ? t('app.primary.loadSample')
         : nextLabel
           ? t('app.primary.next', { step: nextLabel })
-          : null;
+          : t('app.primary.newPlan');
 
   const safeFloorIdx = project
     ? Math.max(0, Math.min(selectedFloorIndex, project.floors.length - 1))
@@ -719,7 +647,7 @@ export default function App() {
 
   return (
     <LangScope force={activeStep === 'landing' ? 'en' : undefined}>
-    <div className="min-h-screen flex flex-col bg-gradient-to-b from-[#EEF1F7] to-[#E4E9F2] text-slate-900">
+    <div className="min-h-screen flex flex-col bg-[#F4F6F9] text-slate-900">
       <Header
         activeStep={activeStep}
         hasPlan={Boolean(project)}
@@ -727,43 +655,24 @@ export default function App() {
         onSelectStep={goToStep}
         onPrimaryAction={handleHeaderPrimary}
         primaryActionLabel={primaryLabel}
-        onOpenAccount={accountsOn ? () => setAccountOpen(true) : undefined}
-        accountLabel={accountUser ? accountUser.name : t('account.signIn')}
-        audience={audience}
-        onSetAudience={switchAudience}
       />
-      {startupNotice && (
-        <div role="status" className="bg-amber-50 border-b border-amber-200 text-amber-900 text-sm px-4 py-2 flex items-center justify-between gap-3">
-          <span>{startupNotice}</span>
-          <button type="button" onClick={() => setStartupNotice(null)} className="text-xs font-semibold underline cursor-pointer">OK</button>
-        </div>
-      )}
-      {accountOpen && (
-        <AccountDialog
-          user={accountUser}
-          project={project}
-          cloudId={cloudId}
-          demoLogin={demoLogin}
-          onUser={setAccountUser}
-          onSaved={setCloudId}
-          onOpenProject={(p, id) => {
-            setCloudId(id);
-            activateProject(p, 'report');
-          }}
-          onClose={() => setAccountOpen(false)}
-        />
-      )}
 
       {/* Mobile compact step bar (workspace only) */}
-      {project && activeStep !== 'landing' && (
-        <div className="xl:hidden bg-white border-b border-slate-200 px-4 py-2 flex items-center gap-4 overflow-x-auto text-xs">
-          {[...roleSteps.groups.map((g, i) => [g.steps[0], `${num(i + 1)} ${t(g.label)}`, g.steps] as const), ...(roleSteps.showPermits ? [['permits' as AppStep, t('nav.permits'), ['permits' as AppStep]] as const] : [])].map(([id, label, groupSteps]) => (
+      {activeStep !== 'landing' && (
+        <div className="md:hidden bg-white border-b border-slate-200 px-4 py-2 flex items-center gap-4 overflow-x-auto text-xs">
+          {[
+            ['cad' as AppStep, t('nav.cad')] as const,
+            ['rajuk' as AppStep, t('nav.rajuk')] as const,
+            ['fire' as AppStep, t('nav.fire')] as const,
+            ...WORKSPACE_STEPS.map((st, i) => [st.id, `${num(i + 1)} ${t(st.label)}`] as const),
+            ['permits' as AppStep, t('nav.permits')] as const,
+          ].map(([id, label]) => (
             <button
               key={id}
               type="button"
               onClick={() => goToStep(id)}
               className={`whitespace-nowrap shrink-0 cursor-pointer ${
-                groupSteps.includes(activeStep)
+                activeStep === id
                   ? 'text-blue-700 font-semibold underline underline-offset-4'
                   : 'text-slate-600'
               }`}
@@ -772,10 +681,6 @@ export default function App() {
             </button>
           ))}
         </div>
-      )}
-
-      {project && activeStep !== 'landing' && (
-        <SubSteps activeStep={activeStep} hasPlan={Boolean(project)} onSelectStep={goToStep} audience={audience} />
       )}
 
       <Suspense
@@ -787,19 +692,11 @@ export default function App() {
       >
       {activeStep === 'landing' && (
         <LandingPage
-          onOpenSample={(sample, step, role) => {
-            setAudience(role);
-            setReviewerRole(role === 'officer' ? 'government' : 'architect');
-            handleLoadSampleBuilding(sample, step);
-          }}
-          onGoToUpload={() => chooseAudience('architect')}
-          onGoToPermits={() => {
-            setAudience('architect');
-            setReviewerRole('architect');
-            setActiveStep('permits');
-          }}
-          onChooseAudience={chooseAudience}
-          variant={landingVariant()}
+          reviewerRole={reviewerRole}
+          onChangeReviewerRole={setReviewerRole}
+          onOpenSample={(sample, step) => handleLoadSampleBuilding(sample, step)}
+          onGoToUpload={() => setActiveStep('upload')}
+          onGoToPermits={() => setActiveStep('permits')}
         />
       )}
 
@@ -841,6 +738,65 @@ export default function App() {
         />
       )}
 
+      {activeStep === 'cad' && (
+        <CadStudioWorkspace
+          project={project}
+          onUpdateProject={(next) => {
+            setProject(next);
+            setAiApproved(null);
+            setAiNarration(null);
+          }}
+          onSendToMap={(next) => {
+            setProject(next);
+            setActiveStep('rajuk');
+          }}
+          onSendToAudit={(next) => {
+            activateProject(next, 'report');
+          }}
+        />
+      )}
+
+      {activeStep === 'map' && (
+        <MapDropWorkspace
+          project={project}
+          onUpdateProject={(next) => setProject(next)}
+          onOpenInCad={(next) => {
+            setProject(next);
+            setActiveStep('cad');
+          }}
+          onRunAudit={(next) => {
+            activateProject(next, 'report');
+          }}
+        />
+      )}
+
+      {activeStep === 'rajuk' && (
+        <RajukPolicyDesk
+          activeProject={project}
+          onGenerateToCad={(next) => {
+            setProject(next);
+            setActiveStep('cad');
+          }}
+          onDropToMap={(next) => {
+            setProject(next);
+            setActiveStep('map');
+          }}
+          onRunCompliance={(next) => {
+            activateProject(next, 'report');
+          }}
+        />
+      )}
+
+      {activeStep === 'fire' && (
+        <FireSafetyDesk
+          project={project}
+          audit={enrichedAudit}
+          onLoadSample={(sample) => handleLoadSampleBuilding(sample, 'fire')}
+          onGoToUpload={() => setActiveStep('upload')}
+          onOpen3D={() => setActiveStep('simulate')}
+        />
+      )}
+
       {activeStep === 'review' && project && (
         <StepReview
           project={project}
@@ -853,7 +809,6 @@ export default function App() {
           onUpdateRoomTaxonomy={handleUpdateRoomTaxonomy}
           onUpdateSiteContext={handleUpdateSiteContext}
           onUpdateDoor={handleUpdateDoor}
-          onAddDoors={handleAddDoors}
           onAutoMapLayers={handleAutoMapLayers}
           onRunAiReconcile={() => void runAiLabels(project)}
           onConfirmAndAudit={handleConfirmAndAudit}
@@ -868,7 +823,6 @@ export default function App() {
           audit={enrichedAudit}
           reviewerRole={reviewerRole}
           onChangeReviewerRole={setReviewerRole}
-          roleLocked={audience !== null}
           explainingAi={explainingAi}
           onRefreshExplanations={() => baseAudit && void runAiExplanations(baseAudit)}
           onProceedToCompare={handleProceedToCompare}
@@ -916,7 +870,6 @@ export default function App() {
               )
             }
             onProceedTo3D={() => setActiveStep('simulate')}
-            hideSimulate={audience === 'officer'}
           />
         )}
 
@@ -957,13 +910,11 @@ export default function App() {
           deltas={remediation.deltas}
           reviewerRole={reviewerRole}
           onChangeReviewerRole={setReviewerRole}
-          roleLocked={audience !== null}
           shareUrl={shareUrl}
           onOpen3DView={() => setActiveStep('simulate')}
         />
       )}
       </Suspense>
-      <RuleAssistant project={project} audit={enrichedAudit} />
     </div>
     </LangScope>
   );

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Bi, useLang } from '../i18n';
 import type { MsgKey } from '../i18n/en';
 import { ruleName } from '../engine/rules';
@@ -14,13 +14,8 @@ import {
   RefreshCw,
   Send,
   ShieldAlert,
-  Timer,
-  Flame,
 } from 'lucide-react';
-import { AiReviewPanel } from './AiReviewPanel';
-import { usePersist } from '../ai/persist';
-import { AuditRecordCard } from './AuditRecordCard';
-import type { AiReview } from '../engine/aiReview';
+import { requestRagQuery } from '../engine/aiFallback';
 import {
   buildScrutinyObjectionSheetText,
   buildScrutinyTriage,
@@ -29,6 +24,7 @@ import {
 import type {
   BuildingProject,
   ComplianceAudit,
+  RagQueryResponse,
   Violation,
 } from '../types/plan';
 import { Blueprint2D } from './Blueprint2D';
@@ -42,13 +38,9 @@ interface StepReportProps {
   audit: ComplianceAudit;
   reviewerRole: ReviewerRole;
   onChangeReviewerRole: (role: ReviewerRole) => void;
-  /** The role was chosen on the landing page, so the switch is hidden. */
-  roleLocked?: boolean;
   explainingAi: boolean;
   onRefreshExplanations: () => void;
   onProceedToCompare: () => void;
-  /** Officers judge the plan; the Fixes page is the architect's job. */
-  hideFixes?: boolean;
   savedVersion: SavedVersion | null;
   onSaveVersion: () => void;
   onClearVersion: () => void;
@@ -71,6 +63,13 @@ function matchesCategoryFilter(v: Violation, filter: CategoryFilter): boolean {
   );
 }
 
+const PRESET_QUESTIONS: MsgKey[] = [
+  'report.q1',
+  'report.q2',
+  'report.q3',
+  'report.q4',
+];
+
 export function StepReport({
   project,
   selectedFloorIndex,
@@ -78,28 +77,25 @@ export function StepReport({
   audit,
   reviewerRole,
   onChangeReviewerRole,
-  roleLocked = false,
   explainingAi,
   onRefreshExplanations,
   onProceedToCompare,
-  hideFixes = false,
   savedVersion,
   onSaveVersion,
   onClearVersion,
 }: StepReportProps) {
-  const { t, num, uiLang, showEn, showBn } = useLang();
+  const { t, num, uiLang } = useLang();
   const [selectedViolationId, setSelectedViolationId] = useState<string | null>(
     audit.violations[0]?.id || null
   );
   const [clickedRoomId, setClickedRoomId] = useState<string | null>(null);
-  // The AI second opinion, shown on each finding. Kept outside this screen (see AiReviewPanel), per plan and findings.
-  const findingKey = audit.violations.map((v) => v.id).join();
-  const [aiReview] = usePersist<AiReview | null>(`review:${project.id}:${findingKey}:result`, null);
   const [filterSeverity, setFilterSeverity] = useState<'all' | 'FAIL' | 'WARN'>('all');
   const [filterCategory, setFilterCategory] = useState<CategoryFilter>('all');
   const [filterFloor, setFilterFloor] = useState<number | 'all'>('all');
 
-  const [, setAssistantOpen] = usePersist(`assistant:${project.id}:open`, false);
+  const [ragQuestion, setRagQuestion] = useState('');
+  const [ragLoading, setRagLoading] = useState(false);
+  const [ragResponse, setRagResponse] = useState<RagQueryResponse | null>(null);
 
   const isMultiFloor = project.floors.length > 1;
   const activeFloor = project.floors[selectedFloorIndex] || project.floors[0];
@@ -135,6 +131,16 @@ export function StepReport({
     }
   };
 
+  const handleAskRag = async (qText?: string) => {
+    const q = (qText ?? ragQuestion).trim();
+    if (!q || ragLoading) return;
+    if (qText) setRagQuestion(qText);
+    setRagLoading(true);
+    const res = await requestRagQuery(q, project, audit);
+    setRagResponse(res);
+    setRagLoading(false);
+  };
+
   const m = audit.metrics;
   const triage = buildScrutinyTriage(project, audit);
   const verifiedCount = audit.violations.filter((v) => v.basis === 'verified').length;
@@ -160,6 +166,12 @@ export function StepReport({
       {/* Header Strip */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-slate-200/90 pb-4">
         <div className="space-y-1">
+          <div className="text-xs font-mono text-slate-500">
+            {t('report.kicker')} · {project.name}
+            {isMultiFloor
+              ? ` · ${t('report.floorsHeight', { n: project.floors.length, h: num(project.floors.length * project.storyHeightM, 1) })}`
+              : ''}
+          </div>
           <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">
             {reviewerRole === 'government'
               ? t('report.title.gov')
@@ -168,7 +180,7 @@ export function StepReport({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          <div className={`${roleLocked ? 'hidden' : 'inline-flex'} items-center gap-1 p-1 bg-slate-200/70 rounded-lg text-xs`}>
+          <div className="inline-flex items-center gap-1 p-1 bg-slate-200/70 rounded-lg text-xs">
             <button
               type="button"
               onClick={() => onChangeReviewerRole('architect')}
@@ -207,103 +219,52 @@ export function StepReport({
       </div>
 
       {/* Plain answer first: what failed, what to look at, what to do next */}
-      {/* The one-line answer, before any numbers */}
-      {(() => {
-        const bad = audit.failCount > 0;
-        const warn = !bad && audit.warnCount > 0;
-        const tone = bad
-          ? 'bg-red-50 border-red-200 text-red-900'
-          : warn
-            ? 'bg-amber-50 border-amber-200 text-amber-900'
-            : 'bg-emerald-50 border-emerald-200 text-emerald-900';
-        const chip = bad ? 'bg-red-600' : warn ? 'bg-amber-500' : 'bg-emerald-600';
-        const Icon = bad ? ShieldAlert : warn ? AlertTriangle : CheckCircle2;
-        const headline = bad
-          ? t('report.verdict.bad', { n: audit.failCount })
-          : warn
-            ? t('report.verdict.warn', { n: audit.warnCount })
-            : t('report.verdict.ok');
-        const sub =
-          reviewerRole === 'government'
-            ? bad
-              ? t('report.verdict.gov.bad')
-              : t('report.verdict.gov.ok')
-            : bad
-              ? t('report.verdict.arch.bad')
-              : t('report.verdict.arch.ok');
-        return (
-          <div className={`rounded-2xl border px-5 py-4 flex items-center gap-4 ${tone}`} role="status">
-            <span className={`shrink-0 w-12 h-12 rounded-xl ${chip} text-white flex items-center justify-center`}>
-              <Icon className="w-6 h-6" aria-hidden="true" />
-            </span>
+      <div className="bg-white border border-slate-200/90 rounded-xl shadow-xs p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-baseline gap-x-8 gap-y-2 tabular-nums">
             <div>
-              <div className="font-display text-xl sm:text-2xl font-extrabold tracking-tight">{headline}</div>
-              <div className="text-sm opacity-90 mt-0.5">{sub}</div>
-            </div>
-          </div>
-        );
-      })()}
-
-      {/* Keyed on the findings, so an old review is dropped when the results change. */}
-      <AiReviewPanel key={findingKey} project={project} audit={audit} />
-
-      <div className="space-y-4">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 tabular-nums">
-          {[
-            { value: num(audit.failCount), label: t('report.sum.fail'), chip: 'bg-red-600', Icon: AlertOctagon, text: 'text-red-700' },
-            { value: num(audit.warnCount), label: t('report.sum.warn'), chip: 'bg-amber-500', Icon: AlertTriangle, text: 'text-amber-700' },
-            { value: num(audit.passedCount), label: t('report.sum.pass'), chip: 'bg-emerald-600', Icon: CheckCircle2, text: 'text-emerald-700' },
-          ].map(({ value, label, chip, Icon, text }) => (
-            <div
-              key={label}
-              className="bg-white border border-slate-200/70 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-5 flex flex-col justify-between gap-5 min-h-[132px]"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <span className="text-sm text-slate-600 leading-snug">{label}</span>
-                <span className={`shrink-0 w-10 h-10 rounded-xl ${chip} text-white flex items-center justify-center`}>
-                  <Icon className="w-5 h-5" aria-hidden="true" />
-                </span>
-              </div>
-              <span className={`font-display text-4xl font-extrabold tracking-tight ${text}`}>{value}</span>
-            </div>
-          ))}
-          <div className="rounded-2xl p-5 flex flex-col justify-between gap-5 min-h-[132px] text-white bg-gradient-to-br from-[#2563EB] to-[#1E3A8A] shadow-[0_14px_34px_-16px_rgba(37,99,235,0.7)]">
-            <div className="flex items-start justify-between gap-3">
-              <span className="text-sm text-blue-100 leading-snug">{t('report.sum.escape')}</span>
-              <span className="shrink-0 w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
-                <Flame className="w-5 h-5" aria-hidden="true" />
-              </span>
+              <span className="font-display text-3xl font-bold text-red-700">{num(audit.failCount)}</span>{' '}
+              <span className="text-sm text-slate-700">{t('report.sum.fail')}</span>
             </div>
             <div>
-              <span className="font-display text-4xl font-extrabold tracking-tight">
+              <span className="font-display text-3xl font-bold text-amber-700">{num(audit.warnCount)}</span>{' '}
+              <span className="text-sm text-slate-700">{t('report.sum.warn')}</span>
+            </div>
+            <div>
+              <span className="font-display text-3xl font-bold text-emerald-700">{num(audit.passedCount)}</span>{' '}
+              <span className="text-sm text-slate-700">{t('report.sum.pass')}</span>
+            </div>
+            <div>
+              <span className="font-display text-3xl font-bold text-slate-900">
                 {audit.worstEscapeSec > 0 ? t('common.seconds', { n: num(audit.worstEscapeSec, 1) }) : '—'}
-              </span>
+              </span>{' '}
+              <span className="text-sm text-slate-700">{t('report.sum.escape')}</span>
               {audit.trappedRoomCount > 0 && (
-                <div className="mt-1 text-sm font-semibold text-red-200">{t('report.trapped', { n: audit.trappedRoomCount })}</div>
+                <span className="ml-2 text-sm font-semibold text-red-700">
+                  {t('report.trapped', { n: audit.trappedRoomCount })}
+                </span>
               )}
             </div>
           </div>
-        </div>
-        <div className="bg-white border border-slate-200/70 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] px-5 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <p className="text-sm text-slate-600 max-w-3xl">
             {audit.failCount + audit.warnCount > 0 ? t('report.sum.help') : t('report.sum.helpClean')}
           </p>
-          {!hideFixes && audit.failCount + audit.warnCount > 0 && (
-            <button
-              type="button"
-              onClick={onProceedToCompare}
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-[#12111A] hover:bg-[#2563EB] rounded-xl cursor-pointer whitespace-nowrap shrink-0 transition-colors"
-            >
-              {t('report.seeFixes')}
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          )}
         </div>
+        {audit.failCount + audit.warnCount > 0 && (
+          <button
+            type="button"
+            onClick={onProceedToCompare}
+            className="inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded-lg cursor-pointer whitespace-nowrap shadow-xs shrink-0"
+          >
+            {t('report.seeFixes')}
+            <ArrowRight className="w-4 h-4" />
+          </button>
+        )}
       </div>
 
       {/* Per-Floor Summary Strip for Multi-Floor Buildings */}
       {isMultiFloor && audit.floorSummaries && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/90 bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] overflow-hidden">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/90 bg-white border border-slate-200/90 rounded-xl shadow-xs overflow-hidden">
           {audit.floorSummaries.map((fs) => {
             const isActive = fs.floorIndex === activeFloorIdx;
             return (
@@ -341,7 +302,7 @@ export function StepReport({
       {/* Split Workbench: Left Violation List + Right 2D Blueprint & RAG Copilot */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left List */}
-        <div className="lg:col-span-5 bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] overflow-hidden flex flex-col">
+        <div className="lg:col-span-5 bg-white border border-slate-200/90 rounded-xl shadow-xs overflow-hidden flex flex-col">
           <div className="px-4 py-3 border-b border-slate-200 bg-slate-50/80 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-semibold text-slate-900">
@@ -503,20 +464,6 @@ export function StepReport({
                       <BasisBadge basis={v.basis} />
                       <span>{v.citation}</span>
                     </div>
-                    {(() => {
-                      const ai = aiReview?.findings.find((f) => f.n === audit.violations.indexOf(v) + 1);
-                      if (!ai) return null;
-                      const chip = ai.verdict === 'real' ? 'bg-red-100 text-red-800' : ai.verdict === 'doubtful' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700';
-                      return (
-                        <div className="mt-2 flex items-start gap-2 text-xs rounded-lg bg-violet-50 border border-violet-100 px-2.5 py-1.5">
-                          <span className={`shrink-0 rounded-md px-1.5 py-0.5 font-semibold ${chip}`}>{t('aiReview.row')}: {t(`aiReview.${ai.verdict}`)}</span>
-                          <span className="text-slate-700">
-                            {showEn && <span className="block">{ai.reasonEn}</span>}
-                            {showBn && ai.reasonBn && <span className="block">{ai.reasonBn}</span>}
-                          </span>
-                        </div>
-                      );
-                    })()}
                   </button>
                 );
               })}
@@ -527,7 +474,7 @@ export function StepReport({
         {/* Right Interactive 2D Blueprint + Floor Switcher + Bilingual Explainer + RAG Copilot */}
         <div className="lg:col-span-7 space-y-4">
           {isMultiFloor && (
-            <div className="flex flex-wrap items-center justify-between gap-2 bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] px-4 py-2.5 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 bg-white border border-slate-200/90 rounded-xl shadow-xs px-4 py-2.5 text-xs">
               <span className="font-mono text-slate-600">
                 {t('report.bpView')} <strong>{activeFloor.floorName || activeFloor.floorLabel}</strong>
               </span>
@@ -557,7 +504,6 @@ export function StepReport({
             plan={activeFloor}
             violations={floorViolations}
             escapePaths={audit.escapePaths}
-            escapeColorLimitM={audit.metrics?.travelLimitM}
             selectedViolationId={selectedViolation?.id || null}
             selectedRoomId={selectedRoomOnFloor}
             onSelectViolation={(id) => {
@@ -574,7 +520,7 @@ export function StepReport({
           />
 
           {selectedViolation && (
-            <div className="bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-5 space-y-3">
+            <div className="bg-white border border-slate-200/90 rounded-xl shadow-xs p-5 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
                 <div className="text-xs font-mono text-slate-700">
                   {selectedViolation.floorLabel ? `[${selectedViolation.floorLabel}] ` : ''}
@@ -611,7 +557,7 @@ export function StepReport({
           )}
 
           {/* What the tool did and did not check */}
-          <div className="bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-5 space-y-3">
+          <div className="bg-white border border-slate-200/90 rounded-xl shadow-xs p-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-display text-sm font-bold text-slate-900">{t('report.trust.title')}</h2>
               <span className="text-[11px] font-mono text-slate-500">
@@ -645,18 +591,101 @@ export function StepReport({
             </div>
           </div>
 
-          {/* Rule help is a chat on the right of every screen; this just opens it */}
-          <div className="bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-5 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <BookOpen className="w-4 h-4 text-slate-600 shrink-0" />
-              <div>
-                <h2 className="font-display text-sm font-bold text-slate-900">{t('report.lookup.title')}</h2>
-                <p className="text-xs text-slate-500">{t('report.lookup.lead')}</p>
+          {/* Question box over the reference notes */}
+          <div className="bg-white border border-slate-200/90 rounded-xl shadow-xs p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+              <div className="flex items-center gap-2.5">
+                <BookOpen className="w-4 h-4 text-slate-600 shrink-0" />
+                <div>
+                  <h2 className="font-display text-sm font-bold text-slate-900">
+                    {t('report.lookup.title')}
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    {t('report.lookup.lead')}
+                  </p>
+                </div>
               </div>
+              {ragResponse && (
+                <span className="text-[11px] font-mono text-slate-500">
+                  {t('report.lookup.matched')}
+                </span>
+              )}
             </div>
-            <button type="button" onClick={() => setAssistantOpen(true)} className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg cursor-pointer">
-              {t('assistant.button')}
-            </button>
+
+            <div className="flex flex-wrap gap-1.5">
+              {PRESET_QUESTIONS.map((q) => (
+                <button
+                  key={q}
+                  type="button"
+                  disabled={ragLoading}
+                  onClick={() => void handleAskRag(t(q))}
+                  className="text-left text-[11px] px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-300 text-slate-700 cursor-pointer transition-colors disabled:opacity-50"
+                >
+                  {t(q)}
+                </button>
+              ))}
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void handleAskRag();
+              }}
+              className="flex gap-2"
+            >
+              <input
+                type="text"
+                value={ragQuestion}
+                onChange={(e) => setRagQuestion(e.target.value)}
+                placeholder={t('report.lookup.placeholder')}
+                className="flex-1 bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 focus-visible:outline-2 focus-visible:outline-blue-700"
+              />
+              <button
+                type="submit"
+                disabled={ragLoading || !ragQuestion.trim()}
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg cursor-pointer disabled:opacity-50 whitespace-nowrap"
+              >
+                <Send className="w-3.5 h-3.5" />
+                {ragLoading ? t('report.lookup.loading') : t('report.lookup.ask')}
+              </button>
+            </form>
+
+            {ragResponse && (
+              <div className="space-y-3 pt-1">
+                <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 space-y-2.5">
+                  <Bi
+                    className="text-xs sm:text-sm text-slate-900 leading-relaxed"
+                    en={ragResponse.answerEn}
+                    bn={ragResponse.answerBn}
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <div className="text-[11px] font-mono font-semibold text-slate-600">
+                    {t('report.notesUsed', { n: ragResponse.citations.length })}
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {ragResponse.citations.map((c) => (
+                      <div
+                        key={c.id}
+                        className="rounded-lg border border-slate-200 bg-white p-3 space-y-1"
+                      >
+                        <div className="flex items-center justify-between gap-2 text-[11px] font-mono">
+                          <span className="font-bold text-blue-800 truncate">{c.clause}</span>
+                          <BasisBadge basis={c.basis} />
+                        </div>
+                        <div className="text-xs font-semibold text-slate-900">
+                          {uiLang === 'bn' ? REGULATORY_CORPUS.find((x) => x.id === c.id)?.titleBn || c.title : c.title}
+                        </div>
+                        <p className="text-[11px] text-slate-600 leading-snug line-clamp-3">
+                          {uiLang === 'bn' ? REGULATORY_CORPUS.find((x) => x.id === c.id)?.textBn || c.excerpt : c.excerpt}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -666,7 +695,6 @@ export function StepReport({
           <h2 id="report-more" className="font-display text-lg font-bold text-slate-900">{t('report.more.title')}</h2>
           <p className="text-sm text-slate-600">{t('report.more.lead')}</p>
         </div>
-        <AuditRecordCard project={project} audit={audit} deltas={[]} />
         <VersionCompare
           projectName={project.name}
           audit={audit}
@@ -676,7 +704,7 @@ export function StepReport({
         />
 
         {/* Fast Scrutiny / Architect Validation Triage Strip */}
-        <div className="bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-4 sm:p-5 space-y-3">
+        <div className="bg-white border border-slate-200/90 rounded-xl shadow-xs p-4 sm:p-5 space-y-3">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div className="flex items-start gap-3">
               {reviewerRole === 'government' ? (
@@ -744,7 +772,7 @@ export function StepReport({
 
         {/* Zoning & Egress Capacity Scorecard */}
         {m && (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 divide-y lg:divide-y-0 sm:divide-x divide-slate-200/90 bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] overflow-hidden">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 divide-y lg:divide-y-0 sm:divide-x divide-slate-200/90 bg-white border border-slate-200/90 rounded-xl shadow-xs overflow-hidden">
             <div className="px-4 py-3.5">
               <div className="text-[11px] font-mono text-slate-500">{t('report.far')}</div>
               {m.plotAreaSqM > 0 ? (

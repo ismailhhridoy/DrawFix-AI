@@ -43,7 +43,7 @@ export function useAiStatus(): AiStatus {
 const BASIS_META = {
   verified: {
     label: 'Verified threshold',
-    title: 'The limit was read in the BNBC 2020 text (Part 3 or Part 4).',
+    title: 'The limit was read in the BNBC 2012 text (Part 3, Chapter 1).',
     cls: 'bg-emerald-50 text-emerald-800 border-emerald-200',
     Icon: BadgeCheck,
   },

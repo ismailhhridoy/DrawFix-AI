@@ -266,7 +266,7 @@ export function StepPermits({
       {tab === 'corrections' ? (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left: Corrections Input */}
-          <div className="lg:col-span-5 bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-5 space-y-4">
+          <div className="lg:col-span-5 bg-white border border-slate-200/90 rounded-xl shadow-xs p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <div className="flex items-center gap-2">
                 <FileText className="w-4 h-4 text-slate-600" />
@@ -329,7 +329,7 @@ export function StepPermits({
                 rows={11}
                 value={letterText}
                 onChange={(e) => setLetterText(e.target.value)}
-                aria-label="Paste numbered corrections items from your building department scrutiny letter"
+                placeholder="Paste numbered corrections items from your building department scrutiny letter..."
                 className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-xs font-mono text-slate-900 leading-relaxed focus-visible:outline-2 focus-visible:outline-blue-700"
               />
             </label>
@@ -358,7 +358,7 @@ export function StepPermits({
           {/* Right: Interpreted Package */}
           <div className="lg:col-span-7 space-y-5">
             {!pkg ? (
-              <div className="bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-8 text-center space-y-3">
+              <div className="bg-white border border-slate-200/90 rounded-xl shadow-xs p-8 text-center space-y-3">
                 <FileWarning className="w-8 h-8 text-slate-400 mx-auto" />
                 <h3 className="font-display text-base font-semibold text-slate-900">
                   {t('permits.ready')}
@@ -369,7 +369,7 @@ export function StepPermits({
               </div>
             ) : (
               <>
-                <div className="bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-5 space-y-4">
+                <div className="bg-white border border-slate-200/90 rounded-xl shadow-xs p-5 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
                     <h2 className="font-display text-base font-semibold text-slate-900">
                       Itemized objection breakdown ({pkg.items.length})
@@ -426,7 +426,7 @@ export function StepPermits({
                 </div>
 
                 {/* Resubmission Cover Letter */}
-                <div className="bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-5 space-y-3">
+                <div className="bg-white border border-slate-200/90 rounded-xl shadow-xs p-5 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
                     <h2 className="font-display text-base font-semibold text-slate-900">
                       {t('permits.coverLetter')}
@@ -467,7 +467,7 @@ export function StepPermits({
         /* Flow 2: Pre-Submission Permit Checklist */
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Parameters Panel */}
-          <div className="lg:col-span-4 bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-5 space-y-4">
+          <div className="lg:col-span-4 bg-white border border-slate-200/90 rounded-xl shadow-xs p-5 space-y-4">
             <h2 className="font-display text-base font-semibold text-slate-900 border-b border-slate-200 pb-3">
               {t('permits.profile')}
             </h2>
@@ -496,6 +496,9 @@ export function StepPermits({
               >
                 <option value="residential">Residential / Multi-Unit</option>
                 <option value="mixed">Commercial / Mixed-Use</option>
+                <option value="mall">Shopping Mall (RAJUK Uttara Commercial F2)</option>
+                <option value="market">Market / Super-Market (Mercantile F1)</option>
+                <option value="school">School / Educational Campus (Occupancy B)</option>
                 <option value="industrial_rmg">Industrial / RMG Factory</option>
               </select>
             </label>
@@ -565,13 +568,13 @@ export function StepPermits({
                 </strong>
               </span>
               <span className="font-mono text-slate-700">
-                {floorsCount * storyHeightM > 33 ? t('permits.highRise') : t('permits.standard')}
+                {floorsCount * storyHeightM > 20 ? t('permits.highRise') : t('permits.standard')}
               </span>
             </div>
           </div>
 
           {/* Generated Checklist */}
-          <div className="lg:col-span-8 bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-5 space-y-4">
+          <div className="lg:col-span-8 bg-white border border-slate-200/90 rounded-xl shadow-xs p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
               <div>
                 <h2 className="font-display text-base font-semibold text-slate-900">

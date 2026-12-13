@@ -19,7 +19,7 @@ async function waitUp(): Promise<void> {
 
 beforeAll(async () => {
   child = spawn('npx', ['tsx', 'server.ts'], {
-    env: { ...process.env, PORT: String(PORT), GEMINI_API_KEY: '', GEMINI_API_KEYS: '', NODE_ENV: 'development' },
+    env: { ...process.env, PORT: String(PORT), GEMINI_API_KEY: '', NODE_ENV: 'development' },
     stdio: 'ignore',
     // Own process group, so afterAll can stop npx *and* the tsx/node children it starts.
     detached: true,

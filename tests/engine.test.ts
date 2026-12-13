@@ -6,7 +6,7 @@ import {
   runBuildingAudit,
   CABIN_TRAVEL_LIMIT_M,
   MIN_PASSAGE_WIDTH_M,
-  travelLimitM,
+  SCREEN_TRAVEL_LIMIT_SPRINKLERED_M,
 } from '../src/engine/ruleEngine';
 import { RULES } from '../src/engine/rules';
 import { pointInPolygon, pointToSegmentDist, polygonArea } from '../src/engine/geometry';
@@ -41,18 +41,17 @@ function load(s: Sample): BuildingProject {
 // Regression baseline: values observed from the engine on the bundled sample buildings.
 // If a rule change moves these on purpose, update them and say why in the commit.
 const BASELINE: Record<string, { floors: number; fail: number; warn: number; worstSec: number }> = {
-  'gazipur-3story': { floors: 3, fail: 9, warn: 2, worstSec: 54.7 },
-  'gazipur-complex': { floors: 1, fail: 7, warn: 1, worstSec: 31.3 },
-  'mirpur-rmg': { floors: 1, fail: 6, warn: 1, worstSec: 24.7 },
-  'dhanmondi-res': { floors: 1, fail: 5, warn: 2, worstSec: 26.7 },
+  'gazipur-3story': { floors: 3, fail: 9, warn: 7, worstSec: 54.7 },
+  'gazipur-complex': { floors: 1, fail: 7, warn: 4, worstSec: 31.3 },
+  'mirpur-rmg': { floors: 1, fail: 6, warn: 2, worstSec: 24.7 },
+  'dhanmondi-res': { floors: 1, fail: 5, warn: 4, worstSec: 26.7 },
 };
 
 describe('rule constants', () => {
-  it('match the BNBC 2020 Sec 1.14.8.2 values', () => {
+  it('match the BNBC 2012 Sec 1.13.8.2 values', () => {
     expect(CABIN_TRAVEL_LIMIT_M).toBe(16);
     expect(MIN_PASSAGE_WIDTH_M).toBe(0.75);
-    expect(travelLimitM('residential', false)).toBe(45);
-    expect(travelLimitM('industrial_rmg', true)).toBe(120);
+    expect(SCREEN_TRAVEL_LIMIT_SPRINKLERED_M).toBe(22.5);
   });
 });
 

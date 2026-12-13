@@ -50,7 +50,7 @@ function audit(len: number, sprinklered = false) {
 describe('hand-checked hall plan', () => {
   it('reads the room area as length x 4 m', () => {
     expect(audit(10).floor.rooms[0].areaSqM).toBeCloseTo(40, 1);
-    expect(audit(130).floor.rooms[0].areaSqM).toBeCloseTo(520, 1);
+    expect(audit(36).floor.rooms[0].areaSqM).toBeCloseTo(144, 1);
   });
 
   it('finds the exit door', () => {
@@ -64,17 +64,17 @@ describe('hand-checked hall plan', () => {
     expect(a.violations.some((v) => /travel_distance/.test(v.ruleId))).toBe(false);
   });
 
-  it('a 130 m hall (centroid 65 m from the door) exceeds the 60 m industrial limit and measures about 65 m', () => {
-    const { audit: a } = audit(130);
+  it('a 36 m hall (centroid 18 m from the door) exceeds the 16 m limit and measures about 18 m', () => {
+    const { audit: a } = audit(36);
     const v = a.violations.find((x) => /travel_distance/.test(x.ruleId));
     expect(v, 'expected a travel-distance finding').toBeDefined();
-    expect(v!.measuredValue).toBeGreaterThan(64.5);
-    expect(v!.measuredValue).toBeLessThan(65.5);
-    expect(v!.limitValue).toBe(60);
+    expect(v!.measuredValue).toBeGreaterThan(17.5);
+    expect(v!.measuredValue).toBeLessThan(18.5);
+    expect(v!.limitValue).toBe(16);
   });
 
-  it('the same 65 m path is within the 120 m limit when sprinklers are declared', () => {
-    const { audit: a } = audit(130, true);
+  it('the same 18 m path is within the 22.5 m limit when sprinklers are declared', () => {
+    const { audit: a } = audit(36, true);
     expect(a.violations.some((v) => /travel_distance/.test(v.ruleId))).toBe(false);
   });
 

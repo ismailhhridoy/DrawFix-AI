@@ -20,7 +20,6 @@ import {
   pointToSegmentDist,
   polygonArea,
   segmentEnclosedRegions,
-  detectJambOpenings,
   type WallOpening,
 } from './geometry';
 
@@ -67,17 +66,6 @@ export function heuristicRoomTaxonomy(label: string): {
       confidence: 0.92,
       reason: `Matched Bangla label "${bnMatch.word}"`,
     };
-  }
-  // Short forms common on South Asian house plans. "UP"/"DN" mark a stair flight.
-  if (/^(up|dn|down)$/.test(s)) {
-    return { taxonomy: 'stair', confidence: 0.8, reason: 'Matched stair direction mark' };
-  }
-  // Checked before the corridor rule, so "LIVING HALL" is not read as a corridor.
-  if (/\bliving\b|\bkit\b|\bding\b|\bstudy\b/.test(s)) {
-    return { taxonomy: 'habitable', confidence: 0.9, reason: 'Matched living / kitchen / study label' };
-  }
-  if (/\bw\.\s?[cb]\b|\bv[ae]randah?\b|\bbalcony\b|\b(duct|duck)\b/.test(s)) {
-    return { taxonomy: 'utility', confidence: 0.85, reason: 'Matched washroom / veranda / duct label' };
   }
   if (/stair|সিঁড়ি|সিড়ি|step/.test(s)) {
     return {
@@ -213,9 +201,6 @@ function stripMtextFormatting(raw: string): string {
   return cleanDxfText(raw);
 }
 
-/** Plans larger than this (in metres) are refused: room finding would need an enormous grid. */
-const MAX_EXTENT_M = 400;
-
 export function parseDxfString(
   dxfText: string,
   options: {
@@ -228,8 +213,6 @@ export function parseDxfString(
     floorIndex?: number;
     floorLabel?: string;
     floorName?: string;
-    /** Internal: set when the drawing is being read again as millimetres. */
-    retriedAsMm?: boolean;
   }
 ): ParsedFloorPlan {
   // A DWG is binary and starts with "AC10xx". Architects mostly work in DWG, so say exactly how to get a DXF.
@@ -340,7 +323,6 @@ export function parseDxfString(
   const rawRoomPolys: Point2D[][] = [];
   const stairPolys: Point2D[][] = [];
   const stairLines: { a: Point2D; b: Point2D }[] = [];
-  const windowLines: { a: Point2D; b: Point2D }[] = [];
   const stairMetaTexts: { text: string; position: Point2D }[] = [];
   const texts: { text: string; position: Point2D; layer: string }[] = [];
   const dimensions: DimensionEntity[] = [];
@@ -380,8 +362,6 @@ export function parseDxfString(
         stairLines.push({ a: start, b: end });
       } else if (matchesLayer(layer, conventions.wallLayers)) {
         pushWall(start, end, layer);
-      } else if (matchesLayer(layer, conventions.windowLayers) || /^WIN/i.test(layer)) {
-        windowLines.push({ a: start, b: end });
       }
     } else if (ent.type === 'LWPOLYLINE' || ent.type === 'POLYLINE') {
       const verts = (anyEnt.vertices as IPoint[] | undefined) || [];
@@ -484,22 +464,9 @@ export function parseDxfString(
       `No wall lines were found. Layers in this file: ${Array.from(layersSet).join(', ') || 'none'}. Open "Layers & Height" and enter the name of the wall layer.`
     );
   }
-  const extentM = Math.max(maxX - minX, maxY - minY);
-  if (extentM > MAX_EXTENT_M) {
-    // A header that says feet or inches over a drawing made in millimetres is common. Try once as millimetres.
-    if (conventions.unitMode === 'auto' && !options.retriedAsMm) {
-      const asMm = parseDxfString(dxfText, {
-        ...options,
-        conventions: { ...options.conventions, unitMode: 'millimeters' },
-        retriedAsMm: true,
-      });
-      asMm.parseNotes.unshift(
-        `The file's unit setting would make the drawing ${(extentM / 1000).toFixed(1)} km wide, so it was read as millimetres.`
-      );
-      return asMm;
-    }
-    throw new Error(
-      `The drawing is ${Math.round(extentM)} m across, too large for a single building plan. The units may be wrong, or the file holds a site plan or several plans. In "Layers & Height" set the drawing unit, or export only the floor plan.`
+  if (maxX - minX > 400 || maxY - minY > 400) {
+    parseNotes.push(
+      'The drawing extent is larger than 400 m. The units may have been read wrongly, or the file holds more than one plan.'
     );
   }
 
@@ -584,29 +551,6 @@ export function parseDxfString(
       exitSource: 'none',
       widthSource: 'wall-gap',
     });
-  }
-  // No door blocks or swing arcs at all: read doorways from the gaps between wall jambs.
-  if (doors.length === 0) {
-    for (const o of detectJambOpenings(walls, windowLines)) {
-      openings.push(o);
-      doors.push({
-        id: '',
-        position: { ...o.center },
-        widthM: o.widthM,
-        rotationDeg: uprightAngle(o.angleDeg),
-        layer: 'detected',
-        blockName: `DOORWAY (${Math.round(o.widthM * 1000)} mm gap)`,
-        isExit: false,
-        isLocked: false,
-        exitSource: 'none',
-        widthSource: 'wall-gap',
-      });
-    }
-    if (doors.length > 0) {
-      parseNotes.push(
-        `The drawing has no door symbols. ${doors.length} doorways were read from gaps in the walls. Confirm them in Review.`
-      );
-    }
   }
   // Keep source order stable for ids.
   doors.forEach((d, i) => {

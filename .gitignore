@@ -8,8 +8,7 @@ coverage/
 data/
 .env*
 !.env.example
-# downloaded source documents (large; do not commit)
-corpus/pdf/
-
-# Remotion render output (the web video is copied to public/landing-demo.mp4)
-video/out/
+__pycache__/
+*.pyc
+ml_service/artifacts/*.joblib
+ml_service/data/*.csv

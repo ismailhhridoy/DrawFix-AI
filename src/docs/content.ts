@@ -98,7 +98,7 @@ export const SECTIONS: Section[] = [
     blocks: [
       { t: 'p', text: 'Closest competitor: Archistar AI PreCheck (Australia, US and Canada; a City of Austin contract in 2024). New in Bangladesh. DrawFix differs in four ways:' },
       { t: 'table', head: ['', 'Archistar AI PreCheck', 'DrawFix AI'], rows: [
-        ['Rules', 'Other jurisdictions', 'Bangladesh BNBC 2020 and Dhaka rules'],
+        ['Rules', 'Other jurisdictions', 'Bangladesh BNBC 2012 and Dhaka rules'],
         ['Language', 'English', 'English and Bangla'],
         ['Input', 'BIM models', '2D AutoCAD DXF drawings'],
         ['Trust', 'Not shown per finding', 'Verified, screening or drawing, on every finding'],

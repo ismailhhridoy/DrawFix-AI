@@ -56,8 +56,8 @@ export function buildTemplateExplanation(v: Violation): ViolationExplanation {
       );
     case 'bnbc_p4_exit_door_width':
       return t(
-        `${where}exit door "${v.roomName}" is ${m.toFixed(2)} m wide; the minimum is ${lim.toFixed(2)} m.`,
-        `"${v.roomName}" বহির্গমন দরজার প্রস্থ ${bn(m, 2)} মিটার; ন্যূনতম সীমা ${bn(lim, 2)} মিটার`,
+        `${where}exit door "${v.roomName}" is ${m.toFixed(2)} m wide; the screening minimum is ${lim.toFixed(2)} m.`,
+        `"${v.roomName}" বহির্গমন দরজার প্রস্থ ${bn(m, 2)} মিটার; প্রাথমিক ন্যূনতম সীমা ${bn(lim, 2)} মিটার`,
         v.fixSpec?.summary || `Widen the door to at least ${lim.toFixed(2)} m.`,
         `দরজার প্রস্থ কমপক্ষে ${bn(lim, 2)} মিটার করুন।`
       );
@@ -98,10 +98,10 @@ export function buildTemplateExplanation(v: Violation): ViolationExplanation {
       );
     case 'screen_travel_distance':
       return t(
-        `${where}the walking route from "${v.roomName}" to the nearest exit is ${m.toFixed(2)} m, over the ${lim.toFixed(0)} m maximum for this occupancy.`,
-        `"${v.roomName}" থেকে নিকটতম বহির্গমন পথের হাঁটা দূরত্ব ${bn(m, 2)} মিটার, যা এই ব্যবহারের সর্বোচ্চ ${bn(lim, 0)} মিটার সীমার বেশি`,
-        'Provide a nearer exit or stair.',
-        'কাছাকাছি বহির্গমন পথ বা সিঁড়ি রাখুন।'
+        `${where}the walking route from "${v.roomName}" to the nearest exit is ${m.toFixed(2)} m, over the ${lim.toFixed(1)} m screening reference. A reviewer should check the limit for this occupancy.`,
+        `"${v.roomName}" থেকে নিকটতম বহির্গমন পথের হাঁটা দূরত্ব ${bn(m, 2)} মিটার, যা ${bn(lim, 1)} মিটার স্ক্রিনিং সীমার বেশি; এই ব্যবহারের জন্য প্রযোজ্য সীমা পর্যালোচককে মিলিয়ে দেখতে হবে`,
+        'Check the travel-distance limit for this occupancy; consider a nearer exit.',
+        'এই ব্যবহারের জন্য প্রযোজ্য দূরত্বসীমা যাচাই করুন; প্রয়োজনে কাছাকাছি বহির্গমন পথ রাখুন।'
       );
     case 'bnbc_1.13.8.2_passage_width':
       return t(
@@ -289,7 +289,7 @@ export async function requestAiLabelReconciliation(
 }
 
 /** Document names that longer texts (answers, review note) may mention. Not measurements. */
-const REFERENCE_NAMES = ['BNBC 2020', 'BNBC 2020', 'Imarat Nirman Bidhimala 2008', 'Part 3', 'Part 4', 'Ch. 1', 'Ch. 3'];
+const REFERENCE_NAMES = ['BNBC 2012', 'BNBC 2020', 'Imarat Nirman Bidhimala 2008', 'Part 3', 'Part 4', 'Ch. 1', 'Ch. 3'];
 
 /** Numbers a sentence about this finding may contain: its own data and nothing else. */
 export function violationNumberSources(v: Violation): (string | number | undefined)[] {
@@ -469,8 +469,8 @@ function localLexicalRagSearch(question: string): RagClauseCitation[] {
 
 export async function requestRagQuery(
   question: string,
-  project?: BuildingProject | null,
-  audit?: ComplianceAudit | null
+  project: BuildingProject,
+  audit: ComplianceAudit
 ): Promise<RagQueryResponse> {
   const localCitations = localLexicalRagSearch(question);
   const fallback = queryLocalCorpus(question, project, audit);
@@ -481,9 +481,8 @@ export async function requestRagQuery(
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         question,
-        occupancyClass: project?.occupancyClass,
-        // No plan loaded (for example on the home page): the answer comes from the code notes alone.
-        projectContext: !project || !audit ? null : {
+        occupancyClass: project.occupancyClass,
+        projectContext: {
           name: project.name,
           floorCount: project.floors.length,
           totalHeightM: Number((project.floors.length * project.storyHeightM).toFixed(1)),
@@ -507,12 +506,15 @@ export async function requestRagQuery(
       const sources = [
         ...REFERENCE_NAMES,
         question,
-        ...(project ? [project.name, project.floors.length, project.floors.length * project.storyHeightM] : []),
+        project.name,
+        project.floors.length,
+        project.floors.length * project.storyHeightM,
         ...cites.flatMap((c) => [c.clause, c.title, c.excerpt]),
         ...REGULATORY_CORPUS.filter((c) => cites.some((x) => x.id === c.id)).map((c) => c.textBn),
-        ...(audit ? audit.violations.slice(0, 6).flatMap((v) => violationNumberSources(v)) : []),
-        ...(audit?.metrics ? Object.values(audit.metrics).filter((x): x is number => typeof x === 'number') : []),
-        ...(audit ? [audit.failCount, audit.warnCount] : []),
+        ...audit.violations.slice(0, 6).flatMap((v) => violationNumberSources(v)),
+        ...(audit.metrics ? Object.values(audit.metrics).filter((x): x is number => typeof x === 'number') : []),
+        audit.failCount,
+        audit.warnCount,
       ];
       return {
         answerEn: guardText(data.answerEn, fallback.answerEn, sources),
@@ -597,8 +599,8 @@ export function buildTemplateDeficiencyMemo(
     subjectEn: `Draft pre-submission review note: ${project.name}`,
     subjectBn: `দাখিলের আগের পর্যালোচনা নোটের খসড়া: ${project.name}`,
     decisionStatus,
-    memoBodyEn: `DRAFT, produced by DrawFix Ai. Not a RAJUK or Fire Service document and not an approval.\n\nResult: ${statusEn}\nProject: ${project.name} (${project.floors.length} floor${project.floors.length === 1 ? '' : 's'}, ${(project.floors.length * project.storyHeightM).toFixed(1)} m)\n${zoningLineEn}\n\nFindings (${beforeAudit.failCount} fail, ${beforeAudit.warnCount} warn; ${verifiedCount} on thresholds verified in BNBC 2020 Part 3, ${screeningCount} on screening thresholds):\n${topFindingsEn || 'None.'}\n\nNot checked:\n${skipped.join('\n') || '- Nothing skipped.'}\n\nWith the proposed changes applied to a copy of the geometry: ${afterAudit.failCount} fail, ${afterAudit.warnCount} warn.\n\nEvery number above was measured by code from the drawing. A qualified reviewer must confirm the findings and the screening thresholds before any decision.`,
-    memoBodyBn: `খসড়া, DrawFix Ai তৈরি করেছে। এটি রাজউক বা ফায়ার সার্ভিসের নথি নয় এবং কোনো অনুমোদন নয়।\n\nফলাফল: ${statusBn}\nপ্রকল্প: ${project.name} (${bn(project.floors.length)} তলা, ${bn(project.floors.length * project.storyHeightM, 1)} মিটার)\n${zoningLineBn}\n\nপর্যবেক্ষণ (${bn(beforeAudit.failCount)}টি ত্রুটি, ${bn(beforeAudit.warnCount)}টি সতর্কতা; ${bn(verifiedCount)}টি বিএনবিসি ২০২০ খণ্ড ৩-এ যাচাই করা সীমার ওপর, ${bn(screeningCount)}টি স্ক্রিনিং সীমার ওপর):\n${topFindingsBn || 'নেই।'}\n\nযা যাচাই করা হয়নি (কারণ ইংরেজিতে):\n${skippedBn.join('\n') || '- কিছুই বাদ যায়নি।'}\n\nপ্রস্তাবিত পরিবর্তন জ্যামিতির একটি অনুলিপিতে প্রয়োগ করার পর: ${bn(afterAudit.failCount)}টি ত্রুটি, ${bn(afterAudit.warnCount)}টি সতর্কতা।\n\nওপরের প্রতিটি সংখ্যা নকশা থেকে কোড দিয়ে মাপা। যেকোনো সিদ্ধান্তের আগে একজন যোগ্য পর্যালোচককে পর্যবেক্ষণ ও স্ক্রিনিং সীমা নিশ্চিত করতে হবে।`,
+    memoBodyEn: `DRAFT, produced by DrawFix Ai. Not a RAJUK or Fire Service document and not an approval.\n\nResult: ${statusEn}\nProject: ${project.name} (${project.floors.length} floor${project.floors.length === 1 ? '' : 's'}, ${(project.floors.length * project.storyHeightM).toFixed(1)} m)\n${zoningLineEn}\n\nFindings (${beforeAudit.failCount} fail, ${beforeAudit.warnCount} warn; ${verifiedCount} on thresholds verified in BNBC 2012 Part 3, ${screeningCount} on screening thresholds):\n${topFindingsEn || 'None.'}\n\nNot checked:\n${skipped.join('\n') || '- Nothing skipped.'}\n\nWith the proposed changes applied to a copy of the geometry: ${afterAudit.failCount} fail, ${afterAudit.warnCount} warn.\n\nEvery number above was measured by code from the drawing. A qualified reviewer must confirm the findings and the screening thresholds before any decision.`,
+    memoBodyBn: `খসড়া, DrawFix Ai তৈরি করেছে। এটি রাজউক বা ফায়ার সার্ভিসের নথি নয় এবং কোনো অনুমোদন নয়।\n\nফলাফল: ${statusBn}\nপ্রকল্প: ${project.name} (${bn(project.floors.length)} তলা, ${bn(project.floors.length * project.storyHeightM, 1)} মিটার)\n${zoningLineBn}\n\nপর্যবেক্ষণ (${bn(beforeAudit.failCount)}টি ত্রুটি, ${bn(beforeAudit.warnCount)}টি সতর্কতা; ${bn(verifiedCount)}টি বিএনবিসি ২০১২ খণ্ড ৩-এ যাচাই করা সীমার ওপর, ${bn(screeningCount)}টি স্ক্রিনিং সীমার ওপর):\n${topFindingsBn || 'নেই।'}\n\nযা যাচাই করা হয়নি (কারণ ইংরেজিতে):\n${skippedBn.join('\n') || '- কিছুই বাদ যায়নি।'}\n\nপ্রস্তাবিত পরিবর্তন জ্যামিতির একটি অনুলিপিতে প্রয়োগ করার পর: ${bn(afterAudit.failCount)}টি ত্রুটি, ${bn(afterAudit.warnCount)}টি সতর্কতা।\n\nওপরের প্রতিটি সংখ্যা নকশা থেকে কোড দিয়ে মাপা। যেকোনো সিদ্ধান্তের আগে একজন যোগ্য পর্যালোচককে পর্যবেক্ষণ ও স্ক্রিনিং সীমা নিশ্চিত করতে হবে।`,
     citedClauses,
     source: 'template',
   };

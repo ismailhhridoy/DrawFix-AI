@@ -9,7 +9,13 @@ export type RoomTaxonomy =
   | 'utility'
   | 'lobby';
 
-export type OccupancyClass = 'industrial_rmg' | 'residential' | 'mixed';
+export type OccupancyClass =
+  | 'industrial_rmg'
+  | 'residential'
+  | 'mixed'
+  | 'mall'
+  | 'market'
+  | 'school';
 
 export interface Point2D {
   x: number;
@@ -162,6 +168,16 @@ export interface ParsedFloorPlan {
   exitDetection?: 'block-name' | 'exterior-wall' | 'none';
 }
 
+export interface GeoPlacement {
+  lat: number;
+  lng: number;
+  rotationDeg: number;
+  scaleFactor: number;
+  sectorLabel?: string;
+  district?: string;
+  plotLabel?: string;
+}
+
 export interface BuildingProject {
   id: string;
   name: string;
@@ -169,6 +185,7 @@ export interface BuildingProject {
   occupancyClass: OccupancyClass;
   storyHeightM: number;
   siteContext?: SiteContext;
+  geoPlacement?: GeoPlacement;
   floors: ParsedFloorPlan[];
 }
 
@@ -375,6 +392,10 @@ export interface CorrectionPackage {
 
 export type AppStep =
   | 'landing'
+  | 'cad'
+  | 'map'
+  | 'rajuk'
+  | 'fire'
   | 'upload'
   | 'review'
   | 'report'

@@ -3,7 +3,6 @@ import { lazy, Suspense } from 'react';
 import App from './App.tsx';
 import './index.css';
 import { LangProvider } from './i18n';
-import { ErrorBoundary } from './components/ErrorBoundary';
 
 // /docs is its own page, loaded only when someone opens it, so the main app bundle does not grow.
 const DocsPage = lazy(() => import('./docs/DocsPage').then((m) => ({ default: m.DocsPage })));
@@ -15,10 +14,8 @@ createRoot(document.getElementById('root')!).render(
       <DocsPage />
     </Suspense>
   ) : (
-    <ErrorBoundary>
-      <LangProvider>
-        <App />
-      </LangProvider>
-    </ErrorBoundary>
+    <LangProvider>
+      <App />
+    </LangProvider>
   )
 );

@@ -1,0 +1,25 @@
+{
+  "dataset_rows": 3200,
+  "dhaka_zones_covered": 22,
+  "kaggle_dataset_loaded": false,
+  "cost_xgb_r2": 0.977,
+  "cost_xgb_mae_bdt_sqft": 126.3,
+  "approval_xgb_roc_auc": 0.8883,
+  "structural_rf_r2": 0.9947,
+  "feature_cols": [
+    "zone_idx",
+    "typology_idx",
+    "katha",
+    "road_ft",
+    "floors",
+    "story_h",
+    "cov_pct",
+    "dap_far_cap",
+    "caab_max_m",
+    "soil_pile_factor",
+    "mrt_tod",
+    "proposed_far",
+    "proposed_h",
+    "gfa_sqm"
+  ]
+}

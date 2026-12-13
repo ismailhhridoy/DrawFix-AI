@@ -934,11 +934,96 @@ export function generateGazipurLevel3Dxf(): string {
   return buildDxf(4, entities);
 }
 
+/**
+ * Bailey Road–style 4-storey single-stair building converted from residential
+ * to multi-floor restaurants & coaching centre:
+ *  - Only 1 narrow 1.05 m stair serving all floors
+ *  - Commercial Kitchen & LPG Cylinder Store directly adjacent to the only stair
+ *  - Locked rear exit on Ground Floor + narrow 0.78 m exit door
+ */
+export function generateBaileyRoadFloorDxf(floorKind: 'gf' | 'restaurant' | 'coaching'): string {
+  const isGf = floorKind === 'gf';
+  const mainLabel =
+    floorKind === 'gf'
+      ? 'GROUND-RETAIL-LOBBY'
+      : floorKind === 'restaurant'
+        ? 'RESTAURANT-DINING-HALL'
+        : 'COACHING-CLASSROOM-HALL';
+  const sideLabel =
+    floorKind === 'gf'
+      ? 'GAS-CYLINDER-ELEC-ROOM'
+      : floorKind === 'restaurant'
+        ? 'COMMERCIAL-KITCHEN-GAS'
+        : 'STORAGE-UTILITY-ROOM';
+
+  const entities: string[] = [
+    // Perimeter walls (18m x 14m)
+    dxfLine('WALL', 0, 0, 18, 0),
+    // East rear exit (locked on GF) at y=6.1..6.88 (0.78m narrow)
+    dxfLine('WALL', 18, 0, 18, 6.1),
+    dxfLine('WALL', 18, 6.88, 18, 14),
+    // North front exit on GF at x=1.5..2.35 (0.85m narrow)
+    ...(isGf
+      ? [dxfLine('WALL', 18, 14, 2.35, 14), dxfLine('WALL', 1.5, 14, 0, 14)]
+      : [dxfLine('WALL', 18, 14, 0, 14)]),
+    dxfLine('WALL', 0, 14, 0, 0),
+
+    // Single Stair Core (x=0..3.6, y=8.5..14)
+    dxfLine('WALL', 3.6, 8.5, 3.6, 14),
+    dxfLine('WALL', 0, 8.5, 2.5, 8.5),
+    dxfLine('WALL', 3.4, 8.5, 3.6, 8.5),
+
+    // Hazard Room (Kitchen / Gas / Electrical) sitting right next to the ONLY stair! (x=3.6..8.2, y=8.5..14)
+    dxfLine('WALL', 8.2, 8.5, 8.2, 14),
+    dxfLine('WALL', 3.6, 8.5, 5.2, 8.5),
+    dxfLine('WALL', 6.1, 8.5, 8.2, 8.5),
+
+    // Corridor pinch (y=7.2..8.5)
+    dxfLine('WALL', 0, 7.2, 6.5, 7.2),
+    dxfLine('WALL', 7.5, 7.2, 18, 7.2),
+
+    // Room polygons
+    dxfClosedPoly('ROOM-POLY', [[0, 0], [18, 0], [18, 7.2], [0, 7.2]]),
+    dxfClosedPoly('ROOM-POLY', [[0, 8.5], [3.6, 8.5], [3.6, 14], [0, 14]]),
+    dxfClosedPoly('ROOM-POLY', [[3.6, 8.5], [8.2, 8.5], [8.2, 14], [3.6, 14]]),
+    dxfClosedPoly('ROOM-POLY', [[8.2, 8.5], [18, 8.5], [18, 14], [8.2, 14]]),
+    dxfClosedPoly('ROOM-POLY', [[0, 7.2], [18, 7.2], [18, 8.5], [0, 8.5]]),
+
+    // Doors
+    ...(isGf
+      ? [
+          dxfInsert('DOOR', 'EXIT_FRONT_850', 1.92, 14, 180),
+          dxfInsert('DOOR', 'EXIT_REAR_LOCKED_780', 18, 6.49, 90),
+        ]
+      : []),
+    dxfInsert('DOOR', 'DOOR_900', 2.95, 8.5, 0),
+    dxfInsert('DOOR', 'DOOR_900', 5.65, 8.5, 0),
+    dxfInsert('DOOR', 'DOOR_1000', 7.0, 7.2, 0),
+
+    // Windows
+    dxfInsert('WINDOW', 'WIN_1800', 9.0, 0, 0),
+    dxfInsert('WINDOW', 'WIN_1800', 13.0, 14, 0),
+
+    // Single Narrow Stair (1.05m)
+    dxfClosedPoly('STAIR', [[0.4, 9.0], [3.2, 9.0], [3.2, 13.5], [0.4, 13.5]]),
+    dxfText('STAIR', 1.8, 11.2, 'STAIR-SINGLE HEADROOM=2.08 HANDRAIL=0.85 RISER=178 TREAD=255 WIDTH=1.05', 0.2),
+
+    // Room labels
+    dxfText('TEXT', 9.0, 3.6, mainLabel, 0.35),
+    dxfText('TEXT', 1.8, 12.2, 'STAIR-SINGLE', 0.28),
+    dxfText('TEXT', 5.9, 11.2, sideLabel, 0.28),
+    dxfText('TEXT', 13.1, 11.2, 'DINING-CABIN-ANNEX', 0.32),
+    dxfText('TEXT', 9.0, 7.85, 'CORR-MAIN', 0.28),
+  ];
+
+  return buildDxf(6, entities);
+}
+
 export interface SampleBuildingMeta {
-  id: 'gazipur-3story' | 'gazipur-complex' | 'mirpur-rmg' | 'dhanmondi-res';
+  id: 'gazipur-3story' | 'gazipur-complex' | 'mirpur-rmg' | 'dhanmondi-res' | 'bailey-road-conversion';
   name: string;
   subtitle: string;
-  occupancyClass: 'industrial_rmg' | 'residential';
+  occupancyClass: 'industrial_rmg' | 'residential' | 'mixed';
   storyHeightM: number;
   siteContext: SiteContext;
   summary: string;
@@ -952,6 +1037,54 @@ export interface SampleBuildingMeta {
 }
 
 export const SAMPLE_BUILDINGS: SampleBuildingMeta[] = [
+  {
+    id: 'bailey-road-conversion',
+    name: 'Bailey Road 4-Storey Commercial Conversion (Fire-Trap Demo)',
+    subtitle: '18.0 m × 14.0 m × 12.8 m (4 Floors · Single 1.05 m Stair · Kitchen/Gas Adjacent)',
+    occupancyClass: 'mixed',
+    storyHeightM: 3.2,
+    siteContext: {
+      plotAreaSqM: 380,
+      abuttingRoadWidthM: 9.1,
+      frontSetbackM: 1.5,
+      rearSetbackM: 1.5,
+      sideSetbackM: 1.0,
+      sprinklered: false,
+      zoneLabel: 'Bailey Road / Moghbazar Mixed Commercial Corridor, Dhaka',
+    },
+    summary:
+      'Residential-approved 4-storey single-stair building illegally converted into crowded restaurants & a coaching centre, with LPG/kitchen adjacent to the only stair and a locked rear exit.',
+    floors: [
+      {
+        floorIndex: 0,
+        floorLabel: 'GF',
+        floorName: 'Ground Floor — Retail & Gas/Elec Room (0.0 m)',
+        fileName: 'bailey_road_gf.dxf',
+        dxfContent: generateBaileyRoadFloorDxf('gf'),
+      },
+      {
+        floorIndex: 1,
+        floorLabel: 'L2',
+        floorName: 'Level 2 — Restaurant & Kitchen (+3.2 m)',
+        fileName: 'bailey_road_l2_restaurant.dxf',
+        dxfContent: generateBaileyRoadFloorDxf('restaurant'),
+      },
+      {
+        floorIndex: 2,
+        floorLabel: 'L3',
+        floorName: 'Level 3 — Restaurant & Kitchen (+6.4 m)',
+        fileName: 'bailey_road_l3_restaurant.dxf',
+        dxfContent: generateBaileyRoadFloorDxf('restaurant'),
+      },
+      {
+        floorIndex: 3,
+        floorLabel: 'L4',
+        floorName: 'Level 4 — Coaching Centre (+9.6 m)',
+        fileName: 'bailey_road_l4_coaching.dxf',
+        dxfContent: generateBaileyRoadFloorDxf('coaching'),
+      },
+    ],
+  },
   {
     id: 'gazipur-3story',
     name: 'Gazipur 3-Story RMG Building (GF + L2 + L3)',
@@ -1019,7 +1152,7 @@ export const SAMPLE_BUILDINGS: SampleBuildingMeta[] = [
               plotAreaSqM: 490,
               abuttingRoadWidthM: 7.5,
               frontSetbackM: 1.8,
-              rearSetbackM: 3.0,
+              rearSetbackM: 1.8,
               sideSetbackM: 1.25,
               sprinklered: false,
               zoneLabel: 'Dhanmondi Residential Zone (R2)',

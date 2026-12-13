@@ -1,4 +1,4 @@
-import { lazy, Suspense, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useLang } from '../i18n';
 import type { MsgKey } from '../i18n/en';
 import {
@@ -7,22 +7,12 @@ import {
   AlertTriangle,
   ArrowRight,
   Plus,
-  Layers,
-  BrickWall,
-  DoorOpen,
-  LayoutGrid,
-  Footprints,
-  Ruler,
   Trash2,
 } from 'lucide-react';
-import { computeRoomOccupantLoad, travelLimitM } from '../engine/ruleEngine';
+import { computeRoomOccupantLoad } from '../engine/ruleEngine';
 import { Blueprint2D } from './Blueprint2D';
-const PlanPreview3D = lazy(() => import('./PlanPreview3D').then((m) => ({ default: m.PlanPreview3D })));
-import { findDoorsWithAi } from '../engine/aiDoors';
-import { ReadinessCard } from './ReadinessCard';
 import type {
   BuildingProject,
-  DoorEntity,
   LayerConventions,
   RoomTaxonomy,
   SiteContext,
@@ -30,8 +20,6 @@ import type {
 
 interface StepReviewProps {
   project: BuildingProject;
-  /** Officers do not need the 3D view. */
-  hide3D?: boolean;
   selectedFloorIndex: number;
   onSelectFloor: (floorIdx: number) => void;
   onAddFloorDxf: (params: { dxfText: string; fileName: string }) => void;
@@ -41,7 +29,6 @@ interface StepReviewProps {
   onUpdateRoomTaxonomy: (roomId: string, taxonomy: RoomTaxonomy) => void;
   onUpdateSiteContext: (patch: Partial<SiteContext>) => void;
   onUpdateDoor: (doorId: string, patch: { isExit?: boolean; isLocked?: boolean }) => void;
-  onAddDoors: (floorIdx: number, doors: DoorEntity[]) => void;
   onAutoMapLayers: () => Promise<{
     conventions: LayerConventions;
     source: 'gemini' | 'heuristic';
@@ -65,7 +52,6 @@ const TAXONOMY_OPTIONS: { value: RoomTaxonomy; label: MsgKey }[] = [
 
 export function StepReview({
   project,
-  hide3D = false,
   selectedFloorIndex,
   onSelectFloor,
   onAddFloorDxf,
@@ -75,7 +61,6 @@ export function StepReview({
   onUpdateRoomTaxonomy,
   onUpdateSiteContext,
   onUpdateDoor,
-  onAddDoors,
   onAutoMapLayers,
   onRunAiReconcile,
   onConfirmAndAudit,
@@ -88,19 +73,6 @@ export function StepReview({
   const [showAllDoors, setShowAllDoors] = useState(false);
 
   const activeFloor = project.floors[selectedFloorIndex] || project.floors[0];
-  const [aiDoors, setAiDoors] = useState<{ floorId: string; state: 'busy' | 'off' | number } | null>(null);
-  const runAiDoors = async () => {
-    const floor = activeFloor;
-    const floorIdx = project.floors.indexOf(floor);
-    setAiDoors({ floorId: floor.id, state: 'busy' });
-    const found = await findDoorsWithAi(floor);
-    if (found?.length) {
-      onAddDoors(floorIdx, found);
-      setShowAllDoors(true);
-    }
-    setAiDoors({ floorId: floor.id, state: found ? found.length : 'off' });
-  };
-  const aiDoorState = aiDoors?.floorId === activeFloor.id ? aiDoors.state : null;
   const site: SiteContext = project.siteContext || {
     plotAreaSqM: 0,
     abuttingRoadWidthM: 0,
@@ -150,6 +122,10 @@ export function StepReview({
     <main className="w-full max-w-[1280px] mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200/90 pb-5">
         <div className="space-y-1.5">
+          <p className="text-xs font-mono text-slate-500">
+            {t('review.kicker', { n: project.floors.length })} ·{' '}
+            {activeFloor.sourceFileName}
+          </p>
           <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">
             {t('review.title')}
           </h1>
@@ -189,56 +165,54 @@ export function StepReview({
         </div>
       </div>
 
-      {/* 3D of the whole building first: the quickest way to see that the drawing was read */}
-      {!hide3D && (
-      <div className="bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-4 space-y-2">
-        <h2 className="font-display text-lg font-bold tracking-tight text-slate-900">{t('preview3d.heading')}</h2>
-        <p className="text-xs text-slate-600">{t('preview3d.title', { n: project.floors.length })}</p>
-        <Suspense fallback={<div role="status" className="h-[440px] flex items-center justify-center text-xs text-slate-500">{t('preview3d.loading')}</div>}>
-          <PlanPreview3D
-            floors={project.floors}
-            activeIndex={Math.max(0, project.floors.indexOf(activeFloor))}
-            storyHeightM={project.storyHeightM}
-            selectedRoomId={hoverRoomId}
-            heightClass="h-[440px]"
-          />
-        </Suspense>
-      </div>
-      )}
-
-      {/* What the drawing contains and who approves it, before any rule runs */}
-      <ReadinessCard project={project} />
-
       {/* Building-Wide Extracted Geometry Summary Strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 tabular-nums">
-        {[
-          { label: t('review.stat.floors'), value: `${num(project.floors.length)}F · ${num(project.floors.length * project.storyHeightM, 1)} m`, note: '', chip: 'bg-blue-600', Icon: Layers },
-          { label: t('review.stat.walls'), value: num(totalWalls), note: '', chip: 'bg-slate-700', Icon: BrickWall },
-          { label: t('review.stat.doors'), value: num(totalDoors), note: totalLocked > 0 ? t('review.nLocked', { n: totalLocked }) : '', noteClass: 'text-red-700', chip: 'bg-emerald-600', Icon: DoorOpen },
-          { label: t('review.stat.rooms'), value: num(totalRooms), note: '', chip: 'bg-violet-600', Icon: LayoutGrid },
-          { label: t('review.stat.stairs'), value: num(totalStairs), note: '', chip: 'bg-orange-500', Icon: Footprints },
-          { label: t('review.stat.dims'), value: num(totalDims), note: totalStaleDims > 0 ? t('review.nMismatch', { n: totalStaleDims }) : '', noteClass: 'text-amber-700', chip: 'bg-sky-600', Icon: Ruler },
-        ].map(({ label, value, note, noteClass, chip, Icon }) => (
-          <div
-            key={label}
-            className="bg-white border border-slate-200/70 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-4 flex flex-col justify-between gap-4 min-h-[112px]"
-          >
-            <div className="flex items-start justify-between gap-2">
-              <span className="text-xs text-slate-600 leading-snug">{label}</span>
-              <span className={`shrink-0 w-8 h-8 rounded-lg ${chip} text-white flex items-center justify-center`}>
-                <Icon className="w-4 h-4" aria-hidden="true" />
-              </span>
-            </div>
-            <div>
-              <span className="font-display text-xl sm:text-2xl font-extrabold text-slate-900 whitespace-nowrap">{value}</span>
-              {note && <div className={`text-xs font-medium ${noteClass ?? ''}`}>{note}</div>}
-            </div>
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 divide-y lg:divide-y-0 sm:divide-x divide-slate-200/90 bg-white border border-slate-200/90 rounded-xl shadow-xs overflow-hidden">
+        <div className="p-4">
+          <div className="text-xs text-slate-500">{t('review.stat.floors')}</div>
+          <div className="mt-1 font-mono text-lg font-semibold text-slate-900 tabular-nums">
+            {num(project.floors.length)}F · {num(project.floors.length * project.storyHeightM, 1)} m
           </div>
-        ))}
+        </div>
+        <div className="p-4">
+          <div className="text-xs text-slate-500">{t('review.stat.walls')}</div>
+          <div className="mt-1 font-mono text-lg font-semibold text-slate-900 tabular-nums">
+            {num(totalWalls)}
+          </div>
+        </div>
+        <div className="p-4">
+          <div className="text-xs text-slate-500">{t('review.stat.doors')}</div>
+          <div className="mt-1 font-mono text-lg font-semibold text-slate-900 tabular-nums">
+            {num(totalDoors)}{' '}
+            <span className="text-xs font-normal text-red-700">
+              {totalLocked > 0 ? t('review.nLocked', { n: totalLocked }) : ''}
+            </span>
+          </div>
+        </div>
+        <div className="p-4">
+          <div className="text-xs text-slate-500">{t('review.stat.rooms')}</div>
+          <div className="mt-1 font-mono text-lg font-semibold text-slate-900 tabular-nums">
+            {num(totalRooms)}
+          </div>
+        </div>
+        <div className="p-4">
+          <div className="text-xs text-slate-500">{t('review.stat.stairs')}</div>
+          <div className="mt-1 font-mono text-lg font-semibold text-slate-900 tabular-nums">
+            {num(totalStairs)}
+          </div>
+        </div>
+        <div className="p-4">
+          <div className="text-xs text-slate-500">{t('review.stat.dims')}</div>
+          <div className="mt-1 font-mono text-lg font-semibold text-slate-900 tabular-nums">
+            {num(totalDims)}{' '}
+            <span className="text-xs font-normal text-amber-700">
+              {totalStaleDims > 0 ? t('review.nMismatch', { n: totalStaleDims }) : ''}
+            </span>
+          </div>
+        </div>
       </div>
 
       {/* Floor Selector Tabs + Add Floor DXF Action */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-slate-200/90 rounded-xl shadow-xs px-4 py-3">
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-xs font-semibold text-slate-500 mr-1.5">{t('review.floorLevel')}</span>
           {project.floors.map((fl, idx) => {
@@ -310,7 +284,7 @@ export function StepReview({
       )}
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start [&>*]:min-w-0">
-        <div className="xl:col-span-5 space-y-2">
+        <div className="xl:col-span-5 xl:sticky xl:top-20 space-y-2">
           <Blueprint2D
             plan={activeFloor}
             selectedRoomId={hoverRoomId}
@@ -328,7 +302,7 @@ export function StepReview({
         </div>
 
       {/* Room Label Reconciliation Table for Selected Floor */}
-      <div className="xl:col-span-7 bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] overflow-hidden">
+      <div className="xl:col-span-7 bg-white border border-slate-200/90 rounded-xl shadow-xs overflow-hidden">
         <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
           <div className="text-sm font-semibold text-slate-900">
             [{activeFloor.floorLabel || 'GF'}] {t('review.roomsTitle')}
@@ -337,6 +311,9 @@ export function StepReview({
                 {t('review.toConfirm', { n: lowConfidence })}
               </span>
             )}
+          </div>
+          <div className="text-xs text-slate-500">
+            {aiSource === 'gemini' ? t('review.autoClassified') : t('review.geomMatched')} · {t('review.editable')}
           </div>
         </div>
 
@@ -414,7 +391,7 @@ export function StepReview({
       </div>
 
       {/* Doors and exits: the reviewer confirms which doors lead out */}
-      <div className="bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] overflow-hidden">
+      <div className="bg-white border border-slate-200/90 rounded-xl shadow-xs overflow-hidden">
         <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
           <div className="text-sm font-semibold text-slate-900">
             [{activeFloor.floorLabel || 'GF'}] {t('review.exitsTitle')}
@@ -427,19 +404,6 @@ export function StepReview({
                   ? t('review.exits.exterior')
                   : t('review.exits.none')}
             </span>
-            {aiDoorState !== null && aiDoorState !== 'busy' && (
-              <span role="status">
-                {aiDoorState === 'off' ? t('review.aiDoors.off') : t('review.aiDoors.found', { n: aiDoorState })}
-              </span>
-            )}
-            <button
-              type="button"
-              onClick={() => void runAiDoors()}
-              disabled={aiDoorState === 'busy'}
-              className="font-semibold text-blue-800 hover:underline cursor-pointer disabled:opacity-50"
-            >
-              {aiDoorState === 'busy' ? t('review.aiDoors.busy') : t('review.aiDoors.button')}
-            </button>
             {activeFloor.doors.length > keyDoors.length && (
               <button
                 type="button"
@@ -515,7 +479,7 @@ export function StepReview({
       </div>
 
       {/* Plot data: not in a floor plan, so the reviewer supplies it */}
-      <div className="bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-5 space-y-4">
+      <div className="bg-white border border-slate-200/90 rounded-xl shadow-xs p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="text-sm font-semibold text-slate-900">
@@ -538,7 +502,7 @@ export function StepReview({
               {t('review.site.sprinklers')}
               <span className="font-normal text-slate-500">
                 {' '}
-                {t('review.site.screenRef', { d: travelLimitM(project.occupancyClass, site.sprinklered) })}
+                {t('review.site.screenRef', { d: site.sprinklered ? 22.5 : 16 })}
               </span>
             </span>
           </label>
@@ -560,6 +524,7 @@ export function StepReview({
                 type="number"
                 min="0"
                 step={step}
+                placeholder={t('review.notEntered')}
                 value={numOrEmpty(site[key])}
                 onChange={(e) =>
                   onUpdateSiteContext({ [key]: Math.max(0, Number(e.target.value) || 0) })
@@ -573,7 +538,7 @@ export function StepReview({
 
       {/* Layers & Parse Audit Notes */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 [&>*]:min-w-0">
-        <div className="bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-5 space-y-2.5">
+        <div className="bg-white border border-slate-200/90 rounded-xl shadow-xs p-5 space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <div className="text-xs font-semibold text-slate-900">
               {t('review.layers', { n: activeFloor.layersFound.length })}{' '}
@@ -599,7 +564,7 @@ export function StepReview({
           )}
         </div>
 
-        <div className="bg-white border border-slate-200/90 rounded-2xl shadow-[0_10px_30px_-18px_rgba(15,23,42,0.28)] p-5 space-y-2.5">
+        <div className="bg-white border border-slate-200/90 rounded-xl shadow-xs p-5 space-y-2.5">
           <div className="text-xs font-semibold text-slate-900">
             {t('review.howRead', { f: activeFloor.floorLabel || 'GF' })}
           </div>

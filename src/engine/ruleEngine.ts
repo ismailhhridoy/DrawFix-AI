@@ -22,20 +22,13 @@ import { pointToSegmentDist } from './geometry';
 import { ruleDef } from './rules';
 import { toBnDigits as bn } from '../i18n/digits';
 
-/** Reference distance for cabins, read in BNBC 2020 Part 3 Sec 1.14.8.2. */
+/** Reference distance for cabins, read in BNBC 2012 Part 3 Sec 1.13.8.2. */
 export const CABIN_TRAVEL_LIMIT_M = 16.0;
-/** Maximum travel path in metres, [unsprinklered, sprinklered]. BNBC 2020 Part 4 Ch. 3, Table 4.3.8. */
-export const TRAVEL_LIMITS_M: Record<string, [number, number]> = {
-  industrial_rmg: [60, 120],
-  residential: [45, 60],
-  // Mixed use takes the stricter row.
-  mixed: [45, 60],
-};
-export function travelLimitM(occupancy: string, sprinklered: boolean): number {
-  return (TRAVEL_LIMITS_M[occupancy] ?? TRAVEL_LIMITS_M.mixed)[sprinklered ? 1 : 0];
-}
+/** Screening values for other rooms. Not verified against BNBC Part 4. */
+export const SCREEN_TRAVEL_LIMIT_M = 16.0;
+export const SCREEN_TRAVEL_LIMIT_SPRINKLERED_M = 22.5;
 export const MIN_PASSAGE_WIDTH_M = 0.75;
-export const SCREEN_EXIT_DOOR_WIDTH_M = 1.0;
+export const SCREEN_EXIT_DOOR_WIDTH_M = 0.9;
 
 /** Assumed occupant-load factors (m² per person). Screening values only. */
 export function computeRoomOccupantLoad(room: RoomEntity): number {
@@ -75,11 +68,18 @@ function countWindowsNearRoom(room: RoomEntity, floor: ParsedFloorPlan): number 
 function lookupMaxAllowedFar(roadWidthM: number, occupancyClass: BuildingProject['occupancyClass']): number {
   const base =
     roadWidthM < 6.0 ? 2.5 : roadWidthM < 9.0 ? 3.0 : roadWidthM < 12.0 ? 3.25 : roadWidthM < 18.0 ? 3.5 : 4.25;
-  return occupancyClass === 'industrial_rmg' ? Math.min(base, 3.5) : base;
+  if (occupancyClass === 'industrial_rmg') return Math.min(base, 3.5);
+  if (occupancyClass === 'mall') return roadWidthM >= 18.0 ? 5.25 : roadWidthM >= 12.0 ? 4.25 : 3.5;
+  if (occupancyClass === 'market') return roadWidthM >= 12.0 ? 3.75 : 3.0;
+  if (occupancyClass === 'school') return roadWidthM >= 12.0 ? 3.25 : 2.75;
+  return base;
 }
 
 function lookupMaxAllowedMgc(plotAreaSqM: number, occupancyClass: BuildingProject['occupancyClass']): number {
   if (occupancyClass === 'industrial_rmg') return 60;
+  if (occupancyClass === 'school') return 45; // RAJUK Uttara Institutional: 45% max MGC + mandatory playground
+  if (occupancyClass === 'mall') return plotAreaSqM >= 1000 ? 55 : 60;
+  if (occupancyClass === 'market') return 60;
   return plotAreaSqM <= 335 ? 62.5 : 60;
 }
 
@@ -115,7 +115,7 @@ function stamp(v: Violation): Violation {
  */
 export function runBuildingAudit(project: BuildingProject): ComplianceAudit {
   const sprinklered = Boolean(project.siteContext?.sprinklered);
-  const screenLimitM = travelLimitM(project.occupancyClass, sprinklered);
+  const screenLimitM = sprinklered ? SCREEN_TRAVEL_LIMIT_SPRINKLERED_M : SCREEN_TRAVEL_LIMIT_M;
   const notChecked: NotChecked = [];
   const violations: Violation[] = [];
   const escapePaths: Record<string, EscapePathResult> = {};
@@ -204,7 +204,7 @@ export function runBuildingAudit(project: BuildingProject): ComplianceAudit {
           status: 'FAIL',
           severity: 'high',
           location: door.position,
-          description: `On ${floorLabel}, exit door "${door.blockName}" has a ${door.widthM.toFixed(2)} m clear opening (${door.widthSource === 'wall-gap' ? 'measured from the wall gap' : 'taken from the block name'}), below the 1.00 m minimum.`,
+          description: `On ${floorLabel}, exit door "${door.blockName}" has a ${door.widthM.toFixed(2)} m clear opening (${door.widthSource === 'wall-gap' ? 'measured from the wall gap' : 'taken from the block name'}), below the 0.90 m screening minimum.`,
           fixSpec: {
             id: `fix-f${f}-widen-door-${door.id}`,
             targetType: 'door',
@@ -435,7 +435,7 @@ export function runBuildingAudit(project: BuildingProject): ComplianceAudit {
             status: 'WARN',
             severity: 'high',
             location: room.centroid,
-            description: `The walking route from "${room.originalLabel}" to the nearest open ${target} (${res.viaStairLabel || res.targetExitName}) on ${floorLabel} is ${horizDist.toFixed(2)} m, over the ${screenLimitM.toFixed(0)} m maximum travel path.`,
+            description: `The walking route from "${room.originalLabel}" to the nearest open ${target} (${res.viaStairLabel || res.targetExitName}) on ${floorLabel} is ${horizDist.toFixed(2)} m, over the ${screenLimitM.toFixed(1)} m screening reference.`,
             fixSpec: null,
           });
         } else {
@@ -757,28 +757,6 @@ export function runBuildingAudit(project: BuildingProject): ComplianceAudit {
       });
     } else totalPassed++;
 
-    // BNBC 2020 Sec 1.8.4: open area at least 33% of the plot (50% for educational, institutional and
-    // health care use, which this app does not model). Interior courtyards count as open (Sec 1.8.5), but
-    // the ground footprint here is the room area, so courtyards are counted as built: the figure errs low.
-    const openAreaPercent = Number((100 - mgcPercent).toFixed(1));
-    if (openAreaPercent < 33) {
-      violations.push({
-        ...whole,
-        id: 'viol-open-area',
-        ruleId: 'bnbc_1.8.4_open_area',
-        category: 'zoning_far',
-        roomName: 'Open area of the plot',
-        measuredValue: openAreaPercent,
-        limitValue: 33,
-        unit: '%',
-        comparator: '>=',
-        status: 'WARN',
-        severity: 'high',
-        location: centre,
-        description: `About ${openAreaPercent.toFixed(1)}% of the ${site.plotAreaSqM} m² plot is left open, below the 33% BNBC 2020 minimum. Courtyards inside the footprint are not counted as open here.`,
-      });
-    } else totalPassed++;
-
     if (achievedFar > maxAllowedFar) {
       violations.push({
         ...whole,
@@ -797,38 +775,27 @@ export function runBuildingAudit(project: BuildingProject): ComplianceAudit {
       });
     } else totalPassed++;
 
-    // Front: BNBC 2020 Sec 1.8.8.1 (verified): at least 4.5 m from the street centre or 1.5 m from the
-    // street-front property line, whichever is larger. Rear and side: Table 3.1.5, detached residential
-    // on plots over 134 m² (verified); other cases keep the Dhaka 2008 screening values.
-    const frontNeed = Math.max(1.5, 4.5 - site.abuttingRoadWidthM / 2);
-    const tallResidential = project.floors.length > 10 || totalHeightM > 33;
-    const table315 = project.occupancyClass === 'residential' && site.plotAreaSqM > 134 && (!tallResidential || site.plotAreaSqM > 268);
-    const rearNeed = table315
-      ? tallResidential || site.plotAreaSqM > 268 ? 3.0 : 2.5
-      : totalHeightM > 10 ? 2.0 : 1.5;
-    const sideNeed = table315 ? (tallResidential ? 3.0 : 1.25) : project.occupancyClass === 'industrial_rmg' ? 1.25 : 1.0;
-    const setbacks: [string, string, number, number, Point2D][] = [
-      ['Front setback', 'bnbc_1.8.8_front_setback', site.frontSetbackM, frontNeed, { x: centre.x, y: gf.bounds.minY + 0.4 }],
-      ['Rear setback', table315 ? 'bnbc_1.8.9_rear_setback' : 'imarat_rule17_setback', site.rearSetbackM, rearNeed, { x: centre.x, y: gf.bounds.maxY - 0.4 }],
-      ['Side setback', table315 ? 'bnbc_1.8.9_side_setback' : 'imarat_rule17_setback', site.sideSetbackM, sideNeed, { x: gf.bounds.minX + 0.4, y: centre.y }],
+    const setbacks: [string, number, number, Point2D][] = [
+      ['Front setback', site.frontSetbackM, 1.5, { x: centre.x, y: gf.bounds.minY + 0.4 }],
+      ['Rear setback', site.rearSetbackM, totalHeightM > 10 ? 2.0 : 1.5, { x: centre.x, y: gf.bounds.maxY - 0.4 }],
+      ['Side setback', site.sideSetbackM, project.occupancyClass === 'industrial_rmg' ? 1.25 : 1.0, { x: gf.bounds.minX + 0.4, y: centre.y }],
     ];
-    for (const [name, ruleId, got, need, loc] of setbacks) {
+    for (const [name, got, need, loc] of setbacks) {
       if (got < need) {
-        const verified = ruleId.startsWith('bnbc_');
         violations.push({
           ...whole,
           id: `viol-setback-${name.split(' ')[0].toLowerCase()}`,
-          ruleId,
+          ruleId: 'imarat_rule17_setback',
           category: 'zoning_far',
           roomName: name,
           measuredValue: got,
           limitValue: need,
           unit: 'm',
           comparator: '>=',
-          status: verified ? 'FAIL' : 'WARN',
+          status: 'WARN',
           severity: 'high',
           location: loc,
-          description: `The declared ${name.toLowerCase()} (${got.toFixed(2)} m) is below the ${need.toFixed(2)} m ${verified ? 'BNBC 2020 minimum' : 'screening minimum'}.`,
+          description: `The declared ${name.toLowerCase()} (${got.toFixed(2)} m) is below the ${need.toFixed(2)} m screening minimum.`,
         });
       } else totalPassed++;
     }
@@ -895,7 +862,7 @@ export function runBuildingAudit(project: BuildingProject): ComplianceAudit {
     } else totalPassed++;
   }
 
-  if (totalHeightM > 33.0) {
+  if (totalHeightM > 20.0) {
     violations.push({
       ...whole,
       floorIndex: project.floors.length - 1,
@@ -911,7 +878,7 @@ export function runBuildingAudit(project: BuildingProject): ComplianceAudit {
       status: 'WARN',
       severity: 'medium',
       location: centre,
-      description: `${project.floors.length} floors at ${project.storyHeightM.toFixed(1)} m each is ${totalHeightM.toFixed(1)} m, above 33 m, so the building is a high-rise and the additional fire provisions of BNBC Part 4 apply.`,
+      description: `${project.floors.length} floors at ${project.storyHeightM.toFixed(1)} m each is ${totalHeightM.toFixed(1)} m, above 20 m, so the building is a high-rise and the additional fire provisions of BNBC Part 4 apply.`,
     });
   }
 
