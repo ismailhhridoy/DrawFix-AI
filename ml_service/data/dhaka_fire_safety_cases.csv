@@ -1,0 +1,201 @@
+case_id,dhaka_area,approved_use,converted_use,storeys,stair_count,min_stair_width_m,occupant_load,worst_travel_m,sprinklered,hazard_near_stair,locked_exit,verdict,risk_score
+DHAKA-FS-001,Moghbazar,residential,clinic,10,2,1.4,87,38.8,1,1,0,NEEDS_CORRECTION,10
+DHAKA-FS-002,Gazipur,residential,assembly,9,2,1.36,157,14.1,0,0,1,NEEDS_CORRECTION,15
+DHAKA-FS-003,Badda & Rampura,residential,restaurant,12,1,1.17,238,21.0,1,1,1,FIRE_TRAP,85
+DHAKA-FS-004,Old Dhaka,residential,residential,3,2,1.01,310,22.2,1,0,0,NEEDS_CORRECTION,15
+DHAKA-FS-005,Gazipur,residential,office,6,1,1.45,221,26.9,0,0,0,FIRE_TRAP,45
+DHAKA-FS-006,Badda & Rampura,residential,assembly,3,1,1.51,286,25.1,1,1,0,FIRE_TRAP,65
+DHAKA-FS-007,Badda & Rampura,residential,office,10,2,1.35,101,36.9,0,1,0,NEEDS_CORRECTION,10
+DHAKA-FS-008,Mirpur,residential,retail,5,2,1.04,268,32.9,1,1,0,NEEDS_CORRECTION,25
+DHAKA-FS-009,Gulshan,residential,office,12,1,1.29,240,26.1,1,1,0,FIRE_TRAP,65
+DHAKA-FS-010,Mirpur,residential,residential,11,2,1.51,285,24.1,0,0,0,PRE_CHECK_PASSED,0
+DHAKA-FS-011,Old Dhaka,residential,assembly,9,2,1.34,52,37.3,1,0,1,NEEDS_CORRECTION,25
+DHAKA-FS-012,Badda & Rampura,residential,residential,10,1,1.6,128,41.1,1,1,0,FIRE_TRAP,30
+DHAKA-FS-013,Badda & Rampura,residential,clinic,3,1,1.55,109,26.6,0,0,0,FIRE_TRAP,45
+DHAKA-FS-014,Old Dhaka,residential,assembly,3,1,1.09,96,31.4,1,1,0,FIRE_TRAP,80
+DHAKA-FS-015,Mirpur,residential,restaurant,7,2,1.35,286,33.3,0,0,0,NEEDS_CORRECTION,10
+DHAKA-FS-016,Mirpur,residential,office,10,1,1.24,116,40.2,1,0,0,FIRE_TRAP,60
+DHAKA-FS-017,Mirpur,residential,office,5,1,1.62,234,38.9,0,1,0,FIRE_TRAP,65
+DHAKA-FS-018,Bailey Road,residential,restaurant,10,1,1.43,265,23.1,0,0,0,FIRE_TRAP,35
+DHAKA-FS-019,Motijheel,residential,assembly,4,1,1.31,257,31.5,1,1,0,FIRE_TRAP,65
+DHAKA-FS-020,Moghbazar,residential,office,8,1,1.4,123,15.3,0,0,1,FIRE_TRAP,50
+DHAKA-FS-021,Dhanmondi,residential,retail,12,2,1.04,306,20.1,0,0,1,NEEDS_CORRECTION,30
+DHAKA-FS-022,Uttara Sector 11,residential,clinic,8,1,1.56,231,22.5,1,0,0,FIRE_TRAP,35
+DHAKA-FS-023,Uttara Sector 11,residential,clinic,9,1,1.31,262,17.4,1,1,1,FIRE_TRAP,70
+DHAKA-FS-024,Dhanmondi,residential,restaurant,3,2,1.4,243,29.3,0,1,0,PRE_CHECK_PASSED,10
+DHAKA-FS-025,Mirpur,residential,clinic,10,2,1.5,145,17.1,1,1,0,PRE_CHECK_PASSED,0
+DHAKA-FS-026,Dhanmondi,residential,office,6,1,1.42,102,16.8,1,0,0,FIRE_TRAP,35
+DHAKA-FS-027,Moghbazar,residential,residential,2,2,1.46,129,32.1,0,0,0,NEEDS_CORRECTION,10
+DHAKA-FS-028,Moghbazar,residential,clinic,7,1,1.13,42,25.5,1,0,0,FIRE_TRAP,60
+DHAKA-FS-029,Moghbazar,residential,coaching,2,1,1.02,322,30.1,1,0,0,FIRE_TRAP,60
+DHAKA-FS-030,Keraniganj,residential,residential,11,1,1.23,145,30.6,1,1,1,FIRE_TRAP,60
+DHAKA-FS-031,Keraniganj,residential,clinic,10,2,1.6,234,22.2,1,0,1,NEEDS_CORRECTION,15
+DHAKA-FS-032,Bailey Road,residential,clinic,7,1,1.62,97,22.3,1,0,1,FIRE_TRAP,50
+DHAKA-FS-033,Old Dhaka,residential,clinic,5,1,1.46,92,18.5,0,0,0,FIRE_TRAP,35
+DHAKA-FS-034,Uttara Sector 7,residential,office,12,2,1.16,252,30.2,1,0,0,NEEDS_CORRECTION,25
+DHAKA-FS-035,Uttara Sector 11,residential,residential,5,2,1.08,49,32.5,1,1,1,NEEDS_CORRECTION,40
+DHAKA-FS-036,Dhanmondi,residential,restaurant,2,1,1.29,170,40.8,0,1,0,FIRE_TRAP,65
+DHAKA-FS-037,Mirpur,residential,office,2,2,1.62,298,37.0,1,1,1,NEEDS_CORRECTION,25
+DHAKA-FS-038,Uttara Sector 7,residential,restaurant,12,2,1.39,159,27.2,0,1,1,NEEDS_CORRECTION,25
+DHAKA-FS-039,Gazipur,residential,assembly,8,2,1.2,154,29.7,1,0,0,NEEDS_CORRECTION,25
+DHAKA-FS-040,Uttara Sector 7,residential,retail,12,1,1.52,332,22.7,0,1,0,FIRE_TRAP,55
+DHAKA-FS-041,Bailey Road,residential,clinic,10,2,1.51,123,16.4,1,0,0,PRE_CHECK_PASSED,0
+DHAKA-FS-042,Gazipur,residential,residential,3,2,0.96,146,37.8,1,1,1,NEEDS_CORRECTION,40
+DHAKA-FS-043,Uttara Sector 11,residential,office,10,2,1.41,295,16.9,0,1,0,PRE_CHECK_PASSED,0
+DHAKA-FS-044,Gulshan,residential,clinic,2,2,1.41,132,18.5,1,0,0,PRE_CHECK_PASSED,0
+DHAKA-FS-045,Mirpur,residential,retail,5,2,1.39,280,40.3,1,1,1,NEEDS_CORRECTION,25
+DHAKA-FS-046,Old Dhaka,residential,coaching,10,1,1.17,109,18.6,0,0,1,FIRE_TRAP,65
+DHAKA-FS-047,Keraniganj,residential,assembly,2,2,0.99,189,20.1,0,1,0,NEEDS_CORRECTION,15
+DHAKA-FS-048,Moghbazar,residential,clinic,9,1,1.54,72,24.7,1,1,0,FIRE_TRAP,55
+DHAKA-FS-049,Badda & Rampura,residential,restaurant,10,1,1.53,268,39.7,1,0,1,FIRE_TRAP,60
+DHAKA-FS-050,Moghbazar,residential,assembly,9,2,1.14,150,18.7,1,0,0,NEEDS_CORRECTION,15
+DHAKA-FS-051,Gazipur,residential,residential,9,1,1.07,272,20.2,1,1,0,FIRE_TRAP,35
+DHAKA-FS-052,Motijheel,residential,retail,5,1,1.47,100,26.1,1,1,0,FIRE_TRAP,65
+DHAKA-FS-053,Badda & Rampura,residential,clinic,4,1,1.14,204,41.2,0,0,0,FIRE_TRAP,60
+DHAKA-FS-054,Keraniganj,residential,retail,8,1,1.45,244,23.4,1,1,1,FIRE_TRAP,70
+DHAKA-FS-055,Keraniganj,residential,assembly,10,1,1.25,204,15.7,1,1,0,FIRE_TRAP,55
+DHAKA-FS-056,Old Dhaka,residential,residential,6,1,1.36,247,37.3,1,1,0,FIRE_TRAP,30
+DHAKA-FS-057,Bailey Road,residential,restaurant,5,1,1.41,172,23.1,0,1,0,FIRE_TRAP,55
+DHAKA-FS-058,Motijheel,residential,residential,7,1,1.43,310,35.5,0,0,1,NEEDS_CORRECTION,25
+DHAKA-FS-059,Badda & Rampura,residential,coaching,11,2,1.44,78,29.9,0,0,0,PRE_CHECK_PASSED,10
+DHAKA-FS-060,Uttara Sector 11,residential,restaurant,4,1,1.31,153,41.7,1,1,0,FIRE_TRAP,65
+DHAKA-FS-061,Uttara Sector 7,residential,clinic,11,1,1.29,202,37.5,0,1,0,FIRE_TRAP,65
+DHAKA-FS-062,Badda & Rampura,residential,assembly,7,1,1.48,136,24.3,1,0,0,FIRE_TRAP,35
+DHAKA-FS-063,Uttara Sector 11,residential,assembly,3,2,1.4,295,33.1,1,1,0,NEEDS_CORRECTION,10
+DHAKA-FS-064,Old Dhaka,residential,office,11,1,1.17,208,24.1,0,1,1,FIRE_TRAP,85
+DHAKA-FS-065,Mirpur,residential,assembly,6,2,1.62,305,28.6,1,1,1,NEEDS_CORRECTION,25
+DHAKA-FS-066,Dhanmondi,residential,restaurant,9,1,1.25,304,17.5,0,1,0,FIRE_TRAP,55
+DHAKA-FS-067,Gazipur,residential,retail,4,1,1.54,201,24.2,1,0,1,FIRE_TRAP,50
+DHAKA-FS-068,Dhanmondi,residential,coaching,11,1,1.64,108,17.7,0,1,1,FIRE_TRAP,70
+DHAKA-FS-069,Gulshan,residential,assembly,6,2,1.08,171,41.0,1,0,0,NEEDS_CORRECTION,25
+DHAKA-FS-070,Gazipur,residential,restaurant,4,2,1.24,285,39.5,0,0,0,NEEDS_CORRECTION,25
+DHAKA-FS-071,Old Dhaka,residential,restaurant,9,2,1.23,201,18.1,0,0,0,NEEDS_CORRECTION,15
+DHAKA-FS-072,Uttara Sector 7,residential,office,6,1,0.97,292,19.4,0,0,0,FIRE_TRAP,50
+DHAKA-FS-073,Mirpur,residential,coaching,5,2,1.3,225,18.4,1,1,0,PRE_CHECK_PASSED,0
+DHAKA-FS-074,Uttara Sector 7,residential,residential,5,2,1.39,260,40.2,1,0,1,NEEDS_CORRECTION,25
+DHAKA-FS-075,Gazipur,residential,coaching,3,2,1.2,115,17.2,0,1,0,NEEDS_CORRECTION,15
+DHAKA-FS-076,Uttara Sector 11,residential,restaurant,10,2,1.4,172,22.0,1,0,0,PRE_CHECK_PASSED,0
+DHAKA-FS-077,Badda & Rampura,residential,clinic,7,1,1.05,108,29.7,1,0,0,FIRE_TRAP,60
+DHAKA-FS-078,Motijheel,residential,restaurant,12,1,1.48,75,26.9,1,0,1,FIRE_TRAP,60
+DHAKA-FS-079,Old Dhaka,residential,restaurant,6,1,1.01,56,16.0,1,1,0,FIRE_TRAP,70
+DHAKA-FS-080,Keraniganj,residential,assembly,11,2,1.38,311,14.6,1,0,0,PRE_CHECK_PASSED,0
+DHAKA-FS-081,Moghbazar,residential,coaching,10,2,0.96,58,35.0,0,1,0,NEEDS_CORRECTION,25
+DHAKA-FS-082,Gazipur,residential,assembly,7,2,1.16,276,20.8,1,1,0,NEEDS_CORRECTION,15
+DHAKA-FS-083,Old Dhaka,residential,assembly,7,1,1.29,339,19.2,0,1,0,FIRE_TRAP,55
+DHAKA-FS-084,Motijheel,residential,retail,9,1,1.3,146,24.8,0,0,1,FIRE_TRAP,50
+DHAKA-FS-085,Gulshan,residential,coaching,10,1,1.49,332,14.7,0,1,0,FIRE_TRAP,55
+DHAKA-FS-086,Uttara Sector 7,residential,assembly,5,1,1.34,269,25.4,0,1,1,FIRE_TRAP,80
+DHAKA-FS-087,Uttara Sector 11,residential,retail,2,1,0.99,121,28.7,1,0,0,FIRE_TRAP,60
+DHAKA-FS-088,Bailey Road,residential,coaching,12,2,1.34,264,29.4,0,0,1,NEEDS_CORRECTION,25
+DHAKA-FS-089,Gazipur,residential,retail,10,1,0.97,132,32.2,1,0,0,FIRE_TRAP,60
+DHAKA-FS-090,Keraniganj,residential,restaurant,6,1,1.15,57,27.2,1,0,1,FIRE_TRAP,75
+DHAKA-FS-091,Old Dhaka,residential,coaching,10,1,1.36,156,27.9,0,0,0,FIRE_TRAP,45
+DHAKA-FS-092,Uttara Sector 11,residential,retail,3,1,0.96,232,29.6,1,1,0,FIRE_TRAP,80
+DHAKA-FS-093,Dhanmondi,residential,coaching,10,1,1.48,239,21.8,0,0,0,FIRE_TRAP,35
+DHAKA-FS-094,Moghbazar,residential,residential,4,2,1.35,299,35.8,1,1,0,NEEDS_CORRECTION,10
+DHAKA-FS-095,Uttara Sector 7,residential,coaching,9,1,1.05,229,16.5,1,1,0,FIRE_TRAP,70
+DHAKA-FS-096,Uttara Sector 7,residential,office,7,1,1.43,45,32.2,0,0,1,FIRE_TRAP,60
+DHAKA-FS-097,Gulshan,residential,office,12,1,1.65,126,22.6,0,1,0,FIRE_TRAP,55
+DHAKA-FS-098,Gazipur,residential,coaching,9,1,1.12,276,35.0,0,1,0,FIRE_TRAP,80
+DHAKA-FS-099,Keraniganj,residential,retail,3,1,0.95,305,22.7,1,1,0,FIRE_TRAP,70
+DHAKA-FS-100,Motijheel,residential,clinic,4,1,1.39,262,30.4,0,0,0,FIRE_TRAP,45
+DHAKA-FS-101,Moghbazar,residential,assembly,8,2,1.26,262,34.4,1,0,1,NEEDS_CORRECTION,25
+DHAKA-FS-102,Uttara Sector 11,residential,retail,6,2,1.52,87,31.1,0,0,1,NEEDS_CORRECTION,25
+DHAKA-FS-103,Gulshan,residential,residential,8,1,1.43,201,18.6,0,0,0,PRE_CHECK_PASSED,0
+DHAKA-FS-104,Uttara Sector 7,residential,residential,10,1,1.38,190,39.5,1,1,0,FIRE_TRAP,30
+DHAKA-FS-105,Badda & Rampura,residential,coaching,4,1,0.98,135,22.4,1,1,0,FIRE_TRAP,70
+DHAKA-FS-106,Uttara Sector 11,residential,residential,9,2,1.38,53,36.4,1,1,1,NEEDS_CORRECTION,25
+DHAKA-FS-107,Dhanmondi,residential,residential,12,2,1.57,296,22.0,1,1,0,PRE_CHECK_PASSED,0
+DHAKA-FS-108,Uttara Sector 11,residential,office,5,1,1.32,233,31.4,1,1,1,FIRE_TRAP,80
+DHAKA-FS-109,Old Dhaka,residential,office,8,1,1.47,49,17.0,0,0,0,FIRE_TRAP,35
+DHAKA-FS-110,Badda & Rampura,residential,assembly,4,1,1.08,50,29.3,0,0,0,FIRE_TRAP,60
+DHAKA-FS-111,Badda & Rampura,residential,office,7,1,1.65,85,25.7,1,0,0,FIRE_TRAP,45
+DHAKA-FS-112,Moghbazar,residential,assembly,7,2,1.27,246,16.8,0,1,0,PRE_CHECK_PASSED,0
+DHAKA-FS-113,Old Dhaka,residential,assembly,9,1,1.08,79,23.7,0,0,1,FIRE_TRAP,65
+DHAKA-FS-114,Moghbazar,residential,office,8,2,1.04,45,33.2,1,1,0,NEEDS_CORRECTION,25
+DHAKA-FS-115,Badda & Rampura,residential,restaurant,9,1,1.47,59,25.4,1,1,0,FIRE_TRAP,65
+DHAKA-FS-116,Old Dhaka,residential,office,5,1,1.2,121,14.3,0,1,1,FIRE_TRAP,85
+DHAKA-FS-117,Gulshan,residential,assembly,8,2,1.44,221,40.1,0,0,0,NEEDS_CORRECTION,10
+DHAKA-FS-118,Motijheel,residential,assembly,11,1,1.25,331,22.7,0,0,0,FIRE_TRAP,35
+DHAKA-FS-119,Old Dhaka,residential,office,6,1,1.15,168,19.8,1,0,1,FIRE_TRAP,65
+DHAKA-FS-120,Gulshan,residential,clinic,6,1,1.37,35,39.7,1,1,1,FIRE_TRAP,80
+DHAKA-FS-121,Keraniganj,residential,restaurant,12,1,1.4,271,31.0,0,1,1,FIRE_TRAP,80
+DHAKA-FS-122,Uttara Sector 11,residential,assembly,12,1,1.18,228,24.0,1,0,0,FIRE_TRAP,50
+DHAKA-FS-123,Gulshan,residential,assembly,9,1,1.24,57,30.9,1,0,0,FIRE_TRAP,60
+DHAKA-FS-124,Bailey Road,residential,restaurant,7,1,1.22,166,14.1,0,0,0,FIRE_TRAP,50
+DHAKA-FS-125,Bailey Road,residential,residential,7,2,1.62,311,26.8,0,0,0,PRE_CHECK_PASSED,10
+DHAKA-FS-126,Uttara Sector 11,residential,coaching,3,2,1.0,88,36.2,0,1,1,NEEDS_CORRECTION,40
+DHAKA-FS-127,Gazipur,residential,retail,2,1,1.63,322,34.6,1,0,0,FIRE_TRAP,45
+DHAKA-FS-128,Keraniganj,residential,assembly,9,1,0.99,194,18.2,0,1,1,FIRE_TRAP,85
+DHAKA-FS-129,Moghbazar,residential,retail,11,1,1.28,110,36.0,1,1,0,FIRE_TRAP,65
+DHAKA-FS-130,Mirpur,residential,retail,5,1,1.47,303,31.4,0,0,1,FIRE_TRAP,60
+DHAKA-FS-131,Gazipur,residential,clinic,2,2,1.09,232,16.2,1,1,1,NEEDS_CORRECTION,30
+DHAKA-FS-132,Bailey Road,residential,clinic,11,2,1.14,147,19.4,1,0,0,NEEDS_CORRECTION,15
+DHAKA-FS-133,Moghbazar,residential,assembly,10,1,1.11,320,23.7,0,0,0,FIRE_TRAP,50
+DHAKA-FS-134,Gulshan,residential,residential,3,1,1.36,276,24.2,0,1,1,FIRE_TRAP,35
+DHAKA-FS-135,Badda & Rampura,residential,restaurant,12,1,1.39,181,36.4,0,1,0,FIRE_TRAP,65
+DHAKA-FS-136,Dhanmondi,residential,residential,6,1,1.6,191,18.3,1,0,1,NEEDS_CORRECTION,15
+DHAKA-FS-137,Gazipur,residential,restaurant,5,1,1.13,247,16.0,1,0,0,FIRE_TRAP,50
+DHAKA-FS-138,Gazipur,residential,assembly,2,2,1.15,257,16.5,0,1,1,NEEDS_CORRECTION,30
+DHAKA-FS-139,Bailey Road,residential,restaurant,7,1,1.39,198,16.6,1,1,1,FIRE_TRAP,70
+DHAKA-FS-140,Keraniganj,residential,clinic,10,2,1.1,218,37.6,1,1,0,NEEDS_CORRECTION,25
+DHAKA-FS-141,Uttara Sector 11,residential,restaurant,12,2,1.56,138,29.2,1,1,0,PRE_CHECK_PASSED,10
+DHAKA-FS-142,Uttara Sector 11,residential,office,3,1,1.57,45,26.1,0,1,0,FIRE_TRAP,65
+DHAKA-FS-143,Mirpur,residential,assembly,12,1,1.03,217,40.8,1,0,0,FIRE_TRAP,60
+DHAKA-FS-144,Keraniganj,residential,coaching,6,2,1.27,39,17.4,1,0,0,PRE_CHECK_PASSED,0
+DHAKA-FS-145,Keraniganj,residential,coaching,5,2,1.16,192,35.0,1,0,0,NEEDS_CORRECTION,25
+DHAKA-FS-146,Uttara Sector 11,residential,coaching,3,1,1.54,145,31.0,1,0,0,FIRE_TRAP,45
+DHAKA-FS-147,Gazipur,residential,coaching,7,1,1.55,172,19.2,1,0,1,FIRE_TRAP,50
+DHAKA-FS-148,Dhanmondi,residential,clinic,11,1,1.54,56,40.5,1,1,0,FIRE_TRAP,65
+DHAKA-FS-149,Gulshan,residential,assembly,9,1,1.52,233,38.9,1,1,0,FIRE_TRAP,65
+DHAKA-FS-150,Moghbazar,residential,residential,12,1,1.44,302,38.2,0,1,1,FIRE_TRAP,45
+DHAKA-FS-151,Uttara Sector 7,residential,coaching,6,1,1.14,180,39.5,1,1,0,FIRE_TRAP,80
+DHAKA-FS-152,Old Dhaka,residential,assembly,3,2,1.04,171,25.1,0,0,0,NEEDS_CORRECTION,25
+DHAKA-FS-153,Uttara Sector 7,residential,retail,10,2,1.47,35,15.9,0,1,0,PRE_CHECK_PASSED,0
+DHAKA-FS-154,Uttara Sector 7,residential,residential,4,1,1.29,44,30.6,0,0,0,NEEDS_CORRECTION,10
+DHAKA-FS-155,Motijheel,residential,coaching,9,1,1.1,226,26.7,0,0,0,FIRE_TRAP,60
+DHAKA-FS-156,Old Dhaka,residential,retail,9,2,1.44,84,39.1,1,1,1,NEEDS_CORRECTION,25
+DHAKA-FS-157,Gulshan,residential,retail,5,1,1.01,130,14.8,0,1,0,FIRE_TRAP,70
+DHAKA-FS-158,Gulshan,residential,restaurant,12,1,1.61,193,18.7,0,1,1,FIRE_TRAP,70
+DHAKA-FS-159,Uttara Sector 11,residential,retail,3,1,1.2,337,20.9,0,0,1,FIRE_TRAP,65
+DHAKA-FS-160,Uttara Sector 11,residential,retail,2,1,1.02,111,35.7,1,0,1,FIRE_TRAP,75
+DHAKA-FS-161,Badda & Rampura,residential,office,4,1,1.38,139,30.7,0,1,1,FIRE_TRAP,80
+DHAKA-FS-162,Dhanmondi,residential,retail,2,2,1.64,86,28.3,0,0,1,NEEDS_CORRECTION,25
+DHAKA-FS-163,Mirpur,residential,assembly,11,2,1.37,89,39.6,1,1,0,NEEDS_CORRECTION,10
+DHAKA-FS-164,Badda & Rampura,residential,assembly,7,1,1.33,195,15.6,1,1,0,FIRE_TRAP,55
+DHAKA-FS-165,Uttara Sector 7,residential,restaurant,8,1,1.5,300,18.1,1,1,0,FIRE_TRAP,55
+DHAKA-FS-166,Old Dhaka,residential,residential,3,1,1.03,117,24.5,0,1,1,FIRE_TRAP,50
+DHAKA-FS-167,Uttara Sector 11,residential,retail,4,1,1.07,47,41.8,0,0,1,FIRE_TRAP,75
+DHAKA-FS-168,Gazipur,residential,coaching,6,1,1.06,185,17.8,0,0,1,FIRE_TRAP,65
+DHAKA-FS-169,Gazipur,residential,restaurant,12,2,1.39,221,15.2,0,1,0,PRE_CHECK_PASSED,0
+DHAKA-FS-170,Old Dhaka,residential,office,11,2,1.26,187,17.4,0,0,0,PRE_CHECK_PASSED,0
+DHAKA-FS-171,Moghbazar,residential,coaching,5,2,1.05,126,24.8,1,1,0,NEEDS_CORRECTION,15
+DHAKA-FS-172,Dhanmondi,residential,residential,9,1,1.53,106,39.6,1,1,0,FIRE_TRAP,30
+DHAKA-FS-173,Mirpur,residential,restaurant,11,1,1.03,83,19.3,1,0,0,FIRE_TRAP,50
+DHAKA-FS-174,Bailey Road,residential,coaching,4,1,1.23,331,25.0,1,0,0,FIRE_TRAP,50
+DHAKA-FS-175,Badda & Rampura,residential,clinic,8,2,1.55,52,15.8,1,0,1,NEEDS_CORRECTION,15
+DHAKA-FS-176,Bailey Road,residential,retail,5,2,1.45,71,34.3,1,0,0,NEEDS_CORRECTION,10
+DHAKA-FS-177,Mirpur,residential,assembly,6,1,1.39,72,25.7,1,0,1,FIRE_TRAP,60
+DHAKA-FS-178,Keraniganj,residential,retail,10,1,1.02,164,20.1,1,0,0,FIRE_TRAP,50
+DHAKA-FS-179,Keraniganj,residential,restaurant,4,1,0.95,90,23.9,0,0,1,FIRE_TRAP,65
+DHAKA-FS-180,Moghbazar,residential,restaurant,6,1,1.05,163,37.0,0,0,0,FIRE_TRAP,60
+DHAKA-FS-181,Old Dhaka,residential,coaching,5,2,1.23,68,37.1,1,1,1,NEEDS_CORRECTION,40
+DHAKA-FS-182,Gazipur,residential,coaching,4,1,1.1,302,38.8,1,0,1,FIRE_TRAP,75
+DHAKA-FS-183,Old Dhaka,residential,retail,9,1,1.15,41,24.1,0,0,0,FIRE_TRAP,50
+DHAKA-FS-184,Gazipur,residential,clinic,6,2,1.13,263,26.1,0,1,0,NEEDS_CORRECTION,25
+DHAKA-FS-185,Keraniganj,residential,retail,6,1,1.39,241,25.2,1,1,1,FIRE_TRAP,80
+DHAKA-FS-186,Badda & Rampura,residential,restaurant,5,1,1.22,61,32.5,1,0,0,FIRE_TRAP,60
+DHAKA-FS-187,Uttara Sector 7,residential,retail,2,1,0.98,253,21.4,0,0,0,FIRE_TRAP,50
+DHAKA-FS-188,Keraniganj,residential,office,4,1,1.54,272,17.1,1,0,0,FIRE_TRAP,35
+DHAKA-FS-189,Motijheel,residential,clinic,2,2,1.27,48,22.8,0,1,1,NEEDS_CORRECTION,15
+DHAKA-FS-190,Uttara Sector 11,residential,retail,12,2,1.28,234,28.1,1,0,0,PRE_CHECK_PASSED,10
+DHAKA-FS-191,Gulshan,residential,office,2,1,1.32,57,32.5,0,1,0,FIRE_TRAP,65
+DHAKA-FS-192,Mirpur,residential,restaurant,11,1,1.57,244,30.1,0,1,1,FIRE_TRAP,80
+DHAKA-FS-193,Motijheel,residential,retail,3,1,0.97,326,28.5,1,0,0,FIRE_TRAP,60
+DHAKA-FS-194,Mirpur,residential,assembly,10,2,1.07,41,37.9,0,1,0,NEEDS_CORRECTION,25
+DHAKA-FS-195,Uttara Sector 11,residential,office,4,2,1.31,194,19.2,1,0,0,PRE_CHECK_PASSED,0
+DHAKA-FS-196,Uttara Sector 11,residential,residential,4,1,1.14,67,37.7,1,0,1,NEEDS_CORRECTION,40
+DHAKA-FS-197,Uttara Sector 11,residential,clinic,5,1,1.1,256,33.6,1,0,0,FIRE_TRAP,60
+DHAKA-FS-198,Gulshan,residential,restaurant,7,2,1.1,183,22.4,1,0,0,NEEDS_CORRECTION,15
+DHAKA-FS-199,Mirpur,residential,restaurant,10,2,1.35,142,20.1,0,0,0,PRE_CHECK_PASSED,0
+DHAKA-FS-200,Uttara Sector 11,residential,office,8,2,1.06,120,27.0,0,0,0,NEEDS_CORRECTION,25

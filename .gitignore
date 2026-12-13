@@ -5,7 +5,7 @@ coverage/
 .DS_Store
 *.log
 # runtime settings written by the /docs admin endpoint (keep local; never commit)
-data/
+/data/
 .env*
 !.env.example
 __pycache__/
