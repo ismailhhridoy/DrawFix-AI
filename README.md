@@ -248,7 +248,7 @@ npm run build && npm start
 
 | Member | Role |
 |---|---|
-| Ismail H Hridoy | Founder, Full Stack Developer, UI Designer |
+| Ismail H Hridoy | Team Leader, Full Stack Developer, UI Designer |
 | Alhin Arabia Tonu | ML and Deep Learning Expert |
 | Montasin Mamun | AI/ML Expert |
 | Barkat Ullah Shah Riyad | Researcher |
