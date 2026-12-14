@@ -187,24 +187,58 @@ function cosineSimilarity(a: number[], b: number[]): number {
   return denom > 0 ? dot / denom : 0;
 }
 
-async function ensureCorpusEmbeddings(ai: GoogleGenAI): Promise<boolean> {
-  try {
-    for (const chunk of CORPUS) {
-      const text = embeddingText(chunk);
-      if (vectorStore.get(EMBEDDING_MODEL, text)) continue;
-      const resp = await ai.models.embedContent({ model: EMBEDDING_MODEL, contents: text });
-      const values = resp.embeddings?.[0]?.values;
-      if (!values?.length) return false;
-      vectorStore.set(EMBEDDING_MODEL, text, values);
+/** Rejects if the promise takes longer than `ms`, so one slow Gemini call cannot hang a request. */
+function withTimeout<T>(p: Promise<T>, ms: number, label: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(`${label} timed out after ${ms} ms`)), ms);
+    p.then(
+      (v) => { clearTimeout(timer); resolve(v); },
+      (err) => { clearTimeout(timer); reject(err); },
+    );
+  });
+}
+
+let corpusEmbedded = false;
+let warming: Promise<void> | null = null;
+let warmFailedAt = 0;
+
+function allChunksEmbedded(): boolean {
+  return CORPUS.every((c) => vectorStore.get(EMBEDDING_MODEL, embeddingText(c)));
+}
+
+/**
+ * Embeds every clause in batches, in the background. Questions use lexical search until it finishes, so
+ * a restart (the disk is wiped on each deploy) no longer makes the first question wait for hundreds of calls.
+ */
+function warmCorpusEmbeddings(ai: GoogleGenAI): Promise<void> {
+  if (corpusEmbedded) return Promise.resolve();
+  if (warming) return warming;
+  // After a failed warm-up, wait 10 minutes before trying again, so every question does not repeat the failing calls.
+  if (Date.now() - warmFailedAt < 10 * 60 * 1000) return Promise.resolve();
+  warming = (async () => {
+    try {
+      const todo = CORPUS.filter((c) => !vectorStore.get(EMBEDDING_MODEL, embeddingText(c)));
+      const BATCH = 32;
+      for (let i = 0; i < todo.length; i += BATCH) {
+        const batch = todo.slice(i, i + BATCH);
+        const resp = await ai.models.embedContent({ model: EMBEDDING_MODEL, contents: batch.map(embeddingText) });
+        const vectors = resp.embeddings ?? [];
+        if (vectors.length !== batch.length) throw new Error('embedding batch size mismatch');
+        batch.forEach((c, j) => {
+          const values = vectors[j]?.values;
+          if (values?.length) vectorStore.set(EMBEDDING_MODEL, embeddingText(c), values);
+        });
+      }
+      corpusEmbedded = allChunksEmbedded();
+    } catch (err) {
+      warmFailedAt = Date.now();
+      console.warn('Embedding warm-up failed, using BM25 lexical search for now:', err);
+    } finally {
+      vectorStore.save();
+      warming = null;
     }
-    return true;
-  } catch (err) {
-    console.warn('Embedding index unavailable, using BM25 lexical RAG:', err);
-    return false;
-  } finally {
-    // Keeps whatever was embedded, even if a later call failed.
-    vectorStore.save();
-  }
+  })();
+  return warming;
 }
 
 async function hybridRetrieveClauses(
@@ -226,12 +260,14 @@ async function hybridRetrieveClauses(
 
   const ai = getGeminiClient();
   let queryVec: number[] | null = null;
-  if (ai && (await ensureCorpusEmbeddings(ai))) {
+  if (ai && !corpusEmbedded && allChunksEmbedded()) corpusEmbedded = true;
+  if (ai && !corpusEmbedded) void warmCorpusEmbeddings(ai);
+  if (ai && corpusEmbedded) {
     try {
       const key = hashKey(EMBEDDING_MODEL, query);
       queryVec = queryVectors.get(key) ?? null;
       if (!queryVec) {
-        const qResp = await ai.models.embedContent({ model: EMBEDDING_MODEL, contents: query });
+        const qResp = await withTimeout(ai.models.embedContent({ model: EMBEDDING_MODEL, contents: query }), 4000, 'query embedding');
         queryVec = qResp.embeddings?.[0]?.values ?? null;
         if (queryVec) queryVectors.set(key, queryVec);
       }
@@ -614,7 +650,7 @@ app.post('/api/rag/query', async (req, res) => {
   }
 
   try {
-    const rawText = await generateJson(ai, `Answer the user's Bangladesh building code / RAJUK / FSCD question strictly using the RETRIEVED CLAUSES and ACTIVE PROJECT TELEMETRY below.
+    const rawText = await withTimeout(generateJson(ai, `Answer the user's Bangladesh building code / RAJUK / FSCD question strictly using the RETRIEVED CLAUSES and ACTIVE PROJECT TELEMETRY below.
 STRICT RULES:
 1. Use only numbers and clause references that appear in the retrieved notes or the project data.
 2. Each note has a "basis". For "verified" notes you may say BNBC 2020 requires it. For "screening" notes you must say it is this tool's screening threshold and has not been verified against the gazette.
@@ -648,7 +684,7 @@ ${JSON.stringify(projectContext)}`, {
           },
           required: ['answerEn', 'answerBn'],
         },
-      });
+      }, 'light'), 12000, 'rule answer');
 
     const parsed = JSON.parse(rawText || '{}');
     res.json({
@@ -972,6 +1008,8 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
+    const warmAi = getGeminiClient();
+    if (warmAi) void warmCorpusEmbeddings(warmAi);
     console.log(`DrawFix Ai running at http://localhost:${PORT}`);
     console.log(
       getGeminiClient()
