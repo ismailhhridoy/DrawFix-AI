@@ -124,29 +124,63 @@ const CORPUS = loadCorpus(path.join(__dirname, 'corpus', 'imported.json'));
 const BY_ID = new Map(CORPUS.map((c) => [c.id, c]));
 const CLAUSE_GRAPH = buildClauseGraph(CORPUS);
 
+const STOP_WORDS = new Set(
+  'a an the is are was were be been am do does did of on in at to for from by with and or not no any all what which who how when where why can could should would shall must may might will than that this these those it its as if are there their they them our your you we i me my do does done need needs needed required require requires requirement much many big long high wide tall'.split(' '),
+);
+
+/** Lower-case word stem good enough for matching "staircase", "stairs" and "stairway" to "stair". */
+function stemToken(t: string): string {
+  if (/^[a-z]+$/.test(t)) {
+    if (t.startsWith('stair')) return 'stair';
+    if (t.length > 4 && t.endsWith('ies')) return t.slice(0, -3) + 'y';
+    if (t.length > 4 && t.endsWith('es') && /(s|x|ch|sh)es$/.test(t)) return t.slice(0, -2);
+    if (t.length > 3 && t.endsWith('s') && !t.endsWith('ss')) return t.slice(0, -1);
+  }
+  return t;
+}
+
 function tokenizeQuery(raw: string): string[] {
   const enriched = expandBanglaQuery(raw).toLowerCase();
-  return enriched
+  const all = enriched
     .replace(/[^a-z0-9.\u0980-\u09ff\s]/g, ' ')
     .split(/\s+/)
     .filter((t) => t.length >= 2);
+  // Drop filler words, but keep them if nothing else is left.
+  const content = all.filter((t) => !STOP_WORDS.has(t));
+  return (content.length ? content : all).map(stemToken);
+}
+
+const HAY_TEXT = CORPUS.map((c) => `${c.title} ${c.clause} ${c.part} ${c.text} ${c.context ?? ''}`.toLowerCase());
+
+/** Rarer words count for more: "headroom" says more about a clause than "width" does. */
+function tokenWeights(tokens: string[]): Map<string, number> {
+  const w = new Map<string, number>();
+  for (const tok of tokens) {
+    if (w.has(tok)) continue;
+    let df = 0;
+    for (const h of HAY_TEXT) if (h.includes(tok)) df++;
+    w.set(tok, Math.log(1 + CORPUS.length / (1 + df)));
+  }
+  return w;
 }
 
 function scoreLexicalChunk(
   chunk: SearchChunk,
   tokens: string[],
   rawLower: string,
-  occupancyClass?: string
+  occupancyClass?: string,
+  weights?: Map<string, number>
 ): number {
   let score = 0;
   const hayText = `${chunk.title} ${chunk.clause} ${chunk.part} ${chunk.text} ${chunk.context ?? ''}`.toLowerCase();
   const keyText = `${chunk.keywords.join(' ')} ${chunk.topics.join(' ')}`.toLowerCase();
 
   for (const tok of tokens) {
-    if (chunk.clause.toLowerCase().includes(tok)) score += 4.0;
-    if (chunk.title.toLowerCase().includes(tok)) score += 3.0;
-    if (keyText.includes(tok)) score += 2.6;
-    if (hayText.includes(tok)) score += 1.4;
+    const wt = weights?.get(tok) ?? 1;
+    if (chunk.clause.toLowerCase().includes(tok)) score += 4.0 * wt;
+    if (chunk.title.toLowerCase().includes(tok)) score += 3.0 * wt;
+    if (keyText.includes(tok)) score += 2.6 * wt;
+    if (hayText.includes(tok)) score += 1.4 * wt;
   }
 
   score += banglaNoteScore(rawLower, chunk);
@@ -214,12 +248,12 @@ function allChunksEmbedded(): boolean {
 function warmCorpusEmbeddings(ai: GoogleGenAI): Promise<void> {
   if (corpusEmbedded) return Promise.resolve();
   if (warming) return warming;
-  // After a failed warm-up, wait 10 minutes before trying again, so every question does not repeat the failing calls.
-  if (Date.now() - warmFailedAt < 10 * 60 * 1000) return Promise.resolve();
+  // After a failed warm-up, wait 90 seconds before trying again, so every question does not repeat the failing calls.
+  if (Date.now() - warmFailedAt < 90 * 1000) return Promise.resolve();
   warming = (async () => {
     try {
       const todo = CORPUS.filter((c) => !vectorStore.get(EMBEDDING_MODEL, embeddingText(c)));
-      // The same one-text call that always worked, run 8 at a time instead of one after another.
+      // The same one-text call that always worked, paced under the free-tier rate limit (about 85 calls a minute).
       let next = 0;
       const worker = async () => {
         while (next < todo.length) {
@@ -229,9 +263,10 @@ function warmCorpusEmbeddings(ai: GoogleGenAI): Promise<void> {
           const values = resp.embeddings?.[0]?.values;
           if (!values?.length) throw new Error('empty embedding');
           vectorStore.set(EMBEDDING_MODEL, text, values);
+          await new Promise((r) => setTimeout(r, 700));
         }
       };
-      await Promise.all(Array.from({ length: 8 }, worker));
+      await Promise.all(Array.from({ length: 1 }, worker));
       corpusEmbedded = allChunksEmbedded();
     } catch (err) {
       warmFailedAt = Date.now();
@@ -254,11 +289,12 @@ async function hybridRetrieveClauses(
   retrievalMode: 'hybrid-embedding' | 'bm25-lexical';
 }> {
   const tokens = tokenizeQuery(query);
+  const weights = tokenWeights(tokens);
   const rawLower = query.toLowerCase();
 
   const lexicalScores = CORPUS.map((chunk) => ({
     chunk,
-    lex: scoreLexicalChunk(chunk, tokens, rawLower, occupancyClass),
+    lex: scoreLexicalChunk(chunk, tokens, rawLower, occupancyClass, weights),
   }));
   const maxLex = Math.max(1, ...lexicalScores.map((x) => x.lex));
 
