@@ -30,7 +30,7 @@ export const ARCHITECTURE: Diagram = {
     { id: 'api', label: 'Express server', sub: '/api/* routes, 40 requests/min/IP', x: 40, y: 180, w: 240, tone: 'api' },
     { id: 'aisvc', label: 'AI service', sub: 'optional; off = fixed wording', x: 370, y: 180, w: 240, tone: 'ext' },
     { id: 'config', label: 'data/docs-config.json', sub: 'admin access settings', x: 700, y: 180, w: 240, tone: 'data' },
-    { id: 'engine', label: 'Rule engine', sub: '23 checks, pathfinding, layout edits', x: 40, y: 330, w: 240, tone: 'svc' },
+    { id: 'engine', label: 'Rule engine', sub: '28 checks, pathfinding, layout edits', x: 40, y: 330, w: 240, tone: 'svc' },
     { id: 'retrieval', label: 'Question retrieval', sub: 'embeddings + keyword fallback', x: 370, y: 330, w: 240, tone: 'svc' },
     { id: 'verify', label: 'Verifier', sub: 're-audits every AI proposal', x: 40, y: 480, w: 240, tone: 'svc' },
   ],

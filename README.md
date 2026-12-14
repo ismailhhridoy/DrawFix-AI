@@ -214,7 +214,7 @@ npm run build && npm start
 | `src/docs/` | The /docs page: content, features, team, diagrams, access control |
 | `corpus/` | BNBC 2020 source text (`source/`), the gazette PDF (`pdf/`), searchable chunks (`imported.json`) |
 | `tests/`, `scripts/`, `eval/` | Vitest suites, evaluation and ingest scripts, evaluation output |
-| `RESEARCH.md`, `CLAUDE.md`, `docs/` | Sourced research with confidence tags, full project handoff and update log, archived notes |
+| `RESEARCH.md`, `CLAUDE.md`, `docs/` | Sourced research with confidence tags, full project handoff and update log |
 | `video/` | Separate Remotion project that renders the landing film from real screenshots |
 
 ## Roadmap after the hackathon
@@ -235,4 +235,4 @@ npm run build && npm start
 | Barkat Ullah Shah Riyad | Researcher |
 | Arafat Islam | Backend Developer |
 
-More: [`CLAUDE.md`](CLAUDE.md) (handoff and dated update log), [`RESEARCH.md`](RESEARCH.md) (sources), [`docs/PROJECT-HANDOFF.md`](docs/PROJECT-HANDOFF.md), [`docs/README-2026-12-10.md`](docs/README-2026-12-10.md) (earlier README, unchanged).
+More: [`CLAUDE.md`](CLAUDE.md) (handoff and dated update log), [`RESEARCH.md`](RESEARCH.md) (sources), [`docs/PROJECT-HANDOFF.md`](docs/PROJECT-HANDOFF.md).
