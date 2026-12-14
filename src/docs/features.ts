@@ -18,7 +18,7 @@ export const FEATURES: FeatureItem[] = [
   { id: 'parser', area: 'Parser', name: 'Rooms, doors, exits, stairs and units from the drawing', status: 'shipped', needsAi: false },
   { id: 'bangla-labels', area: 'Parser', name: 'Bangla room labels and Unicode escapes', status: 'shipped', needsAi: false },
   { id: 'review', area: 'Review', name: 'Reviewer marks doors as Exit or Locked; plot data entered by a person', status: 'shipped', needsAi: false },
-  { id: 'rules', area: 'Compliance', name: '23 code checks with trust levels', status: 'shipped', needsAi: false },
+  { id: 'rules', area: 'Compliance', name: '28 code checks with trust levels (16 verified against BNBC 2020)', status: 'shipped', needsAi: false },
   { id: 'escape-routes', area: 'Compliance', name: 'Measured escape routes; "No route" for blocked rooms', status: 'shipped', needsAi: false },
   { id: 'not-checked', area: 'Compliance', name: '"Not checked" list with reasons', status: 'shipped', needsAi: false },
   { id: 'fix-proposals', area: 'Fixes', name: 'Layout fix proposals, re-checked by the code', status: 'shipped', needsAi: true },
