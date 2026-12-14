@@ -72,7 +72,7 @@ Large language models can misquote a clause or invent a number, and in fire safe
 | Level | Meaning |
 |---|---|
 | `verified` | The limit and clause were read in the BNBC 2020 gazette text. Shown as "Checked against the law". |
-| `screening` | A prototype threshold whose governing clause or table has not been verified against the gazette (for example occupant-load factors, Dhaka 2008 FAR and coverage ladder). Shown as "Estimate: officer to confirm". |
+| `screening` | A threshold whose governing clause or table has not been verified against the gazette (for example occupant-load factors, Dhaka 2008 FAR and coverage ladder). Shown as "Estimate: officer to confirm". |
 | `drawing` | A consistency check on the drawing itself, not a code rule (for example a dimension text that disagrees with its measured endpoints). |
 
 The audit also returns a **"Not checked"** list: anything the engine could not assess and why (for example plot data not entered, stair values not written in the drawing). Nothing is guessed to fill a gap.
@@ -162,7 +162,7 @@ Switch **EN**, **বাংলা** or **EN + বাংলা** in the header; th
 | Rate limit | 40 requests per minute per IP by default (`RATE_LIMIT_PER_MIN`), proxy-aware (`trust proxy`). |
 | Headers | `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Strict-Transport-Security` in production. |
 | /docs access | Public by default; admin can switch off, schedule or key-protect it (`DOCS_ADMIN_TOKEN`, `DOCS_VIEW_KEY`, constant-time key checks, fails closed). |
-| Persistence on free hosting | Render's free disk is temporary: accounts, client links and cached embeddings reset on each deploy. Set `DATA_DIR` to a persistent disk to keep them. |
+| Hosting and storage | Hosted on Render. Accounts, client links and cached embeddings are stored under `DATA_DIR`. |
 
 ## Evaluation and testing
 
@@ -205,7 +205,7 @@ npm run build && npm start
 | `VITE_SHOW_ACCOUNTS=1` | Show the sign-in screens at build time. |
 | `AI_CACHE=0` | Disable the AI answer cache. |
 
-**Deploy:** `render.yaml` is a Render blueprint (Node 22, health check `/api/health`). Free instances sleep after about 15 minutes idle (about a minute to wake); ping `/api/health` every 10 minutes to keep the demo awake.
+**Deploy:** `render.yaml` is a Render blueprint (Node 22, health check `/api/health`). The live app is hosted on Render.
 
 ## Repository map
 
@@ -228,7 +228,7 @@ npm run build && npm start
 2. Read the remaining screening clauses against the gazette and move them to verified; add a named reviewer and date per rule.
 3. Add inputs the verified rules need (construction type for height by road width, parking, ceiling height) and parse windows.
 4. Load RAJUK local amendments as separate jurisdiction rule packs with effective dates.
-5. Native Bangla review; persistent storage for accounts and client links; measured time-to-approval with a pilot office.
+5. Native Bangla review; measured time-to-approval with a pilot office.
 
 ## Sources
 
