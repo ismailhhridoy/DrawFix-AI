@@ -187,3 +187,62 @@ Source: the BNBC 2020 gazette PDF (HBRI copy, `corpus/pdf/bnbc2020.pdf`, 2,499 p
 - Table 3.1.5 (detached residential): rear 2.5 m on 134 to 268 m2 plots, 3.0 m over 268 m2; side 1.25 m, or 3.0 m for buildings over 10 stories or 33 m on plots over 268 m2.
 - Sec 1.8.4: total open area at least 33% of the plot (50% for educational, institutional, health care).
 - Not used yet, and why: Table 3.1.7 height by road width depends on construction type (the app has no such input); window area (Sec 1.19.6) needs windows the parser does not read; parking (Sec 1.10) and ceiling height (Sec 1.14.2.1) need data the plan model lacks; Part 4 Ch 4 and 5 equipment is not drawn on a floor plan.
+
+## 13. Pitch metrics: size, frequency, cost (searched 2026-12-14)
+
+Tags as above. Figures come from search summaries; open the linked article before quoting on stage.
+
+| Fact | Source | Confidence |
+|---|---|---|
+| Fire loss: Tk 569.97 crore in 2025 (27,059 fires); Tk 446.27 crore in 2024 (26,659 fires). This is all fires, not only exit failures. | [TBS](https://www.tbsnews.net/bangladesh/over-27000-fires-2025-75-day-average-fire-service-report-1357271), [BSS](https://www.bssnews.net/others/359660) | confirmed (FSCD figures, several outlets) |
+| About 75 fires a day in 2025; 85 deaths, 267 injured | same | confirmed |
+| RAJUK design approval: about 45 days once complete, plus about 30 more if errors are found | [Daily Star](https://www.thedailystar.net/news/bangladesh/news/server-hack-rajuk-services-halted-over-2-months-3947951) and others | single-source (RAJUK sources), conflicts with 30/24/45-day figures in section 5 |
+| World Bank Doing Business 2020: construction permits rank 135 of 190, 16 procedures, 274 days, cost 1.6% of warehouse value | [World Bank subnational PDF](https://subnational.doingbusiness.org/content/dam/doingBusiness/country/b/bangladesh/BGD.pdf) | confirmed, but 2020 data and a model warehouse; series discontinued |
+| ECPS suspended after a reported hack (2025): about 4,500 design applications and 500+ land-use applications pending; services halted over 2 months | [Daily Star](https://www.thedailystar.net/news/bangladesh/news/server-hack-rajuk-services-halted-over-2-months-3947951), [TBS](https://www.tbsnews.net/bangladesh/agonising-wait-rajuk-permits-lost-hacked-server-593170) | single-source |
+| Daily Star editorial: designs submitted online are rejected without explanation; bribery claims Tk 5 lakh to over a crore | [Daily Star](https://www.thedailystar.net/opinion/editorial/news/will-corruption-ever-leave-rajuk-3943356) | allegation in an editorial, do not cite as fact |
+| Outside Dhaka: Savar municipality has no count of unauthorised buildings, no staff to monitor; Barisal City Corporation took about a month per plan, about 300 plans in 3 months (older report) | [Dhaka Tribune](https://www.dhakatribune.com/bangladesh/nation/379522/savar-s-unchecked-urban-growth-sparks-fears-of), [Daily Star](https://www.thedailystar.net/city/barisal-landowners-tight-spot-1477978) | single-source each |
+| Bangladesh Building Regulatory Authority Act 2026: upazila committees approve designs up to 7 storeys, district committees above 7 storeys, outside development authorities, city corporations and municipalities | [UNB](https://unb.com.bd/category/Bangladesh/district-upazila-building-construction-committees-formed-to-regulate-building-approvals-outside-urban-authorities/189282) | single-source (search summary); suggests many new, small reviewing bodies |
+| About 5,000 architects in Bangladesh (IAB members or registered; sources conflict: 1,800 / 3,000 / 5,000) | [Dhaka Tribune op-ed](https://www.dhakatribune.com/opinion/op-ed/422623/the-making-of-bangladesh%E2%80%99s-architectural), [Wikipedia](https://en.wikipedia.org/wiki/Institute_of_Architects_Bangladesh) | conflicting |
+
+**Not found (do not invent):** hours a reviewer spends per plan; how many plans RAJUK returns for correction; cost to an architect of one correction round; reviewer headcount at RAJUK, city corporations or pourashavas; how many buildings are approved a year nationwide. These need interviews with an architect and a RAJUK or city-corporation reviewer. Say "we are measuring this" instead of guessing.
+
+## 14. Growth and investor-delay data for the pitch film (searched 2026-12-14)
+
+| Fact | Source | Confidence |
+|---|---|---|
+| About 95,000 more structures a year over a decade in the RAJUK master-plan area (9.5 lakh in ten years). Article date not confirmed; likely around 2017. | [Daily Star](https://images.thedailystar.net/node/1809547) | single-source, older |
+| RAJUK online system: 10,985 planning and construction permit applications in 7 months, 7,993 approved (about 1,570 applications a month) | [Financial Express](https://thefinancialexpress.com.bd/national/rajuk-gets-11000-applications-in-7-months-after-digitising-approval-process) | single-source |
+| Another report: about 1,000 design-approval and land-use applications a month (undated) | [Prothom Alo](https://en.prothomalo.com/bangladesh/government/mfwy1kbo3c) | single-source, undated |
+| Investors often invest in land or take loans before approvals complete, so delays raise project costs; they deal with many agencies, duplicated procedures, unclear timelines | [Financial Express](https://thefinancialexpress.com.bd/opinions/what-foreign-investors-want-to-see-in-bangladesh), [Jagonews24](https://www.jagonews24.com/en/biz-econ/news/95874) | single-source, opinion pieces |
+| Government response: BIDA one-stop portal (142 services, 47 agencies); Invest Bangladesh Act 2026 targets 14-day business licensing; BIDA royalty approvals cut from 1.5 to 2 months to 7 to 10 working days | [Financial Express](https://today.thefinancialexpress.com.bd/print/bidas-royalty-payment-service-goes-fully-digital-approval-time-cut-to-7-days-1778171388), [Invest Bangladesh](https://investbangladesh.gov.bd/press-release/bidas-royalty-payment-service-now-fully-digital-approval-time-falls-from-two-months-to-seven-days) | single-source; licences, not building plans |
+| Older Daily Star survey: over 95% of structures in the RAJUK area were built without approval. | [Daily Star](https://thedailystar.net/node/1809547) | single-source, older; **not used in the film** |
+
+No national count of new buildings a year was found. The 95,000 figure covers only the RAJUK area.
+
+## 15. What the 3-minute pitch film claims, and what backs each claim (2026-12-14)
+
+The film (`pitch video/renders/drawfix-pitch-v2.mp4`, 2:58.9) uses only the facts below. Sections 13 and 14 hold the sources.
+
+| Claim in the film | Basis | Status |
+|---|---|---|
+| Bailey Road, 29 Feb 2024: 46 dead, one staircase, two needed | Fire Service investigation (section 2) | confirmed |
+| Mirpur, Oct 2025: 16 dead, padlocked roof door | TBS, Fire Service (section 2) | confirmed |
+| Fires killed 85 people in 2025 | TBS / Fire Service (section 13) | confirmed |
+| About 95,000 new structures a year in the Dhaka (RAJUK) region | Daily Star decade average (section 14) | single source, date not confirmed; covers the RAJUK area only |
+| RAJUK online: 10,985 applications in 7 months | Financial Express (section 14) | single source |
+| First review about 45 days, +30 days per correction round | Daily Star (section 13) | reported target, not measured |
+| "Up to six months" | Our estimate: 45 + a few 30-day rounds. Shown on screen as an estimate | estimate, not a source |
+| Investors buy land and take loans before approval, so delay raises cost; slow approvals are a top complaint | Financial Express, CPD (section 14) | confirmed as a reported complaint, not the only cause |
+| Goal: get a permit in days, not months | Product goal | goal, not a measured result |
+| Sample plan: 3-storey factory in Gazipur, 9 failed checks become 0; slowest escape 54.7 s becomes 36.7 s | Engine output on the demo building (`CLAUDE.md` results table) | computed, synthetic sample, not a real submission |
+| 28 rules checked on BNBC 2020 (16 verified, 10 screening, 2 drawing) | `rules.ts` as of 2026-12-14 | current |
+
+Decisions made while writing the film:
+- The padlock-after-approval limit line was removed from the film at Ismail's request. It stays an honest limit in `CLAUDE.md`.
+- The team scene was removed at Ismail's request.
+- The "over 95% built without approval" figure is not used (single, older source).
+- No vendor or model name appears on screen: "our AI" only.
+- The old film showed "23 rules" and "BNBC 2012"; both were stale and are replaced by 28 rules and BNBC 2020.
+- The AI-assistant scene draws a sample question and answer over the real screen. The answer wording is ours, written to state no limit that the code notes do not hold. It is not a captured reply.
+
+Still open for the pitch: the date of the Daily Star 95,000 article; hours a reviewer spends per plan; plans returned per year; cost of one correction round (all in the "not found" list of section 13).
