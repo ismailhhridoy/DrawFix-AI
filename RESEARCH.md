@@ -233,7 +233,7 @@ The film (`pitch video/renders/drawfix-pitch-v2.mp4`, 2:58.9) uses only the fact
 | Investors buy land and take loans before approval, so delay raises cost; slow approvals are a top complaint | Financial Express, CPD (section 14) | confirmed as a reported complaint, not the only cause |
 | Goal: get a permit in days, not months | Product goal | goal, not a measured result |
 | Sample plan: 3-storey factory in Gazipur, 9 failed checks become 0; slowest escape 54.7 s becomes 36.7 s | Engine output on the demo building (`CLAUDE.md` results table) | computed, synthetic sample, not a real submission |
-| 28 rules checked on BNBC 2020 (16 verified, 10 screening, 2 drawing) | `rules.ts` as of 2026-12-14 | current |
+| 28 rules checked on BNBC 2020 (16 verified, 10 screening, 2 drawing) | `rules.ts` | current |
 
 Decisions made while writing the film:
 - The padlock-after-approval limit line was removed from the film at Ismail's request. It stays an honest limit in `CLAUDE.md`.
