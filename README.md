@@ -22,15 +22,17 @@ Built for the International AI Builders Congress 2026 (track: CivicSphere AI, Go
 | Languages | English and Bangla (interface, findings, fixes, answers, review note, printable report). Numbers are identical in both. |
 | Tests | **182 tests in 24 files** (Vitest) plus a deterministic engine evaluation (`npm run eval`). CI runs type-check, tests, eval and build on every push. |
 | Stack | React 19, Vite 8, Tailwind CSS 4, three.js, TypeScript 7, Express 4, Node 22.13+, `dxf-parser`, SQLite (`node:sqlite`), `@google/genai`. |
-| Not a custom-trained model | No model is trained or fine-tuned. The product is a deterministic rule engine plus Gemini used as a proposer behind a verifier. |
+| Custom-trained model | The team built a custom-trained model service (`ml_service/`, in the repository's pull request 1). It is paused for now because drawings from Bangladesh are hard to get as training data; the team will resume it as that data becomes available. The live product runs on the deterministic rule engine plus Gemini behind the verifier. |
 
 ## The problem, with sources
 
-- Bangladesh logs about 27,000 fires a year (2024: 26,659 fires, 140 deaths; 2025: about 27,059 fires, 85 deaths). Most start from electrical faults, cooking or cigarettes, which a plan cannot show. DrawFix therefore asks one question: **can people get out?**
-- The deadliest recent cases failed on drawing-level basics: Bailey Road, Dhaka, 2024 (46 dead: one staircase where two were required, no fire exits, a blocked stair); Mirpur, Oct 2025 (16 dead: padlocked roof door); Tazreen, 2012 (112+ dead: locked exits).
-- RAJUK states that its building construction committee approves a design within 45 days of submission, depending on meeting frequency. Files pass through several officers and an "Applicants' Clarifications" step where correction rounds happen. Means of egress is an official review item.
-- The authority meant to enforce BNBC 2020 (BBRA) was reported not yet set up.
-- Sources, confidence tags and open questions: [`RESEARCH.md`](RESEARCH.md).
+- Bangladesh logs about 27,000 fires a year: 2024 had 26,659 fires and 140 deaths ([TBS](https://www.tbsnews.net/bangladesh/country-witnesses-26659-fire-incidents-140-deaths-2024-fscd-1054826), [UNB](https://unb.com.bd/category/Bangladesh/140-people-die-in-fire-incidents-in-2024-fscd/152199)); 2025 had about 27,059 fires and 85 deaths ([bdnews24](https://bdnews24.com/bangladesh/c224c27c2bb9), [Financial Express](https://thefinancialexpress.com.bd/national/over-27000-fire-incidents-recorded-in-bangladesh-in-2025)). Most start from electrical faults, cigarettes and stoves ([TBS analysis](https://www.tbsnews.net/infograph/numbers/what-caused-most-fire-outbreaks-bangladesh-2025-1536716)), which a plan cannot show. DrawFix therefore asks one question: **can people get out?**
+- The deadliest recent cases failed on drawing-level basics. Bailey Road, Dhaka, 2024, 46 dead: one staircase where two were required, no fire exits, a blocked stair ([BenarNews](https://www.benarnews.org/english/news/bengali/no-fire-exits-in-shopping-mall-where-dozens-died-in-huge-fire-03012024153137.html)). Mirpur, 2025, 16 dead: a padlocked roof door ([TBS](https://www.tbsnews.net/bangladesh/locked-roof-door-toxic-gas-caused-most-deaths-mirpur-fire-fire-service-1260761), [Dhaka Tribune](https://www.dhakatribune.com/bangladesh/393951/death-toll-rise-to-16-in-mirpur-garment-factory)). Tazreen, 2012, 112+ dead: locked exits ([Clean Clothes Campaign](https://cleanclothes.org/news/2018/tazreen-fashions-6-years)).
+- RAJUK's online permit system (ECPS) reported 10,985 applications in seven months, 7,993 approved ([Financial Express](https://thefinancialexpress.com.bd/national/rajuk-gets-11000-applications-in-7-months-after-digitising-approval-process)); applications with errors or missing documents are returned ([Daily Star](https://www.thedailystar.net/city/news/rajuks-building-construction-approval-goes-online-1738060)). The construction committee approves a design within 45 days of submission ([ECPS construction permit process](https://ecps.gov.bd/permits/construction-permit/), [checklist](https://ecps.gov.bd/permits/construction-permit/cp-checklist/)).
+- The authority meant to enforce BNBC 2020 was reported not yet set up ([Daily Star](https://www.thedailystar.net/news/bangladesh/news/revised-building-code-no-dedicated-body-yet-enforce-3253936)).
+- BNBC 2020 was gazetted on 11 February 2021 ([TBS](https://www.tbsnews.net/bangladesh/infrastructure/updated-national-building-code-comes-effect-207469)); the gazette text used for every verified rule is the [HBRC copy](https://www.hbrcbd.org/wp-content/uploads/2023/12/BNBC-2020-Gazetted-Enhanced-unlocked.pdf).
+- Closest comparable product: [Archistar](https://archistar.ai/), whose AI PreCheck is used by the [City of Austin](https://www.austintexas.gov/node/96266).
+- All sources with confidence tags: [`RESEARCH.md`](RESEARCH.md).
 
 ## What the product does (end to end)
 
@@ -132,6 +134,18 @@ The audit also returns a **"Not checked"** list: anything the engine could not a
 
 **Reliability**: `src/ai/keyPool.ts` rotates across `GEMINI_API_KEY` plus `GEMINI_API_KEYS` on quota or key errors and retries busy replies after 1 s and 3 s. Models are routed by tier (`GEMINI_MODEL_LIGHT`, `GEMINI_MODEL_STANDARD`, `GEMINI_MODEL_HEAVY`) with fallbacks. `GET /api/health` reports configured keys, models, corpus size, embedding progress, cache stats, last AI error and the deployed commit.
 
+## Rule help chat
+
+A chat drawer on every screen (including the home page) answers questions about the building code, in English or Bangla, for example "What is the minimum stair headroom?" or "How wide must an exit door be?".
+
+- **Grounded in clauses.** It retrieves from 412 chunks: 402 clauses of BNBC 2020 (Part 3 Ch 1 sections 1.5 to 1.19 and 1.20 to 1.21; Part 4 Ch 2, 3, 4, 5) plus 10 built-in notes. The answer is written only from the retrieved text; when the corpus does not cover a question it says so and cites nothing.
+- **Every answer cites its sources.** The chat shows the part and clause number of each source; the API also returns the clause title, the source text and a trust label. Imported clauses are marked as not yet checked by a reviewer; the 28 audit rules keep their own verified, screening and drawing labels.
+- **Retrieval.** Lexical scoring (filler words dropped, stemming, rare words weighted higher) is combined with Gemini embeddings once the corpus has been embedded in the background; a clause graph adds the clauses a clause points to. Until embeddings finish, lexical retrieval answers on its own.
+- **Speed and reliability.** New questions answer in about 2 to 4 seconds. The query embedding has a 4 second limit and the answer a 12 second limit, after which the retrieved clause text is shown directly. Answers are cached. With no Gemini key the chat still returns the best matching clauses.
+- **Bangla.** Bangla questions are understood offline through a Bangla synonym map.
+- **Endpoint.** `POST /api/rag/query`; embedding progress is reported by `GET /api/health`.
+- **Corpus rebuild.** `npm run ingest` reads `corpus/source/*.txt` (text extracted from the gazette PDF) and writes `corpus/imported.json`.
+
 ## Bangla
 
 Switch **EN**, **বাংলা** or **EN + বাংলা** in the header; the home page is always English. Interface, findings, rule names, fixes, answers and the review note are available in Bangla; digits change, numbers do not. Export includes a printable report in English, Bangla or both (the browser shapes Bangla correctly; save as PDF from the print dialog). The question box understands Bangla questions without AI. The Bangla wording is a machine draft pending native review (glossary in `src/i18n/glossary.ts`; the typed dictionary fails `tsc` if a key is missing).
@@ -166,15 +180,6 @@ Switch **EN**, **বাংলা** or **EN + বাংলা** in the header; th
 | Dhanmondi residential L3 | 5 fail, 2 warn | 0 / 0 | 26.7 s to 12.1 s |
 
 These figures are computed by the engine on the built-in generated buildings (the same run `npm test` guards).
-
-## Honest limits
-
-- Input is DXF (save DWG as DXF first). Double-line or curved walls, loose furniture and windows drawn as plain lines are not read; doors and windows are read when the drawing marks them.
-- 16 of 28 rules are verified; 10 are screening estimates. The Dhaka zoning ladders are simplified, and RAJUK local amendments are not loaded (the app says so).
-- Setback rules assume a detached building. Table 3.1.7 (height by road width) needs a construction type the app does not yet collect. Window area, parking and ceiling-height rules need data the plan model does not hold.
-- A drawing check sees the drawing, not what happens after approval (padlocks, changes of use). It is a first-pass pre-check and **not an approval**; a licensed reviewer confirms.
-- Imported BNBC clauses in the search corpus are marked "not yet checked by a reviewer"; they support the chat, not the verified rules.
-- Bangla text is a machine draft pending native review.
 
 ## Run locally
 
@@ -224,6 +229,18 @@ npm run build && npm start
 3. Add inputs the verified rules need (construction type for height by road width, parking, ceiling height) and parse windows.
 4. Load RAJUK local amendments as separate jurisdiction rule packs with effective dates.
 5. Native Bangla review; persistent storage for accounts and client links; measured time-to-approval with a pilot office.
+
+## Sources
+
+| Topic | Source |
+|---|---|
+| Building code text | [BNBC 2020 gazette (HBRC copy)](https://www.hbrcbd.org/wp-content/uploads/2023/12/BNBC-2020-Gazetted-Enhanced-unlocked.pdf); [TBS on its commencement](https://www.tbsnews.net/bangladesh/infrastructure/updated-national-building-code-comes-effect-207469) |
+| RAJUK rules and permits | [RAJUK laws page](https://rajuk.gov.bd/pages/static-pages/6922e0df933eb65569e28f3e); [ECPS construction permit](https://ecps.gov.bd/permits/construction-permit/), [checklist](https://ecps.gov.bd/permits/construction-permit/cp-checklist/), [process manual](https://ecps.gov.bd/permits/construction-permit/cp-process-manual/) |
+| Fire statistics | [TBS 2024](https://www.tbsnews.net/bangladesh/country-witnesses-26659-fire-incidents-140-deaths-2024-fscd-1054826); [TBS 2025](https://www.tbsnews.net/bangladesh/over-27000-fires-2025-75-day-average-fire-service-report-1357271); [fire causes](https://www.tbsnews.net/infograph/numbers/what-caused-most-fire-outbreaks-bangladesh-2025-1536716) |
+| Incidents | [Bailey Road](https://www.benarnews.org/english/news/bengali/no-fire-exits-in-shopping-mall-where-dozens-died-in-huge-fire-03012024153137.html); [Mirpur 2025](https://www.tbsnews.net/bangladesh/locked-roof-door-toxic-gas-caused-most-deaths-mirpur-fire-fire-service-1260761); [Tazreen](https://cleanclothes.org/news/2018/tazreen-fashions-6-years) |
+| Permit delays | [Financial Express on RAJUK applications](https://thefinancialexpress.com.bd/national/rajuk-gets-11000-applications-in-7-months-after-digitising-approval-process); [Daily Star on the ECPS outage](https://www.thedailystar.net/news/bangladesh/news/server-hack-rajuk-services-halted-over-2-months-3947951) |
+| Comparable tools | [Archistar](https://archistar.ai/); [City of Austin](https://www.austintexas.gov/node/96266) |
+| Full list with confidence tags | [`RESEARCH.md`](RESEARCH.md) |
 
 ## Team
 

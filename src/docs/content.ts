@@ -38,6 +38,11 @@ export const SECTIONS: Section[] = [
         'Egress is an official review item: RAJUK\'s review checklists include "Means of Egress". (Official checklist.)',
       ] },
       { t: 'p', text: 'Fire is the stake that matters most. Bangladesh records about 27,000 fires a year (2024: 26,659 fires, 140 deaths). Most fires start from electrical faults or cooking, which a plan check cannot see. So DrawFix asks one question only: can people get out?' },
+      { t: 'ul', items: [
+        'Sources: fire statistics, TBS (tbsnews.net/bangladesh/country-witnesses-26659-fire-incidents-140-deaths-2024-fscd-1054826) and bdnews24 (bdnews24.com/bangladesh/c224c27c2bb9).',
+        'Sources: Bailey Road, BenarNews (benarnews.org, no-fire-exits-in-shopping-mall-where-dozens-died-in-huge-fire); Mirpur 2025, TBS (tbsnews.net/bangladesh/locked-roof-door-toxic-gas-caused-most-deaths-mirpur-fire-fire-service-1260761); Tazreen, Clean Clothes Campaign (cleanclothes.org/news/2018/tazreen-fashions-6-years).',
+        'Sources: RAJUK permit process, ECPS (ecps.gov.bd/permits/construction-permit/); permit volume, Financial Express (thefinancialexpress.com.bd/national/rajuk-gets-11000-applications-in-7-months-after-digitising-approval-process).',
+      ] },
       { t: 'note', text: 'Bailey Road, Dhaka, 2024: 46 dead. One staircase where two were required, and no fire exits. Mirpur, 2025: 16 dead, a padlocked roof door. Tazreen, 2012: 112 or more dead, locked exits. These are drawing-level and fit-out failures, and the drawing-level ones are what a plan check can catch.' },
     ],
   },
@@ -162,7 +167,7 @@ export const SECTIONS: Section[] = [
     id: 'rules', group: 'product', title: 'Rule catalogue',
     blocks: [
       { t: 'live', key: 'rules' },
-      { t: 'p', text: 'Every rule lives in one registry (src/engine/rules.ts) with its name, citation, trust level and note. The limits below were read in the BNBC 2020 gazette text.' },
+      { t: 'p', text: 'Every rule lives in one registry (src/engine/rules.ts) with its name, citation, trust level and note. The limits below were read in the BNBC 2020 gazette text (HBRC copy: hbrcbd.org/wp-content/uploads/2023/12/BNBC-2020-Gazetted-Enhanced-unlocked.pdf).' },
       { t: 'table', head: ['Check', 'Limit', 'Source'], rows: [
         ['Exit door width', 'At least 1 m', 'Part 4, Ch 3, Sec 3.9.3'],
         ['Exit door locked or blocked', 'At least one open exit', 'Part 4, Ch 3, Sec 3.4.3'],
@@ -269,9 +274,24 @@ export const SECTIONS: Section[] = [
         'Reliability: backup keys rotate on quota or key errors, busy replies are retried, and light, standard and heavy model tiers fall back to each other.',
         'Explainability: each finding shows its clause citation, trust level and note.',
         'Number guard: AI text containing a number not in the finding\'s data is replaced with fixed wording.',
-        'No model is trained or fine-tuned. Personalisation: none. Every user gets the same rules.',
+        'Custom model: the team built a custom-trained model service (ml_service, in the repository\'s pull request 1). It is paused because drawings from Bangladesh are hard to get as training data; the team will resume it as that data becomes available. The live product uses the rule engine plus the hosted model behind the verifier.',
+        'Personalisation: none. Every user gets the same rules.',
       ] },
       { t: 'live', key: 'ai' },
+    ],
+  },
+  {
+    id: 'rule-chat', group: 'engineering', title: 'Rule help chat',
+    blocks: [
+      { t: 'p', text: 'A chat drawer on every screen answers questions about the building code in English or Bangla, for example "What is the minimum stair headroom?" or "How wide must an exit door be?". Endpoint: POST /api/rag/query.' },
+      { t: 'ul', items: [
+        'Grounded in clauses: it retrieves from 412 chunks (402 clauses of BNBC 2020, Part 3 Ch 1 sections 1.5 to 1.19 and 1.20 to 1.21 and Part 4 Ch 2 to 5, plus 10 built-in notes) and writes the answer only from the retrieved text. When the corpus does not cover a question it says so.',
+        'Every answer cites its sources: the chat shows the part and clause number, and the API also returns the clause title, the source text and a trust label.',
+        'Retrieval: lexical scoring (filler words dropped, stemming, rare words weighted) combined with embeddings once the corpus is embedded in the background, plus a clause graph that adds linked clauses. Until embeddings finish, lexical retrieval answers alone.',
+        'Speed: new questions answer in about 2 to 4 seconds. The query embedding has a 4 second limit and the answer a 12 second limit, then the clause text is shown directly. Answers are cached.',
+        'Works without a key (best matching clauses) and understands Bangla questions offline.',
+        'Rebuild the corpus with npm run ingest (reads corpus/source/*.txt, writes corpus/imported.json).',
+      ] },
     ],
   },
   {
