@@ -201,6 +201,7 @@ function withTimeout<T>(p: Promise<T>, ms: number, label: string): Promise<T> {
 let corpusEmbedded = false;
 let warming: Promise<void> | null = null;
 let warmFailedAt = 0;
+let warmError: string | null = null;
 
 function allChunksEmbedded(): boolean {
   return CORPUS.every((c) => vectorStore.get(EMBEDDING_MODEL, embeddingText(c)));
@@ -218,20 +219,23 @@ function warmCorpusEmbeddings(ai: GoogleGenAI): Promise<void> {
   warming = (async () => {
     try {
       const todo = CORPUS.filter((c) => !vectorStore.get(EMBEDDING_MODEL, embeddingText(c)));
-      const BATCH = 32;
-      for (let i = 0; i < todo.length; i += BATCH) {
-        const batch = todo.slice(i, i + BATCH);
-        const resp = await ai.models.embedContent({ model: EMBEDDING_MODEL, contents: batch.map(embeddingText) });
-        const vectors = resp.embeddings ?? [];
-        if (vectors.length !== batch.length) throw new Error('embedding batch size mismatch');
-        batch.forEach((c, j) => {
-          const values = vectors[j]?.values;
-          if (values?.length) vectorStore.set(EMBEDDING_MODEL, embeddingText(c), values);
-        });
-      }
+      // The same one-text call that always worked, run 8 at a time instead of one after another.
+      let next = 0;
+      const worker = async () => {
+        while (next < todo.length) {
+          const c = todo[next++];
+          const text = embeddingText(c);
+          const resp = await ai.models.embedContent({ model: EMBEDDING_MODEL, contents: text });
+          const values = resp.embeddings?.[0]?.values;
+          if (!values?.length) throw new Error('empty embedding');
+          vectorStore.set(EMBEDDING_MODEL, text, values);
+        }
+      };
+      await Promise.all(Array.from({ length: 8 }, worker));
       corpusEmbedded = allChunksEmbedded();
     } catch (err) {
       warmFailedAt = Date.now();
+      warmError = (err instanceof Error ? err.message : String(err)).slice(0, 200);
       console.warn('Embedding warm-up failed, using BM25 lexical search for now:', err);
     } finally {
       vectorStore.save();
@@ -446,6 +450,7 @@ app.get('/api/health', (_req, res) => {
     corpusChunks: CORPUS.length,
     answerCache: CACHE_ON ? answerCache.stats() : null,
     lastAiError,
+    embeddings: { ready: corpusEmbedded, total: CORPUS.length, warming: Boolean(warming), error: warmError },
     // Render sets RENDER_GIT_COMMIT; lets anyone check which commit is live.
     commit: (process.env.RENDER_GIT_COMMIT || '').slice(0, 7) || null,
     features: ['layout-proposals', 'fix-agent', 'plan-image-reading'],
