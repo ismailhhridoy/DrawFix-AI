@@ -1,11 +1,11 @@
-# Problem research — why DrawFix AI exists
+# Problem research
 
 From public web sources. Every claim carries a confidence tag:
 **[confirmed]** several independent sources agree; **[single-source]** one outlet or one report;
 **[unverified]** repeated by secondary sources, original document not found.
 Anything not found is listed under "Open questions", not guessed.
 
-## 1. The problem in one paragraph
+## 1. The problem
 
 Deadly building fires in Bangladesh keep repeating the same plan-level failures: a single stair where two
 are required, no protected exit, exit doors locked or blocked. Rules exist (BNBC), but checking a drawing
@@ -13,7 +13,7 @@ against them depends on overstretched people in several agencies, and the body m
 current code has reportedly not been set up. DrawFix AI measures escape routes on a DXF plan and checks
 them against the code, so a reviewer starts from evidence instead of a blank sheet.
 
-## 2. How big is the fire problem
+## 2. Fire in Bangladesh
 
 | Fact | Source | Confidence |
 |---|---|---|
@@ -26,7 +26,7 @@ them against the code, so a reviewer starts from evidence instead of a blank she
 a floor-plan check cannot see. DrawFix addresses the part of the harm that depends on **whether people can
 get out**, not how fires start. Pitch it that way; do not claim it reduces fires.
 
-## 3. Case evidence: the failures are plan-level and repeat
+## 3. Case evidence
 
 | Incident | What failed | Source | Confidence |
 |---|---|---|---|
@@ -40,7 +40,7 @@ get out**, not how fires start. Pitch it that way; do not claim it reduces fires
 cannot see use changes or padlocks. DrawFix only catches what is on the drawing or what a reviewer ticks in
 the Review step (Exit / Locked per door). Say this on stage before a judge says it for you.
 
-## 4. Why checking is hard today (enforcement gap)
+## 4. Enforcement today
 
 | Fact | Source | Confidence |
 |---|---|---|
@@ -66,7 +66,7 @@ the Review step (Exit / Locked per door). Say this on stage before a judge says 
 - Drawing content is governed by the Dhaka Imarat Nirman Bidhimala 2008; a practitioner guide lists what
   sheets are expected ([Arch-Bangla](https://arch-bangla.com/rajuk-approval-drawing/)). Not an official source.
 
-### 5a. What the ECPS site itself says (read 2026-11-19 from ecps.gov.bd)
+### 5a. The ECPS site
 
 Source: official RAJUK portal pages ([construction permit FAQ](https://ecps.gov.bd/permits/construction-permit/),
 [CP checklist](https://ecps.gov.bd/permits/construction-permit/cp-checklist/),
@@ -94,7 +94,7 @@ Note: the site disallows automated fetching, so these pages were read in a norma
   says the most common delay is land records, then drawings that exceed FAR/setback/MGC. **[single-source, commercial]**
   DrawFix does not touch land records.
 
-## 6. What already exists (and the gap)
+## 6. What exists today
 
 | Tool | What it does | Limits found | Source |
 |---|---|---|---|
@@ -108,7 +108,7 @@ working from 2D DXF** rather than BIM, with every limit labelled by how far it c
 found says Bangladeshi architects submit DXF/DWG, or whether ECPS runs any automated drawing check. See
 open questions.
 
-## 7. Implications for the product (decisions this research supports)
+## 7. What this means for the product
 
 1. **Keep the pitch on "can people get out", not "prevents fires".** Section 2 says ignition dominates.
 2. **Keep the trust labels (verified / screening / drawing).** Section 4 shows citation errors would be
@@ -120,7 +120,7 @@ open questions.
    is a triage aid that gives a reviewer a first pass, not a replacement for sign-off.
 6. **Do not cite the 66% / 60% / 40% / 37.39% figures on stage** until the original documents are found.
 
-## 8. Open questions (not answered by this research)
+## 8. Next research steps
 
 1. Do architects in Bangladesh submit DXF/DWG to RAJUK, or only PDF? Does ECPS do any automated check?
    Ask RAJUK, an architect, or read the ECPS user manual. Decides whether DXF input fits real workflow.
@@ -134,7 +134,7 @@ open questions.
    to a rule in `rules.ts`. Anything with a readable clause can move from screening to verified.
 8. What file type does the ECPS application form accept for drawings? (behind login; ask an architect who files.)
 
-## 9. Rule sources may be out of date (found 2026-12-10)
+## 9. Rule sources
 
 - BNBC 2020 was gazetted on 11 February 2021 and repeals BNBC 2006
   ([TBS](https://www.tbsnews.net/bangladesh/infrastructure/updated-national-building-code-comes-effect-207469),
@@ -150,7 +150,7 @@ open questions.
   reviewing them (BSS, 30 July 2026) and industry groups asking for changes or cancellation (late 2026).
   **[search summary only]** Confirm what is in force before replacing the 2008 limits.
 
-## 10. First test on a third-party drawing (2026-12-10)
+## 10. Test on a third-party drawing
 
 A 25 x 60 ft house plan DXF (inches; layers WALL, WIN, TEXT, DIM; not made by this team; origin not recorded).
 
@@ -160,7 +160,7 @@ A 25 x 60 ft house plan DXF (inches; layers WALL, WIN, TEXT, DIM; not made by th
 - Was failing, now fixed: kitchen, washbasin and stair marks were all read as offices (`tests/houseLabels.test.ts`).
 - Still open: "SHOP" is treated as an office; one room has no label and was read as a workfloor.
 
-## 11. Rules checked against the BNBC 2020 gazette text (2026-12-10)
+## 11. BNBC 2020 rules
 
 Read from the HBRI gazette PDF (`corpus/pdf/`, not committed), text extracted by script. A licensed reviewer
 should still confirm.
@@ -177,7 +177,7 @@ Still screening, text now available: number of exits (Sec 3.14.2: 2 exits from 5
 (Table 4.3.1), width per person (Table 4.3.2), single-door rooms (Table 4.3.4), stair width (Table 4.3.6).
 Zoning still uses the 2008 rules; the status of the 2025 rules is unconfirmed.
 
-## 12. More of BNBC 2020 read: open space and fire chapters (2026-12-12)
+## 12. BNBC 2020 open space and fire chapters
 
 Source: the BNBC 2020 gazette PDF (HBRI copy, `corpus/pdf/bnbc2020.pdf`, 2,499 pages). Confidence: high for the numbers below (read from the page image), medium for the searchable text (the PDF text of tables is flattened and scrambled).
 
@@ -188,7 +188,7 @@ Source: the BNBC 2020 gazette PDF (HBRI copy, `corpus/pdf/bnbc2020.pdf`, 2,499 p
 - Sec 1.8.4: total open area at least 33% of the plot (50% for educational, institutional, health care).
 - Not used yet, and why: Table 3.1.7 height by road width depends on construction type (the app has no such input); window area (Sec 1.19.6) needs windows the parser does not read; parking (Sec 1.10) and ceiling height (Sec 1.14.2.1) need data the plan model lacks; Part 4 Ch 4 and 5 equipment is not drawn on a floor plan.
 
-## 13. Pitch metrics: size, frequency, cost
+## 13. Size, frequency, cost
 
 | Fact | Source |
 |---|---|
@@ -201,7 +201,7 @@ Source: the BNBC 2020 gazette PDF (HBRI copy, `corpus/pdf/bnbc2020.pdf`, 2,499 p
 | Bangladesh Building Regulatory Authority Act 2026: upazila committees approve designs up to 7 storeys, district committees above 7 storeys, outside development authorities, city corporations and municipalities | [UNB](https://unb.com.bd/category/Bangladesh/district-upazila-building-construction-committees-formed-to-regulate-building-approvals-outside-urban-authorities/189282) |
 | About 5,000 architects in Bangladesh (IAB members or registered) | [Dhaka Tribune op-ed](https://www.dhakatribune.com/opinion/op-ed/422623/the-making-of-bangladesh%E2%80%99s-architectural), [Wikipedia](https://en.wikipedia.org/wiki/Institute_of_Architects_Bangladesh) |
 
-## 14. Growth and investor-delay data for the pitch film
+## 14. Growth and investor delay
 
 | Fact | Source |
 |---|---|
@@ -210,7 +210,7 @@ Source: the BNBC 2020 gazette PDF (HBRI copy, `corpus/pdf/bnbc2020.pdf`, 2,499 p
 | Investors often invest in land or take loans before approvals complete, so delays raise project costs; they deal with many agencies, duplicated procedures, unclear timelines | [Financial Express](https://thefinancialexpress.com.bd/opinions/what-foreign-investors-want-to-see-in-bangladesh), [Jagonews24](https://www.jagonews24.com/en/biz-econ/news/95874) |
 | Government response: BIDA one-stop portal (142 services, 47 agencies); Invest Bangladesh Act 2026 targets 14-day business licensing; BIDA royalty approvals cut from 1.5 to 2 months to 7 to 10 working days | [Financial Express](https://today.thefinancialexpress.com.bd/print/bidas-royalty-payment-service-goes-fully-digital-approval-time-cut-to-7-days-1778171388), [Invest Bangladesh](https://investbangladesh.gov.bd/press-release/bidas-royalty-payment-service-now-fully-digital-approval-time-falls-from-two-months-to-seven-days) |
 
-## 15. What the 3-minute pitch film claims, and what backs each claim
+## 15. Claims in the pitch film
 
 The film (`pitch video/renders/drawfix-pitch-v2.mp4`, 2:58.9) uses only the facts below. Sections 13 and 14 hold the sources.
 
