@@ -1,5 +1,9 @@
 # DrawFix AI: full project handoff
 
+**Review building plans faster. Get permits sooner. Fix drawings by government rules.**
+
+Officers review faster, architects get permits sooner, and drawings are fixed by government rules. DrawFix AI reads a floor plan, checks it against Bangladesh building rules and shows every problem with the rule behind it.
+
 Written 2026-11-19 (Dhaka evening) from the repo's `main` branch (commit d561b89) and the project notes.
 This file is self-contained. A person or another Claude can understand and continue the project from it
 with no other context. It contains no secrets.

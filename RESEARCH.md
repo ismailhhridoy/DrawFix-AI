@@ -1,5 +1,9 @@
 # Problem research
 
+**Review building plans faster. Get permits sooner. Fix drawings by government rules.**
+
+Officers review faster, architects get permits sooner, and drawings are fixed by government rules. DrawFix AI reads a floor plan, checks it against Bangladesh building rules and shows every problem with the rule behind it.
+
 From public web sources. Every claim carries a confidence tag:
 **[confirmed]** several independent sources agree; **[single-source]** one outlet or one report;
 **[unverified]** repeated by secondary sources, original document not found.

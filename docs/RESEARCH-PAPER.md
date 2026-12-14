@@ -1,5 +1,9 @@
 # DrawFix AI: research paper
 
+**Review building plans faster. Get permits sooner. Fix drawings by government rules.**
+
+Officers review faster, architects get permits sooner, and drawings are fixed by government rules. DrawFix AI reads a floor plan, checks it against Bangladesh building rules and shows every problem with the rule behind it.
+
 Research paper for the 3-minute pitch video. Written 2026-12-14. Every claim carries a source and a confidence tag.
 **[confirmed]** several sources agree. **[single-source]** one outlet. **[estimate]** our arithmetic from sourced numbers.
 **[target]** what we aim for, not measured. Full source notes: `RESEARCH.md` sections 2 to 13.

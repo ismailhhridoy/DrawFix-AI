@@ -1,6 +1,8 @@
 # DrawFix AI
 
-**Automated pre-check of building plans against the Bangladesh National Building Code (BNBC 2020), with measured escape routes, clause-cited findings, AI-proposed fixes that are independently re-verified, and a human approval step.**
+**Review building plans faster. Get permits sooner. Fix drawings by government rules.**
+
+Officers review faster, architects get permits sooner, and drawings are fixed by government rules. DrawFix AI reads a floor plan, checks it against Bangladesh building rules and shows every problem with the rule behind it.
 
 Live app: https://drawfix-ai.onrender.com · In-app documentation: https://drawfix-ai.onrender.com/docs · License: MIT
 
