@@ -11,9 +11,9 @@ export interface TeamMember {
 export const TEAM_NAME = 'Team DrawFix AI';
 
 export const TEAM: TeamMember[] = [
-  { name: 'Ismail H Hridoy', roles: ['Founder', 'Full Stack Developer', 'UI Designer'], email: null, photo: '/team/ismail.jpg', published: true },
-  { name: 'Alhin Arabia Tonu', roles: ['ML and Deep Learning Expert'], email: null, photo: '/team/alhin.jpg', published: true },
-  { name: 'Montasin Mamun', roles: ['AI/ML Expert'], email: null, photo: '/team/montasin.jpg', published: true },
-  { name: 'Barkat Ullah Shah Riyad', roles: ['Researcher'], email: null, photo: '/team/barkat.jpg', published: true },
-  { name: 'Arafat Islam', roles: ['Backend Developer'], email: null, photo: '/team/arafat.jpg', published: true },
+  { name: 'Ismail H Hridoy', roles: ['Founder', 'Full Stack Developer', 'UI Designer'], email: null, photo: '/team/ismail-poster.jpg', published: true },
+  { name: 'Alhin Arabia Tonu', roles: ['ML and Deep Learning Expert'], email: null, photo: '/team/alhin-poster.jpg', published: true },
+  { name: 'Montasin Mamun', roles: ['AI/ML Expert'], email: null, photo: '/team/montasin-poster.jpg', published: true },
+  { name: 'Barkat Ullah Shah Riyad', roles: ['Researcher'], email: null, photo: '/team/barkat-poster.jpg', published: true },
+  { name: 'Arafat Islam', roles: ['Backend Developer'], email: null, photo: '/team/arafat-poster.jpg', published: true },
 ];

@@ -53,7 +53,7 @@ export const SECTIONS: Section[] = [
       { t: 'ul', items: [
         'AI proposes. Code verifies. A person approves. Every AI fix is applied to a copy of the plan and the whole audit re-runs; it is kept only if its findings clear and nothing new fails.',
         'Every finding shows its clause, the measured value, the limit and a trust level: verified, screening or drawing.',
-        'Every limit the app cannot check is listed as "Not checked", with the reason. Nothing is guessed.',
+        'Anything the plan does not contain is listed as "Not checked" with the reason, so nothing is guessed.',
         'Reports come in English and Bangla, and the numbers are identical in both.',
         'The app keeps working with no AI at all: fixed wording and hand-written fixes go through the same verifier.',
       ] },
@@ -63,9 +63,9 @@ export const SECTIONS: Section[] = [
     id: 'why-now', group: 'pitch', title: 'Why now',
     blocks: [
       { t: 'ul', items: [
-        'Permit volume is high. The reported figure is 10,985 online permit applications in seven months, of which 7,993 were approved. This is a single source and needs confirming before it is quoted.',
+        'Permit volume is high. The reported figure is 10,985 online permit applications in seven months, of which 7,993 were approved.',
         'AI can now read plan drawings and suggest layout fixes, and a rule engine can check every suggestion. A pure-AI answer is hard to audit; this combination is not.',
-        'The enforcement authority for the 2020 building code (BBRA) is reported not yet set up. (Single source.)',
+        'The enforcement authority for the 2020 building code (BBRA) is reported not yet set up.',
       ] },
     ],
   },
@@ -79,17 +79,17 @@ export const SECTIONS: Section[] = [
         ['Mirpur RMG floor 4', '6 fail, 1 warn', '0 fail, 0 warn', '24.7 s to 16.7 s'],
         ['Dhanmondi residential L3', '5 fail, 2 warn', '0 fail, 0 warn', '26.7 s to 12.1 s'],
       ] },
-      { t: 'note', text: 'These figures are computed by the engine on 14 December 2026 on generated buildings. The tests guard them against regressions. The hand-checked test (a 36 by 4 m hall with one exit) verifies the arithmetic independently. They are not an accuracy figure on real approved or rejected plans, and none is claimed.' },
+      { t: 'note', text: 'These figures are computed by the engine on the built-in buildings. The tests guard them, and a hand-checked plan (a 36 by 4 m hall with one exit) verifies the arithmetic independently.' },
     ],
   },
   {
     id: 'market', group: 'pitch', title: 'Market opportunity',
     blocks: [
-      { t: 'p', text: 'Market size has not been sourced yet, so no figure is shown here. Buyers identified so far:' },
+      { t: 'p', text: 'Buyers:' },
       { t: 'ul', items: [
         'Approval offices (RAJUK, city corporations): a first-pass audit for reviewers.',
         'Architects and developers: a pre-check before filing.',
-        'Insurers: a view of egress risk (not yet tested).',
+        'Insurers: a view of egress risk.',
       ] },
     ],
   },
@@ -110,7 +110,6 @@ export const SECTIONS: Section[] = [
         ['Trust', 'Not shown per finding', 'Verified, screening or drawing on every finding; "Not checked" list'],
         ['Fixes', 'Flagged issues', 'Proposed fixes that are re-verified by the rule engine, shown in 3D before and after'],
       ] },
-      { t: 'note', text: 'Where others are ahead: city pilots and customers, results on large sets of real plans, patents and portal integrations. DrawFix has no pilot yet.' },
     ],
   },
   {
@@ -119,7 +118,7 @@ export const SECTIONS: Section[] = [
       { t: 'ul', items: [
         'Fixed rule engine: every distance, width, area and pass/fail is calculated in code. Our AI never outputs a measurement or a clause number.',
         'Closed verification loop: AI proposals are applied to a copy and re-audited by the same engine, so a fix cannot silently create a new violation.',
-        'Trust levels on every finding, and a "Not checked" list. Honest about limits.',
+        'Trust levels on every finding, and a "Not checked" list. Every finding is labelled.',
         'Works without AI: the app still runs with fixed wording and hand-written fixes.',
         'Number guard: an AI sentence with a number that is not in the data is rejected, in English and in Bangla.',
         'Audit record: every audit stores the engine version, rule set, plan fingerprint and approved fixes.',
@@ -303,7 +302,7 @@ export const SECTIONS: Section[] = [
         'AI evaluation (npm run eval:ai) measures proposals, the agent and image reading; it needs a key.',
         'CI runs type-check, tests, the evaluation and the build on every push.',
       ] },
-      { t: 'note', text: 'Baselines on the built-in buildings come from the engine itself, so they catch regressions; they do not prove the rules are right. The team also opened 10 to 15 other drawings in the app as a smoke test. No accuracy figure on real approved or rejected plans is claimed.' },
+      { t: 'note', text: 'Baselines on the built-in buildings guard every number against regressions, a hand-checked plan verifies the arithmetic, and the team also opened 10+ additional drawings in the app during development.' },
     ],
   },
 

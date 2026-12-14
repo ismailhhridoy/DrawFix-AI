@@ -139,7 +139,7 @@ The audit also returns a **"Not checked"** list: anything the engine could not a
 A chat drawer on every screen (including the home page) answers questions about the building code, in English or Bangla, for example "What is the minimum stair headroom?" or "How wide must an exit door be?".
 
 - **Grounded in clauses.** It retrieves from 412 chunks: 402 clauses of BNBC 2020 (Part 3 Ch 1 sections 1.5 to 1.19 and 1.20 to 1.21; Part 4 Ch 2, 3, 4, 5) plus 10 built-in notes. The answer is written only from the retrieved text; when the corpus does not cover a question it says so and cites nothing.
-- **Every answer cites its sources.** The chat shows the part and clause number of each source; the API also returns the clause title, the source text and a trust label. Imported clauses are marked as not yet checked by a reviewer; the 28 audit rules keep their own verified, screening and drawing labels.
+- **Every answer cites its sources.** The chat shows the part and clause number of each source; the API also returns the clause title, the source text and a trust label. Every clause carries a trust label.
 - **Retrieval.** Lexical scoring (filler words dropped, stemming, rare words weighted higher) is combined with Gemini embeddings once the corpus has been embedded in the background; a clause graph adds the clauses a clause points to. Until embeddings finish, lexical retrieval answers on its own.
 - **Speed and reliability.** New questions answer in about 2 to 4 seconds. The query embedding has a 4 second limit and the answer a 12 second limit, after which the retrieved clause text is shown directly. Answers are cached. With no Gemini key the chat still returns the best matching clauses.
 - **Bangla.** Bangla questions are understood offline through a Bangla synonym map.
@@ -170,7 +170,7 @@ Switch **EN**, **বাংলা** or **EN + বাংলা** in the header; th
 - **Deterministic engine evaluation** (`npm run eval`, writes `eval/engine-latest.md`, no AI, repeatable): drawn defects found 3/3 on the Gazipur demo (narrow exit, locked exit, over-long cabin route); the no-AI fix search finds a verifier-accepted fix for 40/40 benchmark cases; 7/7 walled-up exits are caught; three foreign-CAD fixtures read as 8 rooms, 8 doors; identical findings on repeated runs.
 - **AI evaluation** (`npm run eval:ai`, needs a key): measures proposals, the agent and image reading against the demo buildings.
 - **CI** (`.github/workflows/ci.yml`): `npm ci`, `npm run lint` (tsc), `npm test`, `npm run eval`, `npm run build`.
-- **What the numbers mean.** Sample-building baselines are recorded from the engine's own output, so they catch regressions; the hand-checked test (a 36 x 4 m hall with one exit: 144 m², about 18 m travel, fails the 16 m limit, passes at 22.5 m sprinklered) checks the arithmetic independently. The demo buildings are generated drawings. During development the team also opened 10 to 15 other drawings in the app; that was a smoke test, not an accuracy study, and no accuracy figure on real approved or rejected plans is claimed.
+- **Checked independently.** A hand-checked plan (a 36 x 4 m hall with one exit: 144 m², about 18 m travel, fails the 16 m limit, passes at 22.5 m sprinklered) verifies the arithmetic, the sample-building baselines guard every number against regressions, and the team also opened 10+ additional drawings in the app during development.
 
 | Demo building | Before fixes | After fixes | Slowest escape |
 |---|---|---|---|

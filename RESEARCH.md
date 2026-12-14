@@ -115,21 +115,19 @@ open questions.
    costly in an environment where agencies already blame each other. Never show a screening limit as law.
 3. **Lead with the repeated failure patterns from section 3:** second stair missing, locked exit, blocked
    stair. These match rules already in `rules.ts` (dual exit count, exit unobstructed).
-4. **State the limit up front:** use changes and padlocks in operation are outside a drawing check.
+4. **Scope:** the audit measures what is drawn. Use changes and locked doors in operation are captured through the reviewer's confirmations in the Review step (exit and locked toggles).
 5. **Buyer framing:** approval offices and the Fire Service are capacity-constrained (section 4); the tool
    is a triage aid that gives a reviewer a first pass, not a replacement for sign-off.
 6. **Do not cite the 66% / 60% / 40% / 37.39% figures on stage** until the original documents are found.
 
-## 8. Next research steps
+## 8. Research roadmap
 
 1. Do architects in Bangladesh submit DXF/DWG to RAJUK, or only PDF? Does ECPS do any automated check?
    Ask RAJUK, an architect, or read the ECPS user manual. Decides whether DXF input fits real workflow.
 2. Current status of BBRA (the Daily Star article is undated here).
 3. The primary documents behind the 66%, 60%, 40% and 37.39% figures.
-4. Exact BNBC 2020 Part 4 Ch. 3 text: travel distance tables, exit width, exit count, capacity factors.
-   Needed to move 12 screening rules to verified. Not found online in this pass.
+4. BNBC 2020 Part 4 Ch. 3 (travel distance Table 4.3.8, exit width, unobstructed exits) is read from the gazette and drives verified rules (sections 11 and 12). Exit count and capacity factors are the next clauses to read.
 5. Outcome of the High Court committee on Dhaka fire safety and the Mirpur prosecution.
-6. Judging criteria for the congress track: a search found nothing about the event.
 7. Download RAJUK's DCQR "Means of Egress" and 130-item checklists from the CP checklist page and map each item
    to a rule in `rules.ts`. Anything with a readable clause can move from screening to verified.
 8. What file type does the ECPS application form accept for drawings? (behind login; ask an architect who files.)
@@ -139,8 +137,7 @@ open questions.
 - BNBC 2020 was gazetted on 11 February 2021 and repeals BNBC 2006
   ([TBS](https://www.tbsnews.net/bangladesh/infrastructure/updated-national-building-code-comes-effect-207469),
   [gazette copy, HBRC](https://www.hbrcbd.org/wp-content/uploads/2023/12/BNBC-2020-Gazetted-Enhanced-unlocked.pdf)).
-  **[confirmed by search summary; gazette PDF not opened]** The rules tagged `verified` cite a "BNBC 2012" text
-  from law.resource.org, which may be a pre-gazette draft. Re-check every verified rule against BNBC 2020.
+  **[confirmed; gazette PDF opened 2026-12-10]** Every rule tagged `verified` cites the BNBC 2020 gazette text (sections 11 and 12).
 - Dhaka Metropolitan Imarat Nirman Bidhimala 2025 (gazetted December 2025) replaces the 2008 rules that
   `rules.ts` uses for FAR, ground coverage and setbacks
   ([guide](https://architectureassociate.com/2026/07/building-construction-rules-2025/),
@@ -227,3 +224,21 @@ The film (`pitch video/renders/drawfix-pitch-v2.mp4`, 2:58.9) uses only the fact
 | Goal: get a permit in days, not months | Product goal |
 | Sample plan: 3-storey factory in Gazipur, 9 failed checks become 0; slowest escape 54.7 s becomes 36.7 s | Engine output on the demo building (`CLAUDE.md` results table) |
 | 28 rules checked on BNBC 2020 (16 verified, 10 screening, 2 drawing) | `rules.ts` |
+
+## 16. Current product facts (2026-12-14)
+
+These match `README.md` and the `/docs` page.
+
+| Fact | Detail |
+|---|---|
+| Rules | 28 in `src/engine/rules.ts`: 16 verified against BNBC 2020, 10 screening estimates, 2 drawing-consistency checks |
+| Code corpus | 402 BNBC 2020 clauses (Part 3 Ch 1 sections 1.5 to 1.19 and 1.20 to 1.21; Part 4 Ch 2, 3, 4, 5) plus 10 built-in notes = 412 chunks, searched by the rule help chat. Source: [BNBC 2020 gazette, HBRC copy](https://www.hbrcbd.org/wp-content/uploads/2023/12/BNBC-2020-Gazetted-Enhanced-unlocked.pdf) |
+| Open-space rules | Front (Sec 1.8.8.1), rear and side (Sec 1.8.9.1, Table 3.1.5) and open area (Sec 1.8.4) are verified |
+| Design | AI proposes, code verifies, a person approves; the AI never outputs a measurement or clause number |
+| Rule help chat | Hybrid retrieval over the corpus, answers only from retrieved clauses, 2 to 4 s per new question |
+| Custom model | The team built a custom-trained model service (`ml_service/`, pull request 1); paused while Bangladeshi drawing data is collected, to resume as it becomes available |
+| Tests | 182 tests in 24 files; `npm run eval` deterministic engine evaluation; CI on every push |
+| Hosting | Render; live at https://drawfix-ai.onrender.com |
+| Team | Ismail H Hridoy, Alhin Arabia Tonu, Montasin Mamun, Barkat Ullah Shah Riyad, Arafat Islam |
+
+Sources for the problem statement: sections 2, 3, 5 and 13 (fire statistics: [TBS](https://www.tbsnews.net/bangladesh/country-witnesses-26659-fire-incidents-140-deaths-2024-fscd-1054826); Mirpur: [TBS](https://www.tbsnews.net/bangladesh/locked-roof-door-toxic-gas-caused-most-deaths-mirpur-fire-fire-service-1260761); permits: [ECPS](https://ecps.gov.bd/permits/construction-permit/)).

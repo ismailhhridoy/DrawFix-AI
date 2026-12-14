@@ -353,23 +353,20 @@ function TeamGrid({ data }: { data: DocsPayload }) {
   return (
     <div className="space-y-4">
       <p className="text-sm font-medium text-[#334155]">{data.team.teamName}</p>
-      {data.team.members.length === 0 && <p className="text-sm text-[#64748B]">Team members are being added.</p>}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {data.team.members.map((m) => (
-          <div key={m.name} className="flex flex-col rounded-xl border border-[#E2E8F0] bg-white p-5">
-            <div className="aspect-square w-28 overflow-hidden rounded-xl border border-[#E2E8F0] bg-[#EEF4FF]">
-              {m.photo ? (
-                <img src={m.photo} alt={m.name} className="h-full w-full object-cover" loading="lazy" />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center text-2xl font-semibold text-[#2563EB]" aria-label={`${m.name} (no photo yet)`}>
-                  {initials(m.name)}
-                </div>
-              )}
-            </div>
-            <div className="mt-4 font-semibold">{m.name}</div>
-            <div className="mt-1 text-sm text-[#475569]">{m.roles.join(' · ')}</div>
-            {m.email && <a href={`mailto:${m.email}`} className="mt-2 break-all text-sm text-[#2563EB] underline underline-offset-2">{m.email}</a>}
-          </div>
+          <figure key={m.name} className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-black shadow-sm">
+            {m.photo ? (
+              <img src={m.photo} alt={`${m.name}, ${m.roles.join(', ')}`} className="block h-auto w-full" loading="lazy" />
+            ) : (
+              <div className="flex aspect-[4/5] w-full flex-col items-center justify-center gap-2 bg-[#0B1220] text-white">
+                <div className="text-4xl font-semibold">{initials(m.name)}</div>
+                <div className="font-semibold">{m.name}</div>
+                <div className="text-sm text-slate-300">{m.roles.join(' · ')}</div>
+              </div>
+            )}
+            {m.email && <a href={`mailto:${m.email}`} className="block break-all bg-white p-3 text-sm text-[#2563EB] underline underline-offset-2">{m.email}</a>}
+          </figure>
         ))}
       </div>
     </div>
