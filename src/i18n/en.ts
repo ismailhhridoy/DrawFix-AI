@@ -549,7 +549,7 @@ export const en = {
   'upload.templates': "No file yet? Try a sample building",
   'upload.templatesNote': "Example buildings with problems to find",
   'upload.open': "Open sample",
-  'upload.startHere': "Start here: open this sample",
+  'upload.startHere': "Start here!",
   'upload.download': "Download .dxf",
   'upload.customize': "Tip: download a sample, change a door or wall in AutoCAD, and upload it again to see the findings change.",
   'upload.active': "Active: {p}",

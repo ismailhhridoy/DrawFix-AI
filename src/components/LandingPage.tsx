@@ -245,7 +245,7 @@ export function LandingPage({
                     ))}
                   </div>
                   <div className={heroView === 'video' ? 'hidden' : 'contents'}>
-                  <div className="inline-flex items-center gap-1 p-1 bg-white border border-[#12111A]/[0.08] rounded-lg">
+                  <div className="inline-flex flex-wrap max-w-full items-center gap-1 p-1 bg-white border border-[#12111A]/[0.08] rounded-lg">
                     <button
                       type="button"
                       onClick={() => setHeroRole('architect')}
@@ -270,7 +270,7 @@ export function LandingPage({
                     </button>
                   </div>
 
-                  <div className="inline-flex items-center gap-1 p-1 bg-white border border-[#12111A]/[0.08] rounded-lg">
+                  <div className="inline-flex flex-wrap max-w-full items-center gap-1 p-1 bg-white border border-[#12111A]/[0.08] rounded-lg">
                     {primaryBenchmark.project.floors.map((fl, idx) => (
                       <button
                         key={fl.id}
@@ -287,7 +287,7 @@ export function LandingPage({
                     ))}
                   </div>
 
-                  <div className="inline-flex items-center gap-1 p-1 bg-white border border-[#12111A]/[0.08] rounded-lg">
+                  <div className="inline-flex flex-wrap max-w-full items-center gap-1 p-1 bg-white border border-[#12111A]/[0.08] rounded-lg">
                     <button
                       type="button"
                       onClick={() => setHeroMode('before')}
@@ -808,7 +808,7 @@ export function LandingPage({
               )}
             </div>
 
-            <div className="inline-flex items-center gap-1 p-1 bg-white border border-[#12111A]/[0.08] rounded-xl self-start">
+            <div className="inline-flex flex-wrap max-w-full items-center gap-1 p-1 bg-white border border-[#12111A]/[0.08] rounded-xl self-start">
               {(
                 [
                   ['all', t('landing.filter.all', { n: ruleList.length })],

@@ -128,7 +128,7 @@ export function Header({
   };
 
   return (
-    <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-xl border-b border-[#12111A]/[0.08] px-4 sm:px-6 py-[5px] flex items-center justify-between gap-3 lg:gap-4 overflow-hidden">
+    <header className={`sticky top-0 z-30 bg-white/90 backdrop-blur-xl border-b border-[#12111A]/[0.08] px-4 sm:px-6 py-[5px] flex items-center justify-between gap-x-3 gap-y-1 lg:gap-x-4 overflow-hidden ${isLanding ? '' : 'flex-wrap'}`}>
       {/* Zone 1: Prominent Animated Brand Mark + Single-Line Wordmark */}
       <button
         type="button"
@@ -264,7 +264,7 @@ export function Header({
       )}
 
       {/* Zone 3: Single Primary Action */}
-      <div className="flex items-center gap-3 shrink-0">
+      <div className={`flex items-center gap-3 shrink-0 ${isLanding ? '' : 'max-sm:w-full max-sm:justify-between'}`}>
         {!isLanding && <LanguageSwitch />}
         {!isLanding && audience && onSetAudience && (
           <div role="group" aria-label={t('audience.switch')} className="inline-flex p-1 rounded-lg bg-slate-100 text-sm shrink-0">

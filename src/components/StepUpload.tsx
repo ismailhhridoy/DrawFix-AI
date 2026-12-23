@@ -521,10 +521,39 @@ export function StepUpload({
 
                     <div className="flex flex-wrap sm:flex-nowrap sm:flex-col items-stretch sm:items-end gap-2 shrink-0">
                       {sampleIdx === 0 && (
-                        <span className="inline-flex items-center justify-end gap-1.5 text-xs font-semibold text-blue-700 animate-bounce motion-reduce:animate-none">
-                          {t('upload.startHere')}
-                          <ArrowDown className="w-4 h-4" aria-hidden />
-                        </span>
+                        <>
+                          <span className="sm:hidden inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700">
+                            {t('upload.startHere')}
+                            <ArrowDown className="w-4 h-4" aria-hidden />
+                          </span>
+                          {/* Hand-drawn style note: text, then a curved arrow down to the button. */}
+                          <div className="hidden sm:block relative h-[72px] w-full pointer-events-none select-none" aria-hidden>
+                            <svg
+                              viewBox="0 0 200 60"
+                              className="absolute bottom-0 right-0 w-[230px] h-[69px] text-blue-700 overflow-visible animate-bounce motion-reduce:animate-none"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2.5"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            >
+                              <text
+                                x="0"
+                                y="16"
+                                fill="currentColor"
+                                stroke="none"
+                                fontSize="19"
+                                fontWeight="600"
+                                transform="rotate(-5 0 16)"
+                                style={{ fontFamily: "'Bradley Hand','Segoe Print','Comic Sans MS',cursive" }}
+                              >
+                                {t('upload.startHere')}
+                              </text>
+                              <path d="M 104 12 C 152 -2, 182 30, 128 52" />
+                              <path d="M 126 41 L 127 53 L 139 48" />
+                            </svg>
+                          </div>
+                        </>
                       )}
                       <button
                         type="button"
