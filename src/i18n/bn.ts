@@ -554,7 +554,7 @@ export const bnStrings: Record<MsgKey, string> = {
   'upload.templates': "এখনো ফাইল নেই? একটি নমুনা ভবন দেখুন",
   'upload.templatesNote': "সমস্যাসহ উদাহরণ ভবন",
   'upload.open': "নমুনা খুলুন",
-  'upload.startHere': "এখান থেকে শুরু!",
+  'upload.startHere': "নমুনা ফ্লোর প্ল্যান পরীক্ষা করুন",
   'upload.download': ".dxf ডাউনলোড",
   'upload.customize': "পরামর্শ: একটি নমুনা ডাউনলোড করে অটোক্যাডে দরজা বা দেয়াল বদলান, আবার আপলোড করুন, পর্যবেক্ষণ বদলে যাবে।",
   'upload.active': "চলমান: {p}",

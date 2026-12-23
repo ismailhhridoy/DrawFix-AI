@@ -526,31 +526,38 @@ export function StepUpload({
                             {t('upload.startHere')}
                             <ArrowDown className="w-4 h-4" aria-hidden />
                           </span>
-                          {/* Hand-drawn style note: text, then a curved arrow down to the button. */}
-                          <div className="hidden sm:block relative h-[72px] w-full pointer-events-none select-none" aria-hidden>
+                          {/* Hand-drawn style note: two text lines above the button, then a curved arrow down to it. */}
+                          <div className="hidden sm:block relative h-[124px] w-full pointer-events-none select-none" aria-hidden>
                             <svg
-                              viewBox="0 0 200 60"
-                              className="absolute bottom-0 right-0 w-[230px] h-[69px] text-blue-700 overflow-visible animate-bounce motion-reduce:animate-none"
+                              viewBox="0 0 240 124"
+                              className="absolute bottom-0 right-0 w-[240px] h-[124px] text-blue-700 overflow-visible animate-bounce motion-reduce:animate-none"
                               fill="none"
                               stroke="currentColor"
-                              strokeWidth="2.5"
+                              strokeWidth="3.5"
                               strokeLinecap="round"
                               strokeLinejoin="round"
                             >
                               <text
-                                x="0"
-                                y="16"
+                                x="238"
+                                y="28"
+                                textAnchor="end"
                                 fill="currentColor"
                                 stroke="none"
-                                fontSize="19"
+                                fontSize="27"
                                 fontWeight="600"
-                                transform="rotate(-5 0 16)"
+                                transform="rotate(-4 238 28)"
                                 style={{ fontFamily: "'Bradley Hand','Segoe Print','Comic Sans MS',cursive" }}
                               >
-                                {t('upload.startHere')}
+                                {(() => {
+                                  const words = t('upload.startHere').split(' ');
+                                  const cut = Math.ceil(words.length / 2);
+                                  return [words.slice(0, cut).join(' '), words.slice(cut).join(' ')].filter(Boolean).map((line, i) => (
+                                    <tspan key={i} x="238" dy={i === 0 ? 0 : 30}>{line}</tspan>
+                                  ));
+                                })()}
                               </text>
-                              <path d="M 104 12 C 152 -2, 182 30, 128 52" />
-                              <path d="M 126 41 L 127 53 L 139 48" />
+                              <path d="M 184 70 Q 198 94 180 116" />
+                              <path d="M 171 105 L 180 118 L 191 108" />
                             </svg>
                           </div>
                         </>
