@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { Header, SubSteps, stepsFor, type Audience } from './components/Header';
+import { StepNav } from './components/StepNav';
 import { LangScope, useLang } from './i18n';
 import { LandingPage } from './components/LandingPage';
 import { StepUpload } from './components/StepUpload';
@@ -713,6 +714,14 @@ export default function App() {
           ? t('app.primary.next', { step: nextLabel })
           : null;
 
+  // In-page Back: the step before this one; the first step goes back to the home page.
+  const prevStep: AppStep =
+    activeStep === 'permits' ? 'report' : flowIndex > 0 ? roleSteps.steps[flowIndex - 1].id : 'landing';
+  const backLabel =
+    prevStep === 'landing'
+      ? t('app.backHome')
+      : t('app.back', { step: t(roleSteps.steps.find((s) => s.id === prevStep)?.label ?? 'nav.report') });
+
   const safeFloorIdx = project
     ? Math.max(0, Math.min(selectedFloorIndex, project.floors.length - 1))
     : 0;
@@ -776,6 +785,15 @@ export default function App() {
 
       {project && activeStep !== 'landing' && (
         <SubSteps activeStep={activeStep} hasPlan={Boolean(project)} onSelectStep={goToStep} audience={audience} />
+      )}
+
+      {activeStep !== 'landing' && (
+        <StepNav
+          backLabel={backLabel}
+          onBack={() => goToStep(prevStep)}
+          nextLabel={primaryLabel}
+          onNext={handleHeaderPrimary}
+        />
       )}
 
       <Suspense

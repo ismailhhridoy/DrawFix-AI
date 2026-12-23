@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { useLang } from '../i18n';
 import {
   ArrowRight,
+  ArrowDown,
   Upload,
   Download,
   FileCode2,
@@ -492,7 +493,7 @@ export function StepUpload({
             </div>
 
             <div className="divide-y divide-slate-200/80 border border-slate-200 rounded-xl overflow-hidden">
-              {SAMPLE_BUILDINGS.map((sample) => {
+              {SAMPLE_BUILDINGS.map((sample, sampleIdx) => {
                 const isMulti = sample.floors.length > 1;
                 return (
                   <div
@@ -519,6 +520,12 @@ export function StepUpload({
                     </div>
 
                     <div className="flex flex-wrap sm:flex-nowrap sm:flex-col items-stretch sm:items-end gap-2 shrink-0">
+                      {sampleIdx === 0 && (
+                        <span className="inline-flex items-center justify-end gap-1.5 text-xs font-semibold text-blue-700 animate-bounce motion-reduce:animate-none">
+                          {t('upload.startHere')}
+                          <ArrowDown className="w-4 h-4" aria-hidden />
+                        </span>
+                      )}
                       <button
                         type="button"
                         onClick={() => onLoadSampleBuilding(sample)}
