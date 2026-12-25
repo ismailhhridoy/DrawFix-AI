@@ -246,3 +246,17 @@ These match `README.md` and the `/docs` page.
 | Team | Ismail H Hridoy, Alhin Arabia Tonu, Montasin Mamun, Barkat Ullah Shah Riyad, Arafat Islam |
 
 Sources for the problem statement: sections 2, 3, 5 and 13 (fire statistics: [TBS](https://www.tbsnews.net/bangladesh/country-witnesses-26659-fire-incidents-140-deaths-2024-fscd-1054826); Mirpur: [TBS](https://www.tbsnews.net/bangladesh/locked-roof-door-toxic-gas-caused-most-deaths-mirpur-fire-fire-service-1260761); permits: [ECPS](https://ecps.gov.bd/permits/construction-permit/)).
+
+## 15. Deaths in fires with bad exits, last 10 years (added 2026-12-25)
+
+No source counts deaths "caused by drawing mistakes". This is our own sum of four large fires in 2016-2025 where reports say exits were locked or missing. It is not a complete list.
+
+| Fire | Deaths | Exit problem | Source | Confidence |
+|---|---|---|---|---|
+| FR Tower, Banani, 28 Mar 2019 | 26 (25 in early reports) | Emergency exits locked; floors added beyond the approved plan (reports differ on the approved height) | [NPR](https://www.npr.org/2019/03/29/708068875/emergency-exits-were-locked-in-building-where-25-people-died-from-fire-officials), [Daily Star](https://www.thedailystar.net/frontpage/news/fr-tower-extention-rupayan-chief-15-rajuk-officials-responsible-2001141) | NPR read (25 dead, exits kept locked); 26 from search summary |
+| Hashem Foods, Rupganj, July 2021 | 54 (52 in early reports) | Main exit locked | [Daily Star, final toll](https://www.thedailystar.net/news/bangladesh/news/fire-hashem-foods-factory-owner-his-sons-not-charged-3411436), [CBS News](https://www.cbsnews.com/news/bangladesh-factory-fire-dozens-dead) | CBS read; final toll from search summary |
+| Bailey Road, 29 Feb 2024 | 46 | One stair, no fire exit | section 3 | confirmed |
+| Mirpur, 14 Oct 2025 | 16 | Roof door padlocked | section 3 | confirmed |
+| **Total** | **142** | | our sum | |
+
+All fire deaths, 2015-2024: 1,192 according to [Netra News](https://interactive.netra.news/bangladesh-fire-incidents) (single source, all causes). Locked doors happen after approval; a drawing check sees them only if a reviewer marks the door as locked.

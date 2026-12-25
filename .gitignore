@@ -13,3 +13,7 @@ corpus/pdf/
 
 # Remotion render output (the web video is copied to public/landing-demo.mp4)
 video/out/
+
+# Pitch deck: TV news clip (not ours to publish) and the one-file deck that contains it
+pitch-deck-v3/img/bailey.mp4
+pitch-deck-v3/drawfix-deck.html
