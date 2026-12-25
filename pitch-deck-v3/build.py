@@ -31,6 +31,7 @@ h1{left:60px;top:144px;font-size:75px;line-height:1.02;font-weight:700;letter-sp
 h1 span{display:block}h1 em{font-style:normal;color:var(--red)}h1 .c{color:var(--clay-text)}
 .panel{left:30px;top:472px;width:1612px;height:435px;border-radius:36px;background:var(--clay)}
 .cover .paper{inset:-470px -900px;background:radial-gradient(circle at 74% 44%,#fffaf0 0,rgba(255,250,240,0) 34%),repeating-linear-gradient(0deg,rgba(207,90,48,.07) 0 1.5px,transparent 1.5px 44px),repeating-linear-gradient(90deg,rgba(207,90,48,.07) 0 1.5px,transparent 1.5px 44px)}
+.cover .for.end{left:auto;right:30px;width:590px;flex-wrap:wrap;justify-content:flex-end}
 .cover h1{top:146px;font-size:77px}
 .cover .panel{top:446px;height:465px;background:linear-gradient(100deg,#e58358,#cf5a30);box-shadow:0 26px 50px -18px rgba(150,60,25,.45)}
 .cover .sheet{left:64px;top:478px;width:606px;height:401px;border-radius:14px}
@@ -135,7 +136,7 @@ h1 span{display:block}h1 em{font-style:normal;color:var(--red)}h1 .c{color:var(-
 <section class="slide cover" data-loop="6500">
 <div class="paper"></div>
 <div class="brand"><img src="logo.svg" alt="">DrawFix AI</div>
-<div class="for"><b>For government reviewers</b><b>For architects</b><b class="r">BNBC 2020 rules</b></div>
+<div class="for end"><b>For government reviewers</b><b>For architects</b><b class="r">BNBC 2020 rules</b></div>
 <h1><span>Review building plans faster.</span><span class="c">Get permits sooner.</span><span>Fix drawings by government rules.</span></h1>
 <div class="panel"></div>
 <div class="sheet" role="img" aria-label="Floor plan with two mistakes marked in red"><svg viewBox="858 323 880 558">PLAN
